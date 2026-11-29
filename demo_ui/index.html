@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Federated IoT Live Demo</title>
+  <link rel="stylesheet" href="/demo-ui/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">LIVE FEDERATED LAB</div><h1>IoT Anomaly Detection</h1></div>
+    <div class="status"><span id="serverDot"></span><span id="serverText">Connecting</span></div>
+  </header>
+
+  <main>
+    <aside>
+      <section class="panel">
+        <div class="panel-title"><span>01</span><h2>Upload company data</h2></div>
+        <p class="hint">CSV must contain 115 numeric features and a <code>label</code> column (0 = benign, 1 = attack).</p>
+        <div id="companyUploads"></div>
+        <label class="sample-control">Sample cap <input id="sampleCap" type="number" value="3000" min="100" max="10000" step="100" /></label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>02</span><h2>Training controls</h2></div>
+        <div class="controls">
+          <label>Seed<input id="seed" type="number" value="42" /></label>
+          <label>Rounds<input id="rounds" type="number" value="2" min="1" max="5" /></label>
+          <label>Local epochs<input id="localEpochs" type="number" value="1" min="1" max="3" /></label>
+          <label>Hidden size<input id="hidden" type="number" value="64" min="32" max="128" step="16" /></label>
+        </div>
+        <button id="trainBtn" class="primary" disabled><span>Start FedAvg training</span><b>→</b></button>
+        <button id="resetBtn" class="ghost">Reset demo</button>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <section class="hero">
+        <div><div class="eyebrow">RUN OVERVIEW</div><h2 id="runTitle">Waiting for company uploads</h2></div>
+        <div id="runBadge" class="badge idle">NOT TRAINED</div>
+      </section>
+
+      <section id="distributionGrid" class="distribution-grid">
+        <div class="empty-card">Upload Company A, B, and optionally C to inspect distributions.</div>
+      </section>
+
+      <section class="tabs">
+        <button class="tab active" data-tab="overview">Overview</button>
+        <button class="tab" data-tab="companies">Companies</button>
+        <button class="tab" data-tab="rounds">FedAvg rounds</button>
+        <button class="tab" data-tab="anomalies">Anomalies</button>
+        <button class="tab" data-tab="limitations">Limitations</button>
+      </section>
+
+      <section id="overview" class="tab-view active">
+        <div id="metricsGrid" class="metrics-grid"><div class="empty-card">No training run yet.</div></div>
+      </section>
+
+      <section id="companies" class="tab-view">
+        <div id="companyDashboards" class="metrics-grid"><div class="empty-card">Upload a company to create a local dashboard.</div></div>
+      </section>
+
+      <section id="rounds" class="tab-view">
+        <div id="roundLog"><div class="empty-card">No rounds available.</div></div>
+      </section>
+
+      <section id="anomalies" class="tab-view">
+        <div id="anomalyGrid"><div class="empty-card">Anomaly details appear after training.</div></div>
+      </section>
+
+      <section id="limitations" class="tab-view">
+        <div class="limitation">
+          <h3>Live demonstration only</h3>
+          <p>This interface is designed for a bounded classroom demonstration. It is not evidence of temporal generalization, capture-session independence, or production readiness.</p>
+          <ul>
+            <li>Uploaded rows are capped locally and split randomly.</li>
+            <li>Validation/test labels are not used for gradient updates.</li>
+            <li>Thresholds are frozen only after validation-side calibration.</li>
+            <li>Raw CSV values remain within this server process.</li>
+          </ul>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/demo-ui/app.js"></script>
+</body>
+</html>
