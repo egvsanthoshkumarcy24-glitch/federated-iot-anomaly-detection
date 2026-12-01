@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Company Local Node</title>
+  <link rel="stylesheet" href="/demo-ui/styles.css"/>
+  <style>
+    .company-shell{max-width:1180px;margin:auto;padding:28px}.company-head{display:flex;justify-content:space-between;align-items:center}.company-head h1{font-family:Georgia,serif;font-size:34px;margin:4px}.company-grid{display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:22px}.node-card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}.node-card h2{margin-top:0}.wide-round{margin:12px 0}.stage{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}.stage span{background:#edf2ef;border-radius:6px;padding:7px 4px;text-align:center;font-size:10px}.stage span.done{background:#dcefe7;color:#176b57;font-weight:800}.layer-row{display:flex;justify-content:space-between;border-bottom:1px solid #edf0ec;padding:7px 0;font-size:12px}.back{color:#176b57;text-decoration:none;font-size:12px;font-weight:800}@media(max-width:850px){.company-grid{grid-template-columns:1fr}.stage{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="company-shell">
+    <a class="back" href="/">← Server dashboard</a>
+    <div class="company-head"><div><div class="eyebrow">COMPANY LOCAL NODE</div><h1 id="companyName">Company</h1></div><div id="companyStatus" class="badge idle">NOT UPLOADED</div></div>
+    <div class="company-grid">
+      <aside>
+        <section class="node-card"><h2>Local data</h2><input id="companyFile" type="file" accept=".csv,text/csv"/><p id="companyMeta" class="hint">Choose this company's CSV.</p><div id="distribution"></div></section>
+        <section class="node-card" style="margin-top:16px"><h2>Local test result</h2><div id="companyMetrics" class="empty-card">Waiting for FedAvg run</div></section>
+      </aside>
+      <main>
+        <section class="node-card"><h2>Parameter journey</h2><div id="roundJourney"><div class="empty-card">Waiting for server broadcast</div></div></section>
+      </main>
+    </div>
+  </div>
+  <script src="/demo-ui/company.js"></script>
+</body>
+</html>

@@ -320,3 +320,51 @@ def reset():
     STATE["companies"] = {}
     STATE["runs"] = []
     return {"ok": True}
+
+
+@app.get("/company/{company}", response_class=HTMLResponse)
+def company_page(company: str):
+    company = company.upper()
+    if company not in {"A", "B", "C"}:
+        raise HTTPException(404, "Unknown company")
+    return (ROOT / "demo_ui" / "company.html").read_text(encoding="utf-8")
+
+
+@app.get("/api/company/{company}/status")
+def company_status(company: str):
+    company = company.upper()
+    if company not in {"A", "B", "C"}:
+        raise HTTPException(404, "Unknown company")
+
+    item = STATE["companies"].get(company)
+    company_data = None
+    if item:
+        company_data = {
+            "uploaded": True,
+            "rows": item["df"].shape[0],
+            "filename": item["filename"],
+            "features": len(item["features"]),
+            "benign": int((item["df"]["label"] == 0).sum()),
+            "attack": int((item["df"]["label"] == 1).sum()),
+            "categories": item["df"].get("attack_category", pd.Series(["unknown"])).value_counts().to_dict(),
+        }
+    else:
+        company_data = {"uploaded": False}
+
+    latest_run = STATE["runs"][-1] if STATE["runs"] else None
+    round_data = []
+    result = None
+    if latest_run:
+        round_data = [
+            {
+                "round": r["round"],
+                "stage": r["stage"],
+                "local": r.get("clients", {}).get(company),
+                "server_global_change": r.get("server_aggregate", {}).get("global_parameter_change_norm"),
+                "redistributed": company in r.get("redistribution", {}).get("global_model_sent_to", []),
+            }
+            for r in latest_run["round_logs"]
+        ]
+        result = next((x for x in latest_run["company_results"] if x["company"] == company), None)
+
+    return {"company": company, "data": company_data, "run": latest_run, "rounds": round_data, "result": result}

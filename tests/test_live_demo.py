@@ -68,3 +68,15 @@ def test_demo_requires_two_companies():
     client.post("/api/reset")
     response = client.post("/api/train", json={"seed": 42, "rounds": 1})
     assert response.status_code == 400
+
+
+def test_separate_company_pages_and_status():
+    client.post("/api/reset")
+    for company in ("A", "B", "C"):
+        page = client.get(f"/company/{company}")
+        assert page.status_code == 200
+        assert "Company Local Node" in page.text
+        status = client.get(f"/api/company/{company}/status")
+        assert status.status_code == 200
+        assert status.json()["company"] == company
+    assert client.get("/company/Z").status_code == 404

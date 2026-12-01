@@ -1,7 +1,7 @@
 const $=(s)=>document.querySelector(s); const uploadRoot=$('#companyUploads');
 
 for(const company of ['A','B','C']){
-  uploadRoot.insertAdjacentHTML('beforeend',`<div class="upload-card" id="card-${company}"><div class="upload-head"><span>Company ${company}</span><span id="badge-${company}">EMPTY</span></div><input id="file-${company}" type="file" accept=".csv,text/csv"/><div class="upload-meta" id="meta-${company}">No file selected</div></div>`);
+  uploadRoot.insertAdjacentHTML('beforeend',`<div class="upload-card" id="card-${company}"><div class="upload-head"><span>Company ${company}</span><span id="badge-${company}">EMPTY</span></div><input id="file-${company}" type="file" accept=".csv,text/csv"/><div class="upload-meta" id="meta-${company}">No file selected</div><a class="back" href="/company/${company}" target="_blank">Open Company ${company} page →</a></div>`);
 }
 
 async function refresh(){
