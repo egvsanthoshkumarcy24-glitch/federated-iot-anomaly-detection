@@ -64,6 +64,24 @@ def test_demo_status_reset_and_training():
     assert all(r["threshold_source"] == "benign_99_percentile" for r in payload["company_results"])
 
 
+def test_run_history_and_company_history():
+    client.post("/api/reset")
+    for company, seed in (("A", 1), ("B", 2)):
+        response = client.post(
+            f"/api/upload/{company}?sample_cap=300",
+            files={"file": (f"company_{company}.csv", synthetic_csv(seed), "text/csv")},
+        )
+        assert response.status_code == 200
+    run = client.post("/api/train", json={"seed": 42, "rounds": 1, "local_epochs": 1, "hidden_dim": 32, "latent_dim": 8})
+    assert run.status_code == 200
+    history = client.get("/api/history")
+    assert history.status_code == 200
+    assert len(history.json()["runs"]) >= 1
+    company_history = client.get("/api/company/A/status")
+    assert company_history.status_code == 200
+    assert len(company_history.json()["run_history"]) >= 1
+
+
 def test_demo_requires_two_companies():
     client.post("/api/reset")
     response = client.post("/api/train", json={"seed": 42, "rounds": 1})

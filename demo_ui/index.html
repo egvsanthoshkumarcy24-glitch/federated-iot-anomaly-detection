@@ -49,6 +49,7 @@
         <button class="tab" data-tab="rounds">FedAvg rounds</button>
         <button class="tab" data-tab="anomalies">Anomalies</button>
         <button class="tab" data-tab="limitations">Limitations</button>
+        <button class="tab" data-tab="history">Run history</button>
       </section>
 
       <section id="overview" class="tab-view active">
@@ -78,6 +79,12 @@
             <li>Raw CSV values remain within this server process.</li>
           </ul>
         </div>
+      </section>
+
+      <section id="history" class="tab-view">
+        <div class="round-card"><div class="round-head"><strong>Parameter change over runs</strong><span>All persisted runs</span></div><canvas id="historyParamChart" height="220"></canvas></div>
+        <div class="round-card"><div class="round-head"><strong>Training reconstruction error over rounds</strong><span>Latest run highlighted</span></div><canvas id="historyLossChart" height="220"></canvas></div>
+        <div id="historyTable"></div>
       </section>
     </section>
   </main>

@@ -5,7 +5,7 @@ for(const company of ['A','B','C']){
 }
 
 async function refresh(){
-  try{const r=await fetch('/api/status');const d=await r.json();$('#serverDot').parentElement.classList.add('online');$('#serverText').textContent='Server ready';renderStatus(d)}catch(e){$('#serverText').textContent='Server unavailable'}
+  try{const r=await fetch('/api/status');const d=await r.json();$('#serverDot').parentElement.classList.add('online');$('#serverText').textContent='Server ready';renderStatus(d);renderHistory()}catch(e){$('#serverText').textContent='Server unavailable'}
 }
 
 function renderStatus(d){
@@ -54,7 +54,7 @@ $('#trainBtn').addEventListener('click',async()=>{
 
 $('#resetBtn').addEventListener('click',async()=>{await fetch('/api/reset',{method:'POST'});$('#runTitle').textContent='Waiting for company uploads';$('#runBadge').textContent='NOT TRAINED';$('#runBadge').className='badge idle';toast('Demo reset');refresh()});
 
-document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');document.querySelectorAll('.tab-view').forEach(v=>v.classList.remove('active'));document.getElementById(tab.dataset.tab).classList.add('active')}));
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');document.querySelectorAll('.tab-view').forEach(v=>v.classList.remove('active'));document.getElementById(tab.dataset.tab).classList.add('active');if(tab.dataset.tab==='history')renderHistory()}));
 function toast(text){const el=$('#toast');el.textContent=text;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}
 
 function renderCompanyDashboards(companies, run){
@@ -85,6 +85,25 @@ function renderCompanyDashboards(companies, run){
       '<div class="small">Local parameter update: '+(client?client.local_parameter_change_norm.toFixed(3):'waiting')+'</div>'+layerText+'</article>';
   });
   $('#companyDashboards').innerHTML=cards.join('');
+}
+
+function drawHistoryLine(canvasId, series, labels){
+  const canvas=document.getElementById(canvasId); if(!canvas)return;
+  const ctx=canvas.getContext('2d'); const w=canvas.width=canvas.offsetWidth||700; const h=canvas.height;
+  ctx.clearRect(0,0,w,h);ctx.font='11px sans-serif';ctx.strokeStyle='#d8ddd7';ctx.fillStyle='#68766f';
+  ctx.beginPath();ctx.moveTo(42,12);ctx.lineTo(42,h-28);ctx.lineTo(w-12,h-28);ctx.stroke();
+  const flat=series.flat();const max=Math.max(...flat,1);const min=Math.min(...flat,0);
+  series.forEach((values,index)=>{ctx.strokeStyle=index?'#ed7a3b':'#176b57';ctx.beginPath();values.forEach((value,i)=>{const x=42+i*((w-54)/Math.max(1,values.length-1));const y=h-28-(value-min)/(max-min)*(h-42);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()});
+  labels.forEach((label,i)=>{const x=42+i*((w-54)/Math.max(1,labels.length-1));ctx.fillText(String(label),x-2,h-10)});
+}
+
+async function renderHistory(){
+  try{
+    const response=await fetch('/api/history');const data=await response.json();const runs=data.runs||[];
+    drawHistoryLine('historyParamChart',[runs.map(run=>run.round_logs.reduce((s,r)=>s+(r.server_aggregate?.global_parameter_change_norm||0),0))],runs.map(run=>run.run_id));
+    drawHistoryLine('historyLossChart',runs.length?[runs[runs.length-1].round_logs.map(r=>r.mean_train_reconstruction_error)]:[[]],[0,1,2,3,4].map(n=>`R${n+1}`));
+    $('#historyTable').innerHTML=runs.slice().reverse().map(run=>`<article class="round-card"><div class="round-head"><strong>${run.run_id}</strong><span>${run.timestamp}</span></div><div class="small">Seed ${run.seed} · ${run.companies.join(', ')} · ${run.rounds} rounds · ${run.local_epochs} local epoch(s)</div><div class="small">Each completed round is traceable in Company and FedAvg tabs.</div></article>`).join('')||'<div class="empty-card">No completed runs yet.</div>';
+  }catch(error){$('#historyTable').innerHTML=`<div class="empty-card">${error.message}</div>`}
 }
 
 refresh();

@@ -31,6 +31,13 @@ DEMO_DIR.mkdir(parents=True, exist_ok=True)
 
 STATE: dict[str, dict] = {"companies": {}, "runs": []}
 
+for run_file in sorted(DEMO_DIR.glob("*.json")):
+    try:
+        run = json.loads(run_file.read_text(encoding="utf-8"))
+        STATE["runs"].append(run)
+    except Exception:
+        pass
+
 
 class TrainRequest(BaseModel):
     seed: int = 42
@@ -178,23 +185,37 @@ def fedavg_train(features: list[str], splits: dict, seed: int, rounds: int,
             sizes.append(len(train_x))
             losses.append(float(np.mean(reconstruction_scores(trained, scaler.transform(train_x)))))
 
-            local_change_norm = sum(
-                float(np.linalg.norm(update[key] - base_parameters[key]))
-                for key in update
-            )
             layer_change = {
                 key: float(np.linalg.norm(update[key] - base_parameters[key]))
                 for key in update
             }
+            local_change_norm = sum(
+                float(np.linalg.norm(update[key] - base_parameters[key]))
+                for key in update
+            )
+            mean_abs_change = float(np.mean([
+                np.mean(np.abs(update[key] - base_parameters[key])) for key in update
+            ]))
+            max_abs_change = float(np.max([
+                np.max(np.abs(update[key] - base_parameters[key])) for key in update
+            ]))
             client_logs[company] = {
                 "training_rows": len(train_x),
                 "local_train_reconstruction_error": losses[-1],
                 "local_parameter_change_norm": local_change_norm,
+                "mean_absolute_parameter_change": mean_abs_change,
+                "maximum_absolute_parameter_change": max_abs_change,
                 "largest_changed_layers": sorted(
                     ({"parameter": key, "change_norm": value}
                      for key, value in layer_change.items()),
                     key=lambda item: item["change_norm"], reverse=True,
                 )[:5],
+                "explanation": (
+                    f"Company {company} trained on {len(train_x)} benign rows for "
+                    f"{local_epochs} local epoch(s). The observed update is the difference "
+                    "between this company's locally trained state and the server-broadcast base model. "
+                    "It indicates parameter movement; it does not prove a specific traffic feature caused every change."
+                ),
             }
 
         total = sum(sizes)
@@ -354,17 +375,31 @@ def company_status(company: str):
     latest_run = STATE["runs"][-1] if STATE["runs"] else None
     round_data = []
     result = None
-    if latest_run:
-        round_data = [
+    run_history = []
+    for run in STATE["runs"]:
+        result_for_run = next((x for x in run["company_results"] if x["company"] == company), None)
+        rounds_for_run = [
             {
+                "run_id": run["run_id"],
                 "round": r["round"],
-                "stage": r["stage"],
+                "stage": r.get("stage", "base_model -> local_training -> FedAvg -> redistribution"),
                 "local": r.get("clients", {}).get(company),
                 "server_global_change": r.get("server_aggregate", {}).get("global_parameter_change_norm"),
                 "redistributed": company in r.get("redistribution", {}).get("global_model_sent_to", []),
             }
-            for r in latest_run["round_logs"]
+            for r in run["round_logs"]
         ]
+        run_history.append({"run_id": run["run_id"], "timestamp": run["timestamp"],
+                            "seed": run["seed"], "rounds": rounds_for_run,
+                            "result": result_for_run})
+        round_data.extend(rounds_for_run)
+    if latest_run:
         result = next((x for x in latest_run["company_results"] if x["company"] == company), None)
 
-    return {"company": company, "data": company_data, "run": latest_run, "rounds": round_data, "result": result}
+    return {"company": company, "data": company_data, "run": latest_run,
+            "rounds": round_data, "result": result, "run_history": run_history}
+
+
+@app.get("/api/history")
+def history():
+    return {"runs": STATE["runs"]}
