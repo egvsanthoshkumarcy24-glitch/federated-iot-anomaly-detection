@@ -32,15 +32,33 @@ weight), updates are norm-clipped, and a new company simply downloads the curren
 
 ## Run it
 
+**Coordinator (you):**
 ```powershell
 $env:FED_ADMIN_TOKEN="choose-a-secret"; python -m fedplatform.server      # http://127.0.0.1:8100  (dashboard at /)
-# admin registers a company -> gets its API key:
+```
+Register each company and give it its API key (shown once; only a hash is stored):
+```powershell
 curl -X POST http://127.0.0.1:8100/admin/register -H "X-Admin-Token: choose-a-secret" -H "content-type: application/json" -d '{"company":"AcmeCold","cohort":"cold_chain"}'
-# company runs this on ITS machine with ITS csv (feature columns in cohort order + optional label):
-python -m fedplatform.client --server http://127.0.0.1:8100 --key <api_key> --csv mydata.csv --rounds 5
 ```
 
-Tests: `python -m pytest tests/test_platform.py -q` (8 tests: auth, FedAvg arithmetic, stale/duplicate/NaN/shape
+**Company (on the company's own machine):**
+```powershell
+python -m fedplatform.company_app        # open http://127.0.0.1:8200
+```
+1. Connect: coordinator URL + API key. The page shows the cohort and the channels it expects.
+2. Load data: choose the raw CSV (one row per sample, one column per sensor). The app suggests which of your
+   columns matches each channel (e.g. `RH %` -> `humidity`); fix any wrong guess. Optionally pick a time column
+   and a 0/1 anomaly label column (used only for local evaluation). Rows are cut into 60-sample windows and
+   summarised into the cohort's features; windows with >20% missing values are dropped, small gaps interpolated.
+   Cohorts that take pre-computed vectors (e.g. `iot_nbaiot`) skip mapping and match columns by name or position.
+3. Train: "Run one round" downloads the global model, scores it on your held-out data, trains locally, and
+   uploads only the delta. When enough companies in the cohort have submitted, the coordinator aggregates;
+   run the next round afterwards. "Evaluate current global model" scores the latest model with no upload.
+
+Try it without real data: `python scripts/make_sample_csv.py cold_chain 1 a.csv` writes a SYNTHETIC raw CSV with
+vendor-style column names (`Temp (C)`, `RH %`, ...). Headless alternative: `python -m fedplatform.client --help`.
+
+Tests: `python -m pytest tests/test_platform.py tests/test_company_app.py -q` (14 tests: adapter round-trip, mapping suggestions, bad-input errors, two-company app flow, no CSV content on the coordinator, auth, FedAvg arithmetic, stale/duplicate/NaN/shape
 rejection, clipping, cohort isolation, restart persistence, no raw data on server).
 Experiment: `python scripts/run_platform_experiment.py` -> `docs/PLATFORM_RESULTS.md`.
 
@@ -56,7 +74,8 @@ Experiment: `python scripts/run_platform_experiment.py` -> `docs/PLATFORM_RESULT
 - Data is synthetic; no real cold-chain/factory telemetry was used. Numbers show mechanics, not real accuracy.
 - No secure aggregation, no formal differential privacy. Optional client-side clip+noise exists without epsilon accounting.
   The server sees each company's individual update; deltas can leak information.
-- Companies must produce the cohort's schema themselves (adapter code on their side is not provided).
+- The adapter handles one-row-per-sample CSVs with a column per sensor. Other layouts (long format, JSON, MQTT streams, unit conversion) are not handled; the mapping suggestions are heuristics and must be checked. Windows are fixed non-overlapping 60-row blocks.
+- The company app has no login of its own (binds to 127.0.0.1 only) and keeps data in memory; it is a single-user local tool. Rounds are triggered manually; there is no automatic scheduling.
 - One model per domain; no cross-domain knowledge transfer. Personalised heads / clustered FL are future work.
 - Auth is a static API key over plain HTTP in dev; use TLS in any real deployment. Single server process, no HA.
 - Not evaluated: poisoning by a malicious company (only norm clipping).

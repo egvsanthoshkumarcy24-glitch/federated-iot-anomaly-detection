@@ -121,7 +121,7 @@ def _manufacturing(n, rng, rpm_target, kind):
 
 
 def generate(domain: str, n_normal: int, n_anomaly: int, company_seed: int,
-             data_seed: int = 0):
+             data_seed: int = 0, return_windows: bool = False):
     """SYNTHETIC labelled windows for one company. Returns (x[n, 36], y, category[n]).
 
     `company_seed` fixes the company's own sensor calibration / operating point (the non-IID
@@ -150,7 +150,9 @@ def generate(domain: str, n_normal: int, n_anomaly: int, company_seed: int,
     mu = w.mean(axis=(0, 1), keepdims=True)
     w = mu + (w - mu) * noise_mult  # company-specific noise level
     w = w * gain[None, None, :] + offset[None, None, :]
-    x = summarise(w)
     y = np.array([0 if c == "benign" else 1 for c in cats], dtype=np.int64)
     perm = rng.permutation(len(y))
+    if return_windows:  # raw (n, T, C) sensor windows, for exporting a realistic raw CSV
+        return w[perm], y[perm], np.array(cats)[perm]
+    x = summarise(w)
     return x[perm].astype(np.float32), y[perm], np.array(cats)[perm]
