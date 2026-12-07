@@ -27,3 +27,6 @@ Thumbs.db
 # Node/frontend caches
 node_modules/
 dist/
+
+# one-laptop showcase scratch data
+/showcase_data/

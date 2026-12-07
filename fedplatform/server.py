@@ -208,7 +208,9 @@ h+='</table>'}document.getElementById('o').innerHTML=h||'no cohorts yet'}f();set
 
 def main():
     import uvicorn
-    app = create_app(os.environ.get("FED_DATA_DIR", "fed_server_data"))
+    # FED_COHORT_CFG e.g. {"cold_chain": {"min_clients": 3}} = aggregate once 3 companies of that cohort uploaded
+    cfg = json.loads(os.environ.get("FED_COHORT_CFG", "{}"))
+    app = create_app(os.environ.get("FED_DATA_DIR", "fed_server_data"), cohort_cfg=cfg)
     print(f"ADMIN TOKEN: {app.state.admin_token}")
     uvicorn.run(app, host=os.environ.get("FED_HOST", "127.0.0.1"), port=int(os.environ.get("FED_PORT", "8100")))
 

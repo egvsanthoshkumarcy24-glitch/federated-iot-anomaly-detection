@@ -79,3 +79,24 @@ Experiment: `python scripts/run_platform_experiment.py` -> `docs/PLATFORM_RESULT
 - One model per domain; no cross-domain knowledge transfer. Personalised heads / clustered FL are future work.
 - Auth is a static API key over plain HTTP in dev; use TLS in any real deployment. Single server process, no HA.
 - Not evaluated: poisoning by a malicious company (only norm clipping).
+
+## One-laptop showcase
+
+```powershell
+python scripts/local_showcase.py --warm 3     # 1 coordinator + 5 company apps (3 cold chain, 2 factories), real HTTP
+```
+Open the printed URLs (coordinator dashboard at :8100, companies at :8201-:8205). Each company page is already
+connected with its own synthetic CSV loaded; press **Run one round** in every company of a cohort (cold chain
+needs all 3, factories both) and watch the dashboard round counter advance. Data: `showcase_data/` (git-ignored).
+
+## Are the models really trained? (`python scripts/verify_training.py`, synthetic data)
+
+Measured through the real server for 3 cold-chain companies, 12 rounds x 3 local epochs, lr 1e-3:
+- Error on each company's held-out **normal** windows fell from ~1.00 (untrained) to ~0.43-0.47 and was still falling.
+- Control: same budget on column-shuffled data (structure destroyed) only reached 0.81; real data reached 0.46.
+  So the model learns real structure, not just noise-fitting.
+- Anomalous windows' error fell too (14.6 -> 9.6), which is why AUC improved only 0.944 -> 0.960:
+  the model generalises partly to the synthetic anomalies, and an untrained model is already a decent detector here
+  because of per-company standardisation.
+- Not converged at 12 rounds with lr 1e-3. lr 3e-3 x 5 epochs reached normal error 0.35, AUC 0.966 (company app default).
+- Caveat: synthetic anomalies are our own design; this proves the training works, not real-world detection quality.

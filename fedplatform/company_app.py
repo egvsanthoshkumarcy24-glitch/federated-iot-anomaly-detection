@@ -33,7 +33,8 @@ class PrepareReq(BaseModel):
 
 
 class RoundReq(BaseModel):
-    epochs: int = 3
+    epochs: int = 5
+    lr: float = 3e-3  # measured: converges faster than 1e-3 on the synthetic cohorts
     mu: float = 0.0
     dp_clip: float | None = None
     dp_noise: float = 0.0
@@ -115,7 +116,7 @@ def create_company_app(http=None) -> FastAPI:
     def run_round(req: RoundReq):
         need("client", "prepare the data first")
         rec = server_call(lambda: S["client"].participate(
-            epochs=req.epochs, mu=req.mu, seed=len(S["log"]), dp_clip=req.dp_clip, dp_noise=req.dp_noise))
+            epochs=req.epochs, lr=req.lr, mu=req.mu, seed=len(S["log"]), dp_clip=req.dp_clip, dp_noise=req.dp_noise))
         S["log"].append(rec)
         return rec
 
@@ -149,7 +150,7 @@ only a weight update and a row count - never your data, scaler or alert threshol
 <section id=s2 style=display:none><h2>2. Load your data</h2><input type=file id=f accept=.csv><button onclick=upload()>Read CSV</button>
 <div id=map></div><div id=c2></div></section>
 <section id=s3 style=display:none><h2>3. Train with the federation</h2>
-Local epochs <input id=ep type=number value=3 min=1 max=20 style=width:60px>
+Local epochs <input id=ep type=number value=5 min=1 max=20 style=width:60px>
 Clip norm <input id=clip placeholder="off" style=width:60px> Noise mult <input id=noise value=0 style=width:60px>
 <button onclick=round()>Run one round</button><button onclick=evalg()>Evaluate current global model</button>
 <div id=c3></div><table id=log></table></section>
@@ -178,6 +179,10 @@ msg('c3',r.server.aggregated?`Round ${r.round} done - federation aggregated, now
 async function evalg(){try{const r=await api('/api/evaluate',{});msg('c3',`Global model round ${r.round} on your held-out data: ${fmt(r.eval)}`,1)}catch(e){msg('c3',e.message)}}
 async function refresh(){const s=await api('/api/state');$('log').innerHTML='<tr><th>round</th><th>global model before training (local eval)</th><th>update norm</th><th>aggregated</th></tr>'+
 s.log.map(r=>`<tr><td>${r.round}</td><td>${fmt(r.global_model_eval)}</td><td>${r.update_norm.toFixed(3)}</td><td>${r.server.aggregated}</td></tr>`).join('')}
+async function init(){const s=await api('/api/state');if(!s.info)return;INFO=s.info;
+msg('c1',`Connected. Cohort <b>${INFO.cohort}</b>, ${INFO.n_features} features.`,1);$('s2').style.display='';
+if(s.report){const r=s.report;msg('c2',`Data ready (${s.filename}): ${r.windows_used} windows (${r.benign_windows} normal, ${r.train_windows} used to train)${r.anomalous_windows!=null?', '+r.anomalous_windows+' anomalous for local evaluation':''}.`,1);$('s3').style.display='';refresh()}}
+init()
 </script>"""
 
 
