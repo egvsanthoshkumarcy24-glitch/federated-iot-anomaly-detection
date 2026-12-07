@@ -12,13 +12,14 @@ function renderStatus(d){
   let count=0;
   for(const company of ['A','B','C']){
     const item=d.companies[company];const card=$(`#card-${company}`);
-    if(item){count++;card.classList.add('ready');$(`#badge-${company}`).textContent='READY';$(`#meta-${company}`).textContent=`${item.filename} · ${item.rows.toLocaleString()} rows · ${item.benign} benign · ${item.attack} attack`}
+    if(item){count++;card.classList.add('ready');$(`#badge-${company}`).textContent='READY';$(`#meta-${company}`).textContent=`${item.filename} · ${item.sampled_rows}/${item.source_rows} rows · ${item.benign} benign · ${item.attack} attack · SHA256 ${item.source_sha256.slice(0,12)}…`}
     else{card.classList.remove('ready');$(`#badge-${company}`).textContent='EMPTY';$(`#meta-${company}`).textContent='No file selected'}
   }
   $('#trainBtn').disabled=count<2;
   renderDistribution(d.companies);
-  renderCompanyDashboards(d.companies, d.runs?.length ? d.runs[d.runs.length-1] : null);
-  if(d.runs?.length)renderRun(d.runs[d.runs.length-1]);
+  renderCompanyDashboards(d.companies, d.active_run);
+  if(d.active_run)renderRun(d.active_run);
+  else renderNoActiveRun();
 }
 
 async function upload(company){
@@ -102,8 +103,17 @@ async function renderHistory(){
     const response=await fetch('/api/history');const data=await response.json();const runs=data.runs||[];
     drawHistoryLine('historyParamChart',[runs.map(run=>run.round_logs.reduce((s,r)=>s+(r.server_aggregate?.global_parameter_change_norm||0),0))],runs.map(run=>run.run_id));
     drawHistoryLine('historyLossChart',runs.length?[runs[runs.length-1].round_logs.map(r=>r.mean_train_reconstruction_error)]:[[]],[0,1,2,3,4].map(n=>`R${n+1}`));
-    $('#historyTable').innerHTML=runs.slice().reverse().map(run=>`<article class="round-card"><div class="round-head"><strong>${run.run_id}</strong><span>${run.timestamp}</span></div><div class="small">Seed ${run.seed} · ${run.companies.join(', ')} · ${run.rounds} rounds · ${run.local_epochs} local epoch(s)</div><div class="small">Each completed round is traceable in Company and FedAvg tabs.</div></article>`).join('')||'<div class="empty-card">No completed runs yet.</div>';
+    $('#historyTable').innerHTML=runs.slice().reverse().map(run=>`<article class="round-card"><div class="round-head"><strong>${run.run_id}</strong><span>${run.timestamp}</span></div><div class="small">${run.schema_version===2?'Provenance verified':'Legacy run · source provenance unavailable'} · Seed ${run.seed} · ${run.companies.join(', ')} · ${run.rounds} rounds · ${run.local_epochs} local epoch(s)</div><div class="small">${run.schema_version===2?Object.entries(run.data_provenance||{}).map(([c,p])=>`${c}: ${p.filename} · SHA256 ${p.sha256.slice(0,12)}…`).join(' | '):'This archived record predates input hashes and cannot be linked conclusively to an uploaded CSV.'}</div></article>`).join('')||'<div class="empty-card">No completed runs yet.</div>';
   }catch(error){$('#historyTable').innerHTML=`<div class="empty-card">${error.message}</div>`}
 }
 
 refresh();
+
+function renderNoActiveRun(){
+  $('#runTitle').textContent='Waiting for uploads and a new training run';
+  $('#runBadge').textContent='NO ACTIVE RUN';
+  $('#runBadge').className='badge idle';
+  $('#metricsGrid').innerHTML='<div class="empty-card">Archived runs are in Run history. Upload this session\'s company CSVs and start training to create a provenance-linked result.</div>';
+  $('#roundLog').innerHTML='<div class="empty-card">No active FedAvg rounds.</div>';
+  $('#anomalyGrid').innerHTML='<div class="empty-card">No active-run anomaly scores.</div>';
+}

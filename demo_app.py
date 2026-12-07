@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 import time
@@ -29,7 +30,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 DEMO_DIR = ROOT / "experiments" / "live_demo"
 DEMO_DIR.mkdir(parents=True, exist_ok=True)
 
-STATE: dict[str, dict] = {"companies": {}, "runs": []}
+STATE: dict[str, dict] = {"companies": {}, "runs": [], "active_run": None}
 
 for run_file in sorted(DEMO_DIR.glob("*.json")):
     try:
@@ -70,8 +71,13 @@ def status():
             "attack": int((item["df"]["label"] == 1).sum()),
             "categories": item["df"].get("attack_category", pd.Series(["unknown"])).value_counts().to_dict(),
             "filename": item["filename"],
+            "source_sha256": item["source_sha256"],
+            "source_rows": item["source_rows"],
+            "sampled_rows": item["df"].shape[0],
         }
-    return {"companies": companies, "runs": STATE["runs"][-10:]}
+    ordered_runs = sorted(STATE["runs"], key=lambda run: run.get("timestamp", ""))
+    return {"companies": companies, "runs": ordered_runs[-50:],
+            "active_run": STATE["active_run"]}
 
 
 @app.post("/api/upload/{company}")
@@ -83,6 +89,7 @@ async def upload_company(company: str, file: UploadFile = File(...), sample_cap:
         raise HTTPException(400, "sample_cap must be at least 100")
 
     raw = await file.read()
+    source_sha256 = hashlib.sha256(raw).hexdigest()
     from io import BytesIO
     try:
         df = pd.read_csv(BytesIO(raw))
@@ -93,6 +100,14 @@ async def upload_company(company: str, file: UploadFile = File(...), sample_cap:
     label_column = lower.get("label")
     if label_column is None:
         raise HTTPException(400, "CSV must contain a 'label' column with 0=benign and 1=attack")
+
+    source_file_ids = (df["_source_file"].astype(str).to_numpy()
+                    if "_source_file" in df.columns
+                    else np.full(len(df), file.filename or f"company_{company}.csv", dtype=object))
+    source_row_ids = (pd.to_numeric(df["_source_row"], errors="coerce").fillna(-1).to_numpy(dtype=np.int64)
+                   if "_source_row" in df.columns
+                   else np.arange(len(df), dtype=np.int64))
+    source_metadata_present = "_source_file" in df.columns and "_source_row" in df.columns
 
     if "attack_category" not in df.columns:
         df["attack_category"] = np.where(df[label_column] == 1, "unknown_attack", "benign")
@@ -112,12 +127,23 @@ async def upload_company(company: str, file: UploadFile = File(...), sample_cap:
         raise HTTPException(400, "Numeric features contain missing or infinite values")
 
     rng = np.random.default_rng(42)
+    source_row_count = len(df)
     if len(df) > sample_cap:
         idx = rng.choice(len(df), size=sample_cap, replace=False)
         df = df.iloc[idx].reset_index(drop=True)
+        source_file_ids = source_file_ids[idx]
+        source_row_ids = source_row_ids[idx]
+
+    df["_source_file"] = source_file_ids
+    df["_source_row"] = source_row_ids
 
     STATE["companies"][company] = {"df": df, "features": features,
-                                   "filename": file.filename or f"company_{company}.csv"}
+                                   "filename": file.filename or f"company_{company}.csv",
+                                   "source_sha256": source_sha256,
+                                   "source_rows": source_row_count,
+                                   "sampling_seed": 42,
+                                   "source_metadata_present": source_metadata_present}
+    STATE["active_run"] = None
     return status()["companies"][company]
 
 
@@ -316,6 +342,7 @@ def train(req: TrainRequest):
     torch.save(model.state_dict(), checkpoint)
 
     run = {
+        "schema_version": 2,
         "run_id": run_id,
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "seed": req.seed,
@@ -326,12 +353,29 @@ def train(req: TrainRequest):
         "latent_dim": req.latent_dim,
         "learning_rate": req.learning_rate,
         "companies": sorted(splits),
+        "data_provenance": {
+            company: {
+                "filename": STATE["companies"][company]["filename"],
+                "sha256": STATE["companies"][company]["source_sha256"],
+                "source_rows": STATE["companies"][company]["source_rows"],
+                "uploaded_rows_used": int(STATE["companies"][company]["df"].shape[0]),
+                "source_metadata_present": STATE["companies"][company]["source_metadata_present"],
+                "sampling_seed": STATE["companies"][company]["sampling_seed"],
+                "source_rows_by_file": {
+                    str(source_file): rows["_source_row"].astype(int).tolist()
+                    for source_file, rows in STATE["companies"][company]["df"].groupby("_source_file")
+                },
+                "feature_names": features,
+            }
+            for company in splits
+        },
         "checkpoint": str(checkpoint),
         "round_logs": rounds,
         "company_results": method_results,
         "caveat": "Live-demo model only. This is not a temporal holdout or proof of production/generalization performance.",
     }
     STATE["runs"].append(run)
+    STATE["active_run"] = run
     (DEMO_DIR / f"{run_id}.json").write_text(json.dumps(run, indent=2, default=str), encoding="utf-8")
     return run
 
@@ -339,7 +383,7 @@ def train(req: TrainRequest):
 @app.post("/api/reset")
 def reset():
     STATE["companies"] = {}
-    STATE["runs"] = []
+    STATE["active_run"] = None
     return {"ok": True}
 
 
@@ -364,6 +408,9 @@ def company_status(company: str):
             "uploaded": True,
             "rows": item["df"].shape[0],
             "filename": item["filename"],
+            "source_sha256": item["source_sha256"],
+            "source_rows": item["source_rows"],
+            "sampled_rows": item["df"].shape[0],
             "features": len(item["features"]),
             "benign": int((item["df"]["label"] == 0).sum()),
             "attack": int((item["df"]["label"] == 1).sum()),
@@ -372,11 +419,12 @@ def company_status(company: str):
     else:
         company_data = {"uploaded": False}
 
-    latest_run = STATE["runs"][-1] if STATE["runs"] else None
+    ordered_runs = sorted(STATE["runs"], key=lambda run: run.get("timestamp", ""))
+    latest_run = ordered_runs[-1] if ordered_runs else None
     round_data = []
     result = None
     run_history = []
-    for run in STATE["runs"]:
+    for run in ordered_runs:
         result_for_run = next((x for x in run["company_results"] if x["company"] == company), None)
         rounds_for_run = [
             {
@@ -402,4 +450,4 @@ def company_status(company: str):
 
 @app.get("/api/history")
 def history():
-    return {"runs": STATE["runs"]}
+    return {"runs": sorted(STATE["runs"], key=lambda run: run.get("timestamp", ""))}

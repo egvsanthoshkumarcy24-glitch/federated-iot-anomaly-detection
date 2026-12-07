@@ -41,3 +41,24 @@ Open `http://127.0.0.1:8000`.
 ```powershell
 & .\.venv311\Scripts\python.exe -m pytest tests/test_live_demo.py tests/test_federated_experiment.py -q
 ```
+
+## Verify the complete real-data path
+
+Regenerate the small Company A/B/C CSVs from the available N-BaIoT raw CSV files,
+including raw source-file hashes and row IDs:
+
+```powershell
+& .\.venv311\Scripts\python.exe .\scripts\prepare_live_demo_samples.py
+& .\.venv311\Scripts\python.exe .\scripts\verify_live_demo_e2e.py
+```
+
+The verifier uploads those exact files, checks the uploaded SHA-256 values,
+compares sampled feature rows back to their raw source rows, runs two FedAvg
+rounds, asserts all three clients return nonzero parameter updates, and verifies
+that the aggregated checkpoint is saved. Its report is written to
+`experiments/live_demo_e2e_verification.json`.
+
+The web app is an in-process federated simulation: all client objects run in one
+server process. It performs actual PyTorch local training and weighted parameter
+aggregation, but is not a multi-host deployment and does not provide a network
+privacy boundary.

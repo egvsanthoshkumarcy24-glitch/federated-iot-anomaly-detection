@@ -30,7 +30,7 @@ async function refresh(){
     const status=$('#companyStatus');
     if(data.data.uploaded){
       status.textContent='DATA READY';status.className='badge live';
-      $('#companyMeta').textContent=`${data.data.filename} · ${data.data.rows} rows · ${data.data.features} features`;
+      $('#companyMeta').textContent=`${data.data.filename} · ${data.data.sampled_rows}/${data.data.source_rows} rows · ${data.data.features} features · SHA256 ${data.data.source_sha256.slice(0,12)}…`;
       const total=data.data.rows||1;
       const benign=data.data.benign||0;const attack=data.data.attack||0;
       $('#distribution').innerHTML=`<div class="dist-meta"><span>Benign ${benign}</span><span>Attack ${attack}</span></div><div class="round-bar"><i style="width:${(benign/total)*100}%"></i></div><div class="round-bar"><i style="width:${(attack/total)*100}%;background:var(--orange)"></i></div>`;

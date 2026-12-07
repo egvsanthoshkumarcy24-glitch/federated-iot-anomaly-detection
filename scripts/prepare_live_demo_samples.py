@@ -1,5 +1,6 @@
 """Create bounded A/B/C classroom upload samples without modifying original raw or processed data."""
 from pathlib import Path
+import hashlib
 
 import numpy as np
 import pandas as pd
@@ -15,11 +16,24 @@ def sample(path: Path, n: int, category: str, seed: int) -> pd.DataFrame:
     df = pd.read_csv(path, nrows=10000)
     rng = np.random.default_rng(seed)
     if len(df) > n:
-        df = df.iloc[rng.choice(len(df), size=n, replace=False)]
+        selected = rng.choice(len(df), size=n, replace=False)
+        df = df.iloc[selected].copy()
+    else:
+        selected = np.arange(len(df))
     df = df.reset_index(drop=True)
+    df["_source_file"] = path.name
+    df["_source_row"] = selected.astype(np.int64)
     df["label"] = 0 if category == "benign" else 1
     df["attack_category"] = category
     return df
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def prepare(company: str, device: int) -> dict:
@@ -34,9 +48,14 @@ def prepare(company: str, device: int) -> dict:
     combined = combined.iloc[np.random.default_rng(SEED).permutation(len(combined))].reset_index(drop=True)
     path = OUT / f"company_{company.lower()}_demo.csv"
     combined.to_csv(path, index=False)
+    raw_files = [RAW / f"{device}.benign.csv",
+             RAW / f"{device}.gafgyt.combo.csv",
+             RAW / f"{device}.mirai.udp.csv"]
     return {"company": company, "device": device, "path": str(path), "rows": len(combined),
             "benign": int((combined["label"] == 0).sum()),
-            "attack": int((combined["label"] == 1).sum())}
+            "attack": int((combined["label"] == 1).sum()),
+            "sampling_seed": SEED,
+            "raw_source_hashes": {p.name: sha256(p) for p in raw_files}}
 
 
 def main():
