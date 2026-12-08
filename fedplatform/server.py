@@ -484,9 +484,16 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             for d, dom in state["domains"].items():
                 members = [cid for cid, c in state["companies"].items() if c["domain"] == d]
                 h = dom["history"]
+                gi = gate_info(d)
+                lg = h[-1].get("gate") if h else None
                 doms[d] = {"title": DOMAINS[d]["title"], "summary": DOMAINS[d]["summary"],
                            "dataset": DOMAINS[d]["dataset"], "round": dom["round"], "init": dom["init"],
-                           "cfg": dom["cfg"], "members": len(members), "pending": len(pending.get(d, {})),
+                           "cfg": {**DEFAULT_CFG, **dom["cfg"]},
+                           "validation_trend": [gi["by_round"].get(i) for i in range(dom["round"] + 1)],
+                           "validation_best": gi["best"],
+                           "last_gate": {"accepted": lg["accepted"], "enabled": lg["enabled"],
+                                         "auc": (lg.get("candidate") or {}).get("auc")} if lg else None,
+                           "rejected": sum(1 for r in h if r.get("gate") and not r["gate"]["accepted"]), "members": len(members), "pending": len(pending.get(d, {})),
                            "pending_ids": sorted(pending.get(d, {})),
                            "updates": sum(len(r["clients"]) for r in h),
                            "rows": int(sum(r["total_samples"] for r in h)), "downloads": dom.get("downloads", 0),
@@ -540,7 +547,9 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
 
     @app.get("/api/public/ping")
     def ping():
-        return {"ok": True, "service": "federated host", "domains": list(state["domains"])}
+        return {"ok": True, "service": "federated host", "domains": list(state["domains"]),
+                "titles": {d: DOMAINS[d]["title"] for d in state["domains"]},
+                "companies": len(state["companies"])}
 
     @app.get("/", response_class=HTMLResponse)
     def page():
