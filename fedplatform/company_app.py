@@ -159,7 +159,8 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
             lr=p["lr"], mu=p["mu"], train_seconds=tr["seconds"],
             dp={"clip": p["dp_clip"], "noise": p["dp_noise"]} if p["dp_clip"] else None,
             metrics_before={k: before[k] for k in KEEP if k in before},
-            metrics_after={k: tr["after"][k] for k in KEEP if k in tr["after"]}))
+            metrics_after={k: tr["after"][k] for k in KEEP if k in tr["after"]},
+            data_source="synthetic" if ws.info.get("synthetic") else "real"))
         tr["uploaded"] = True
         S["log"].append({"round": tr["round"], "time": time.strftime("%H:%M:%S"),
                          "before": {k: before.get(k) for k in KEEP}, "after": {k: tr["after"].get(k) for k in KEEP},
@@ -170,6 +171,12 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
 
     @app.get("/api/state")
     def state():
+        if S["host"] is not None and time.time() - S.get("me_at", 0) > 3:   # keep round / progress info live
+            S["me_at"] = time.time()
+            try:
+                S["me"] = S["host"].me()
+            except Exception:
+                pass
         g, tr = S["global"], S["trained"]
         return {"company": ws.info, "server": S["server"], "logged_in": S["host"] is not None, "me": S["me"],
                 "global": {k: v for k, v in g.items() if k != "weights"} if g else None,

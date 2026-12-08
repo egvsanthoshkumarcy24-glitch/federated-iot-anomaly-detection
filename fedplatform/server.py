@@ -67,6 +67,7 @@ class RegisterReq(BaseModel):
     domain: str
     company_id: str | None = None
     password: str | None = None
+    synthetic: bool = False        # demo site that trains on generated data (shown as a label on the dashboard)
 
 
 class CfgReq(BaseModel):
@@ -88,6 +89,7 @@ class UpdateReq(BaseModel):
     dp: dict | None = None
     metrics_before: dict | None = None   # global model on the company's own held-out data (computed locally)
     metrics_after: dict | None = None    # locally trained model on the same data
+    data_source: str | None = None       # "real" or "synthetic" (demo sites); a label only, no data
 
 
 def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | None = None,
@@ -243,6 +245,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                             "train_seconds": u["meta"].get("train_seconds"), "dp": u["meta"].get("dp"),
                             "metrics_before": u["meta"].get("metrics_before"),
                             "metrics_after": u["meta"].get("metrics_after"),
+                            "data_source": u["meta"].get("data_source"),
                             "submitted": u["time"], "flags": flags})
         pair = [[_cos(ups[a]["delta"], ups[b]["delta"]) for b in ids] for a in ids]
 
@@ -411,8 +414,10 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             salt = secrets.token_hex(8)
             state["companies"][cid] = {"name": req.name, "domain": req.domain, "salt": salt,
                                        "pw_hash": _pw_hash(pw, salt), "registered": _now(),
-                                       "last_login": None, "last_seen": None, "disabled": False}
-            event("register", f"registered {req.name} in {req.domain}", req.domain, cid)
+                                       "last_login": None, "last_seen": None, "disabled": False,
+                                       "synthetic": bool(req.synthetic)}
+            event("register", f"registered {req.name} in {req.domain}{' (synthetic demo site)' if req.synthetic else ''}",
+                  req.domain, cid)
             save()
             return {"company_id": cid, "password": pw, "domain": req.domain}
 
@@ -475,7 +480,9 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 "updates": len(ups), "rows_contributed": int(sum(x["n_samples"] for x in ups)),
                 "pending": cid in pending.get(c["domain"], {}),
                 "last_auc_after": (last.get("metrics_after") or {}).get("auc") if last else None,
-                "flags": int(sum(bool(x["flags"]) for x in ups)), "portal_url": demo_portals.get(cid)}
+                "flags": int(sum(bool(x["flags"]) for x in ups)), "portal_url": demo_portals.get(cid),
+                "synthetic": c.get("synthetic", False) or any(x.get("data_source") == "synthetic" for x in ups) or
+                             (pending.get(c["domain"], {}).get(cid, {}).get("meta", {}).get("data_source") == "synthetic")}
 
     @app.get("/api/admin/overview", dependencies=[Depends(admin_auth)])
     def overview():
@@ -501,13 +508,33 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                            "auc_before": h[-1]["auc_before"] if h else None,
                            "auc_after": h[-1]["auc_after"] if h else None,
                            "auc_trend": [r["auc_before"] for r in h], "flagged": sum(r["flagged"] for r in h)}
+            recent = []                        # latest local-training results reported with updates
+            for d, dom in state["domains"].items():
+                for cid, u in pending.get(d, {}).items():
+                    recent.append({"company_id": cid, "company": state["companies"][cid]["name"], "domain": d,
+                                   "round": dom["round"], "time": u["time"], "status": "waiting for round",
+                                   "n_samples": u["n_samples"], "data_source": u["meta"].get("data_source"),
+                                   "before": (u["meta"].get("metrics_before") or {}).get("auc"),
+                                   "after": (u["meta"].get("metrics_after") or {}).get("auc")})
+                for r in dom["history"][-6:]:
+                    ok = not r.get("gate") or r["gate"]["accepted"]
+                    for c in r["clients"]:
+                        recent.append({"company_id": c["company_id"], "company": c["company"], "domain": d,
+                                       "round": r["round"] - 1, "time": c["submitted"],
+                                       "status": "merged" if ok else "merged, gate rejected",
+                                       "n_samples": c["n_samples"], "data_source": c.get("data_source"),
+                                       "before": (c.get("metrics_before") or {}).get("auc"),
+                                       "after": (c.get("metrics_after") or {}).get("auc")})
+            recent.sort(key=lambda x: x["time"] or "", reverse=True)
             return {"domains": doms, "companies": [company_row(cid, c) for cid, c in state["companies"].items()],
+                    "recent_updates": recent[:12],
                     "events": state["events"][-60:][::-1],
                     "totals": {"companies": len(state["companies"]), "domains": len(state["domains"]),
                                "rounds": sum(d["round"] for d in state["domains"].values()),
                                "updates": sum(len(r["clients"]) for d in state["domains"].values() for r in d["history"]),
                                "rows": int(sum(r["total_samples"] for d in state["domains"].values() for r in d["history"])),
-                               "pending": sum(len(v) for v in pending.values())},
+                               "pending": sum(len(v) for v in pending.values()),
+                               "synthetic": sum(1 for c in state["companies"].values() if c.get("synthetic"))},
                     "note": "the host stores model weights and update metadata only; no company data"}
 
     @app.get("/api/admin/domains/{d}", dependencies=[Depends(admin_auth)])

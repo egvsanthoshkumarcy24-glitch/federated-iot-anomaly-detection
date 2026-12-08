@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fedplatform.datasets import company_dir  # noqa: E402
 from fedplatform.registry import DOMAINS  # noqa: E402
+from scripts.make_synthetic import synthetic_companies  # noqa: E402
 
 HOST_DIR = ROOT / "data" / "host"
 CREDS = ROOT / "data" / "demo_credentials.json"
@@ -64,9 +65,15 @@ def main():
     ap.add_argument("--warm", type=int, default=0)
     ap.add_argument("--host-port", type=int, default=8100)
     ap.add_argument("--first-company-port", type=int, default=8201)
+    ap.add_argument("--no-synthetic", action="store_true", help="leave out the synthetic demo sites")
+    ap.add_argument("--live", action="store_true", help="keep running federation rounds automatically (scripts/live_demo.py)")
+    ap.add_argument("--manual", nargs="*", default=[], help="with --live: companies you will drive by hand in their portal")
     a = ap.parse_args()
     companies = [(cid, d) for d in a.domains for cid in DOMAINS[d]["companies"]
                  if (company_dir(cid) / "company.json").exists()]
+    synth = {c["company_id"]: c for c in synthetic_companies() if c["domain"] in a.domains and not a.no_synthetic}
+    companies += [(cid, c["domain"]) for cid, c in synth.items()]
+    companies.sort(key=lambda x: list(a.domains).index(x[1]))
     missing = [cid for d in a.domains for cid in DOMAINS[d]["companies"] if not (company_dir(cid) / "company.json").exists()]
     if missing:
         print(f"skipping companies without data (run scripts/setup_data.py): {missing}")
@@ -98,12 +105,15 @@ def main():
                 if cid in known:
                     pw = h.post(f"/api/admin/companies/{cid}/reset-password").json()["password"]
                 else:
-                    r = h.post("/api/admin/companies", json={"name": DOMAINS[d]["companies"][cid]["name"],
-                                                             "domain": d, "company_id": cid})
+                    name = synth[cid]["name"] if cid in synth else DOMAINS[d]["companies"][cid]["name"]
+                    r = h.post("/api/admin/companies", json={"name": name, "domain": d, "company_id": cid,
+                                                             "synthetic": cid in synth})
                     r.raise_for_status()
                     pw = r.json()["password"]
                 creds[cid] = pw
         CREDS.write_text(json.dumps(creds, indent=1))
+        for d in a.domains:              # a round needs every company of the domain (real + synthetic)
+            h.post(f"/api/admin/domains/{d}/config", json={"min_clients": sum(1 for _, dd in companies if dd == d)})
         comp = subprocess.Popen([sys.executable, "-m", "fedplatform.company_app", "--multi",
                                  *[f"{company_dir(cid)}={ports[cid]}" for cid, _ in companies]], cwd=ROOT, env=env)
         procs.append(comp)
@@ -134,6 +144,9 @@ def main():
         print(f"Credentials saved in {CREDS}. Each company portal: sign in (id is pre-filled) -> download model -> "
               f"prepare data -> train -> upload. A domain aggregates once all its companies uploaded "
               f"(change 'min companies per round' on the host's domain page). Ctrl-C stops everything.", flush=True)
+        if a.live:
+            procs.append(subprocess.Popen([sys.executable, "scripts/live_demo.py", "--forever", "--manual", *a.manual],
+                                          cwd=ROOT, env=env))
         while all(p.poll() is None for p in procs):
             time.sleep(1)
     except KeyboardInterrupt:

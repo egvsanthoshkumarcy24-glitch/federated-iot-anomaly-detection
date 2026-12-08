@@ -39,8 +39,17 @@ class Workspace:
         """Featurize this company's raw files locally (cached in prepared.npz)."""
         cache = self.dir / "prepared.npz"
         t = time.time()
+        syn = self.info.get("synthetic")
         if cache.exists() and not force:
             self.data, source = Prepared.load(cache), "local cache"
+        elif syn:                                    # demo site: generate a new batch of synthetic sensor data
+            from .synthetic import generate
+            syn["batch"] = int(syn.get("batch", -1)) + 1
+            (self.dir / "company.json").write_text(json.dumps(self.info, indent=1))
+            self.data = generate(self.domain, int(syn["seed"]), syn["batch"])
+            self.data.meta.update(role="company", domain=self.domain)
+            self.data.save(cache)
+            source = f"synthetic generator, batch {syn['batch']}"
         else:
             self.data = module(self.domain).featurize(self.dir / "raw", self.info["entities"], "company",
                                                       self.info.get("test_entities"))
@@ -49,7 +58,7 @@ class Workspace:
             source = "featurized raw files"
         self.scaler = M.Scaler(self.data.x_train)   # LOCAL scaler, fitted on this company's training normals only
         raw_files = sorted(p.name for p in (self.dir / "raw").iterdir()) if (self.dir / "raw").exists() else []
-        return {**self.data.summary(), "source": source, "seconds": round(time.time() - t, 2),
+        return {**self.data.summary(), "source": source, "synthetic": bool(syn), "seconds": round(time.time() - t, 2),
                 "raw_files": len(raw_files), "raw_bytes": int(sum((self.dir / "raw" / n).stat().st_size for n in raw_files))}
 
     def _need(self):

@@ -99,7 +99,7 @@ const Motion = (() => {
         cs.forEach((c, k) => {
           const spread = Math.min(2.2, .7 * cs.length), ca = a + (cs.length > 1 ? (k / (cs.length - 1) - .5) * spread : 0);
           nodes["c:" + c.company_id] = {x: x + Math.cos(ca) * R2 * 1.25, y: y + Math.sin(ca) * R2 * .62, r: 7, kind: "company", label: c.name, col: COLORS[i % 8],
-            pending: !!c.pending, disabled: !!c.disabled, active: !!c.last_login, dom: d};
+            pending: !!c.pending, disabled: !!c.disabled, active: !!c.last_login, dom: d, syn: !!c.synthetic};
           links.push({a: "d:" + d, b: "c:" + c.company_id, col: COLORS[i % 8]});
         });
       });
@@ -190,7 +190,8 @@ const Motion = (() => {
           g.fillText(n.label, lx, ly); g.fillStyle = "#8ea0bd"; g.font = "11px system-ui"; g.fillText(`${n.sub} · ${n.pending}/${n.need} updates`, lx, ly + 14);
         } else {
           const col = n.disabled ? "#5b6476" : n.col;
-          g.fillStyle = n.pending ? col : "#0e1522"; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(n.x, n.y, n.r, 0, 7); g.fill(); g.stroke();
+          g.fillStyle = n.pending ? col : "#0e1522"; g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(n.syn ? [2, 2] : []);
+          g.beginPath(); if (n.syn) g.rect(n.x - n.r, n.y - n.r, n.r * 2, n.r * 2); else g.arc(n.x, n.y, n.r, 0, 7); g.fill(); g.stroke(); g.setLineDash([]);
           g.shadowBlur = 0;
           if (n.pending) { g.strokeStyle = col + "66"; g.lineWidth = 1.5; g.beginPath(); g.arc(n.x, n.y, n.r + 4 + Math.sin(t * .1) * 2, 0, 7); g.stroke(); }
           g.fillStyle = "#b8c5da"; g.font = "10.5px system-ui"; g.textAlign = "center";

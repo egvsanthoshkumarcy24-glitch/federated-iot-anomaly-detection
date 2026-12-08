@@ -96,7 +96,7 @@ function render() {
   $("prepBtn").disabled = $("prepForce").disabled = busy;
   $("trainBtn").disabled = !(s.global && s.data) || busy;
   $("upBtn").disabled = !(s.trained && !s.trained.uploaded && s.logged_in) || busy;
-  setHTML("folder", `Entities in this company's folder: ${(info.entities || []).length} (${esc((info.entities || []).slice(0, 8).join(", "))}${(info.entities || []).length > 8 ? ", …" : ""})`);
+  setHTML("folder", info.synthetic ? `<span class="pill warn">synthetic demo site</span> Data is generated on this machine in the domain's feature space: normal operation with this site's own sensor behaviour, plus injected faults (spike, drift, stuck sensor, noise burst) in the test set. Batch ${info.synthetic.batch}.` : `Entities in this company's folder: ${(info.entities || []).length} (${esc((info.entities || []).slice(0, 8).join(", "))}${(info.entities || []).length > 8 ? ", …" : ""})`);
 
   if (me) {
     const sub = me.submitted_this_round;
@@ -107,9 +107,9 @@ function render() {
   }
   if (s.global) {
     const c = s.global.card || {}, t = c.training || {}, o = c.overfitting_check || {};
-    const rl = c.recommended_local;
+    const rl = info.train_defaults ? {...(c.recommended_local || {}), ...info.train_defaults} : c.recommended_local;
     if (rl && !$("lr").dataset.touched) { $("lr").value = rl.lr; $("ep").value = rl.epochs; $("mu").value = rl.mu ?? 0; }
-    setHTML("recNote", rl ? `Recommended for this domain: <b>${rl.epochs} epoch(s), learning rate ${rl.lr}${rl.mu ? `, FedProx μ ${rl.mu}` : ""}</b> — tuned by the platform so that merged rounds do not lower detection. You can change them.` : "Using default local-training settings.");
+    setHTML("recNote", rl ? `Recommended for this domain: <b>${rl.epochs} epoch(s), learning rate ${rl.lr}${rl.mu ? `, FedProx μ ${rl.mu}` : ""}</b> — ${info.train_defaults ? "set for this synthetic demo site, which differs from the platform's data" : "tuned by the platform so that merged rounds do not lower detection"}. You can change them.` : "Using default local-training settings.");
     setHTML("card", `<h3>Model you hold: round ${s.global.round}</h3>${s.global.last_round_gate && !s.global.last_round_gate.accepted ? `<div class="msg warn">The host's validation gate rejected the last aggregated update, so this round keeps the previous model. ${esc(s.global.last_round_gate.reason)}</div>` : ""}<div class="kv"><div>origin</div><div>${esc(s.global.round === 0 ? s.global.init : "federated (FedAvg of companies' updates)")}</div>
       <div>architecture</div><div>${esc(c.architecture || "–")}</div><div>input</div><div>${c.input_dim || "–"} features · ${esc(c.window || "")}</div>
       <div>base trained on</div><div>${fint((c.trained_on || {}).train_rows)} platform rows, best epoch ${t.best_epoch ?? "–"} of ${t.epochs_run ?? "–"}</div>
@@ -117,7 +117,7 @@ function render() {
   }
   if (s.data) {
     const d = s.data;
-    setHTML("dsum", `<div class="kv"><div>source</div><div>${esc(d.source)} (${d.seconds}s, ${d.raw_files} raw files, ${(d.raw_bytes / 1e6).toFixed(1)} MB)</div>
+    setHTML("dsum", `<div class="kv"><div>source</div><div>${d.synthetic ? `<span class="pill warn">synthetic</span> ${esc(d.source)} (${d.seconds}s) · a fictional site; press <b>Re-featurize</b> to generate a new batch` : `${esc(d.source)} (${d.seconds}s, ${d.raw_files} raw files, ${(d.raw_bytes / 1e6).toFixed(1)} MB)`}</div>
       <div>training rows (normal)</div><div>${fint(d.train_rows)}</div><div>validation rows (normal)</div><div>${fint(d.val_rows)} (sets your alert threshold)</div>
       <div>held-out test rows</div><div>${fint(d.test_rows)} (${fint(d.test_anomalies)} anomalous)</div><div>anomaly types</div><div>${Object.entries(d.anomaly_types || {}).map(([k, v]) => `${esc(k)} ${v}`).join(", ") || "–"}</div>
       <div>split</div><div>${esc(d.split || "")}</div>${d.test_labels ? `<div>test labels</div><div>${esc(d.test_labels)}</div>` : ""}</div>`);
