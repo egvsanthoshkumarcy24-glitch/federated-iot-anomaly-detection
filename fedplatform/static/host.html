@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated Host</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="login" class="login card" style="display:none">
+  <h1>Federated host</h1>
+  <p class="sub">Host console. It holds model weights and update metadata only; companies keep their data.</p>
+  <div class="field mt"><label>Host password</label><input id="pw" type="password" autofocus></div>
+  <div class="mt"><button id="loginBtn">Sign in</button></div>
+  <div id="loginMsg"></div>
+</div>
+<div id="app" class="app" style="display:none">
+  <nav class="side" id="side"></nav>
+  <main class="main" id="main"></main>
+</div>
+<script src="/static/host.js"></script>
+</body>
+</html>

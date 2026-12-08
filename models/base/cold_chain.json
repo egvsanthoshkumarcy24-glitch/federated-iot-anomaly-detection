@@ -1,0 +1,709 @@
+{
+ "domain": "cold_chain",
+ "title": "Cold chain / biobank freezers",
+ "dataset": "ULT freezer dataset, Danish National Biobank (Huang et al., Scientific Data 10:888, 2023), CC BY 4.0",
+ "dataset_url": "https://doi.org/10.6084/m9.figshare.c.6805332.v1",
+ "features": [
+  "RTD__mean",
+  "RTD__std",
+  "RTD__min",
+  "RTD__max",
+  "RTD__slope",
+  "RTD__mad",
+  "1st_Suc__mean",
+  "1st_Suc__std",
+  "1st_Suc__min",
+  "1st_Suc__max",
+  "1st_Suc__slope",
+  "1st_Suc__mad",
+  "Cond_Air_In__mean",
+  "Cond_Air_In__std",
+  "Cond_Air_In__min",
+  "Cond_Air_In__max",
+  "Cond_Air_In__slope",
+  "Cond_Air_In__mad",
+  "Evap_In__mean",
+  "Evap_In__std",
+  "Evap_In__min",
+  "Evap_In__max",
+  "Evap_In__slope",
+  "Evap_In__mad",
+  "Evap_Out__mean",
+  "Evap_Out__std",
+  "Evap_Out__min",
+  "Evap_Out__max",
+  "Evap_Out__slope",
+  "Evap_Out__mad",
+  "2nd_Suc__mean",
+  "2nd_Suc__std",
+  "2nd_Suc__min",
+  "2nd_Suc__max",
+  "2nd_Suc__slope",
+  "2nd_Suc__mad",
+  "Chil_water_In__mean",
+  "Chil_water_In__std",
+  "Chil_water_In__min",
+  "Chil_water_In__max",
+  "Chil_water_In__slope",
+  "Chil_water_In__mad",
+  "2nd_Sump__mean",
+  "2nd_Sump__std",
+  "2nd_Sump__min",
+  "2nd_Sump__max",
+  "2nd_Sump__slope",
+  "2nd_Sump__mad",
+  "HE__mean",
+  "HE__std",
+  "HE__min",
+  "HE__max",
+  "HE__slope",
+  "HE__mad",
+  "Mains_Voltage__mean",
+  "Mains_Voltage__std",
+  "Mains_Voltage__min",
+  "Mains_Voltage__max",
+  "Mains_Voltage__slope",
+  "Mains_Voltage__mad",
+  "compressor1_duty",
+  "compressor2_duty",
+  "door_open_frac"
+ ],
+ "input_dim": 63,
+ "architecture": "autoencoder 63-64-16-64-63 (ReLU, linear bottleneck), 10,319 parameters",
+ "score": "reconstruction error / median + latent z-distance / median, calibrated locally on the company's own normal training rows (model.calibrate / model.anomaly_scores)",
+ "config": {
+  "hidden": [
+   64
+  ],
+  "latent": 16,
+  "noise": 0.1,
+  "lr": 0.001,
+  "wd": 0.0
+ },
+ "config_source": "models/search (selection-set AUC)",
+ "recommended_local": {
+  "epochs": 3,
+  "lr": 0.001,
+  "noise": 0.1,
+  "weight_decay": 0.0
+ },
+ "trained_on": {
+  "entities": [
+   "806016",
+   "806019",
+   "806021",
+   "806027"
+  ],
+  "train_rows": 120000,
+  "val_rows": 43081,
+  "selection_rows": 43081,
+  "selection_anomalies": 4306,
+  "split": "train/val before 2021-01-01, test from 2021-01-08",
+  "selection": null
+ },
+ "training": {
+  "optimizer": "AdamW lr 0.001, weight decay 0.0, batch 256, input noise 0.1",
+  "early_stopping": "patience 8 on validation loss",
+  "seeds_tried": 3,
+  "seed_chosen": 1,
+  "seed_selection_aucs": [
+   0.969,
+   0.9748,
+   0.9646
+  ],
+  "epochs_run": 32,
+  "best_epoch": 24,
+  "train_loss_curve": [
+   0.24152,
+   0.09082,
+   0.07311,
+   0.06605,
+   0.06228,
+   0.05979,
+   0.05811,
+   0.05663,
+   0.05538,
+   0.05444,
+   0.05359,
+   0.05289,
+   0.05228,
+   0.05183,
+   0.05123,
+   0.05082,
+   0.05039,
+   0.04993,
+   0.04957,
+   0.0492,
+   0.04887,
+   0.04856,
+   0.04828,
+   0.048,
+   0.04777,
+   0.04747,
+   0.04723,
+   0.04698,
+   0.04674,
+   0.04658,
+   0.04633,
+   0.04617
+  ],
+  "val_loss_curve": [
+   0.2288,
+   0.16971,
+   0.15599,
+   0.14956,
+   0.14438,
+   0.14152,
+   0.13743,
+   0.13673,
+   0.13337,
+   0.1308,
+   0.12988,
+   0.12838,
+   0.12828,
+   0.12659,
+   0.12646,
+   0.1278,
+   0.12567,
+   0.12429,
+   0.12644,
+   0.12599,
+   0.12436,
+   0.12511,
+   0.12436,
+   0.12381,
+   0.12403,
+   0.12583,
+   0.12423,
+   0.12461,
+   0.12517,
+   0.12447,
+   0.12742,
+   0.12621
+  ],
+  "selection_auc_curve": [
+   0.949,
+   0.9571,
+   0.9649,
+   0.9694,
+   0.9723,
+   0.9726,
+   0.9721,
+   0.9726,
+   0.9722,
+   0.975,
+   0.9757,
+   0.9757,
+   0.976,
+   0.9761,
+   0.9764,
+   0.9754,
+   0.9754,
+   0.9757,
+   0.9754,
+   0.9743,
+   0.9749,
+   0.9741,
+   0.9744,
+   0.9748,
+   0.9732,
+   0.9738,
+   0.9727,
+   0.9744,
+   0.9734,
+   0.9727,
+   0.9735,
+   0.9741
+  ],
+  "seconds": 65.7
+ },
+ "overfitting_check": {
+  "train_error": 0.05261590396333486,
+  "val_error": 0.12380772630836549,
+  "val_over_train": 2.3530475955452617,
+  "selection_auc": 0.9747687226945263,
+  "selection_auc_recon_only": 0.9875078661624896,
+  "selection_auc_max_over_epochs": 0.9763676970912792,
+  "selection_auc_at_last_epoch": 0.9741395854164776
+ },
+ "usage": "Each company standardises its data with a scaler fitted on its own normal training rows, calibrates the score on the same rows (never shared) and alerts above the 99th percentile of its own validation scores.",
+ "anomaly_definition": "TEST labels: 4% of the company's real held-out hours carry an injected, physically motivated fault (door left open, refrigerant leak, 2nd-stage compressor failure, condenser fouling, stuck cabinet probe, power disturbance). Secondary check: real service-report fault windows (14 days before the service date; approximate labels). Training uses only real hours more than 45 days from any service visit.",
+ "window": "1 hour of 1-minute readings",
+ "created": "2026-12-08 07:44:35",
+ "company_evaluation": {
+  "biovault-north": {
+   "name": "BioVault North",
+   "test_rows": 28388,
+   "test_anomalies": 1135,
+   "train_rows": 116494,
+   "random init": {
+    "auc": [
+     0.7577970777227344,
+     0.03082605125957059
+    ],
+    "pr_auc": [
+     0.12998228502529677,
+     0.03692642083919134
+    ],
+    "recall": [
+     0.041116005873715125,
+     0.047622392820735576
+    ],
+    "fpr": [
+     0.004672268496434644,
+     0.0013746764337359426
+    ],
+    "auc_recon_only": [
+     0.7742176116299259,
+     0.0033905059988101048
+    ],
+    "aux_auc": [
+     0.8948421656385849,
+     0.047839089492929435
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.8403566450510803,
+     0.0
+    ],
+    "pr_auc": [
+     0.25652606016536317,
+     0.0
+    ],
+    "recall": [
+     0.44052863436123346,
+     0.0
+    ],
+    "fpr": [
+     0.023777198840494625,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.8378590499110069,
+     0.0
+    ],
+    "aux_auc": [
+     0.9606993320730198,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.8329782497641478,
+     0.011525487287943928
+    ],
+    "pr_auc": [
+     0.29007936838790843,
+     0.03155394723301854
+    ],
+    "recall": [
+     0.7198237885462556,
+     0.06522601305424819
+    ],
+    "fpr": [
+     0.26781149475898675,
+     0.01724014241062953
+    ],
+    "auc_recon_only": [
+     0.8301465093524844,
+     0.013957719271478418
+    ],
+    "aux_auc": [
+     0.9658944555993925,
+     0.00630044353256503
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.8440506974053377,
+     0.004849153991312935
+    ],
+    "pr_auc": [
+     0.3270858881657736,
+     0.004821984097735704
+    ],
+    "recall": [
+     0.555359765051395,
+     0.004789869729897241
+    ],
+    "fpr": [
+     0.02759329248156166,
+     0.001721324762428922
+    ],
+    "auc_recon_only": [
+     0.8405971121852541,
+     0.00529647357099009
+    ],
+    "aux_auc": [
+     0.9527843174476435,
+     0.0006171830467013175
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.8111451335996473,
+     0.0
+    ],
+    "pr_auc": [
+     0.21339607483685682,
+     0.0
+    ],
+    "recall": [
+     0.4484581497797357,
+     0.0
+    ],
+    "fpr": [
+     0.091402781345173,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.8010952518503802,
+     0.0
+    ],
+    "aux_auc": [
+     0.9406510037496283,
+     0.0
+    ]
+   }
+  },
+  "pharmacold-east": {
+   "name": "PharmaCold East",
+   "test_rows": 34684,
+   "test_anomalies": 1387,
+   "train_rows": 110619,
+   "random init": {
+    "auc": [
+     0.8557413810325064,
+     0.014034821168537232
+    ],
+    "pr_auc": [
+     0.28795579803337784,
+     0.009627105609581785
+    ],
+    "recall": [
+     0.15885604422013938,
+     0.013088439129238263
+    ],
+    "fpr": [
+     0.006186743550470012,
+     0.0007796951668767255
+    ],
+    "auc_recon_only": [
+     0.8681367268549106,
+     0.003096243004654924
+    ],
+    "aux_auc": [
+     0.42520366930555453,
+     0.02985384769739661
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9469513406238611,
+     0.0
+    ],
+    "pr_auc": [
+     0.5249105712833299,
+     0.0
+    ],
+    "recall": [
+     0.39437635183850034,
+     0.0
+    ],
+    "fpr": [
+     0.0043547466738745235,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9712046260200112,
+     0.0
+    ],
+    "aux_auc": [
+     0.5297096541745494,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.9517384331040516,
+     0.005297389527827971
+    ],
+    "pr_auc": [
+     0.5655594049881164,
+     0.01772897355879135
+    ],
+    "recall": [
+     0.5945686133141072,
+     0.014193533343170776
+    ],
+    "fpr": [
+     0.018580252475197966,
+     0.007771937132400764
+    ],
+    "auc_recon_only": [
+     0.9492925406934365,
+     0.006781779373704126
+    ],
+    "aux_auc": [
+     0.6943533279732202,
+     0.018505313967136863
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.952347994425676,
+     0.0014878042934798538
+    ],
+    "pr_auc": [
+     0.5977891507666633,
+     0.006222117399262903
+    ],
+    "recall": [
+     0.5412160538332131,
+     0.005006649040134524
+    ],
+    "fpr": [
+     0.008909711585628333,
+     0.00022652107795466584
+    ],
+    "auc_recon_only": [
+     0.9573970306798073,
+     0.0015577451800245555
+    ],
+    "aux_auc": [
+     0.584863923739167,
+     0.003297849332361056
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.9447773559842089,
+     0.0
+    ],
+    "pr_auc": [
+     0.5176874322036276,
+     0.0
+    ],
+    "recall": [
+     0.437635183850036,
+     0.0
+    ],
+    "fpr": [
+     0.00432471393819263,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9478202654014722,
+     0.0
+    ],
+    "aux_auc": [
+     0.5404683501129959,
+     0.0
+    ]
+   }
+  },
+  "labfreeze-west": {
+   "name": "LabFreeze West",
+   "test_rows": 31172,
+   "test_anomalies": 1246,
+   "train_rows": 78099,
+   "random init": {
+    "auc": [
+     0.9022297000337591,
+     0.01914422704523903
+    ],
+    "pr_auc": [
+     0.3213759168155598,
+     0.02348741686823123
+    ],
+    "recall": [
+     0.4264312466559657,
+     0.032845430496452215
+    ],
+    "fpr": [
+     0.016462830537548174,
+     0.00033894994441183607
+    ],
+    "auc_recon_only": [
+     0.932884613686115,
+     0.0017014975583263432
+    ],
+    "aux_auc": [
+     0.4042075129707389,
+     0.07539294693229434
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9618301655587259,
+     0.0
+    ],
+    "pr_auc": [
+     0.46625749166129643,
+     0.0
+    ],
+    "recall": [
+     0.6243980738362761,
+     0.0
+    ],
+    "fpr": [
+     0.01664104791819822,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9572231086010017,
+     0.0
+    ],
+    "aux_auc": [
+     0.35215644492392584,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.9179152074314074,
+     0.004961656578535395
+    ],
+    "pr_auc": [
+     0.4907941379717493,
+     0.022185370583208647
+    ],
+    "recall": [
+     0.9018191546281434,
+     0.012017697937515344
+    ],
+    "fpr": [
+     0.30382721824945974,
+     0.020149311606328744
+    ],
+    "auc_recon_only": [
+     0.9154462941887652,
+     0.004232028330748347
+    ],
+    "aux_auc": [
+     0.3601622883884564,
+     0.011150974791233276
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.9412601914041795,
+     0.0008453574491775961
+    ],
+    "pr_auc": [
+     0.49818417492496864,
+     0.00045190220054633666
+    ],
+    "recall": [
+     0.8814874264312467,
+     0.001649120921072504
+    ],
+    "fpr": [
+     0.12912963086725032,
+     0.0041201629183411645
+    ],
+    "auc_recon_only": [
+     0.939260770467635,
+     0.0007754544759040864
+    ],
+    "aux_auc": [
+     0.40521263499961907,
+     0.0018971131558388212
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.9426663619378307,
+     0.0
+    ],
+    "pr_auc": [
+     0.44872147222195724,
+     0.0
+    ],
+    "recall": [
+     0.7487961476725522,
+     0.0
+    ],
+    "fpr": [
+     0.03251353338234311,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9310315900676993,
+     0.0
+    ],
+    "aux_auc": [
+     0.34464097847325426,
+     0.0
+    ]
+   }
+  }
+ },
+ "federated_simulation": {
+  "rounds": 10,
+  "local": {
+   "epochs": 3,
+   "lr": 0.001,
+   "noise": 0.1,
+   "weight_decay": 0.0
+  },
+  "auc_by_round": [
+   {
+    "biovault-north": 0.8403566450510803,
+    "pharmacold-east": 0.9469513406238611,
+    "labfreeze-west": 0.9618301655587259
+   },
+   {
+    "biovault-north": 0.8331890552080836,
+    "pharmacold-east": 0.9481223574792412,
+    "labfreeze-west": 0.9489972805043237
+   },
+   {
+    "biovault-north": 0.8280586658123237,
+    "pharmacold-east": 0.9476108265868484,
+    "labfreeze-west": 0.9397135995916733
+   },
+   {
+    "biovault-north": 0.823092991742735,
+    "pharmacold-east": 0.9440745856386491,
+    "labfreeze-west": 0.9360340578992655
+   },
+   {
+    "biovault-north": 0.818035406844431,
+    "pharmacold-east": 0.9446173401827026,
+    "labfreeze-west": 0.9375043781080543
+   },
+   {
+    "biovault-north": 0.8081576922138143,
+    "pharmacold-east": 0.9436135062777187,
+    "labfreeze-west": 0.9379447098455483
+   },
+   {
+    "biovault-north": 0.8161803146272868,
+    "pharmacold-east": 0.9451055507749302,
+    "labfreeze-west": 0.9378012580845486
+   },
+   {
+    "biovault-north": 0.8148649520216099,
+    "pharmacold-east": 0.9441606996904203,
+    "labfreeze-west": 0.9376909538981602
+   },
+   {
+    "biovault-north": 0.8171054360745316,
+    "pharmacold-east": 0.944133135398767,
+    "labfreeze-west": 0.9389869275191272
+   },
+   {
+    "biovault-north": 0.8135135427841997,
+    "pharmacold-east": 0.9441991554500245,
+    "labfreeze-west": 0.9393426471223989
+   },
+   {
+    "biovault-north": 0.8111451335996473,
+    "pharmacold-east": 0.9447773559842089,
+    "labfreeze-west": 0.9426663619378307
+   }
+  ]
+ }
+}

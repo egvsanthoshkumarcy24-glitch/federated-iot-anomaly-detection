@@ -1,13 +1,15 @@
-"""Federation coordinator. It stores ONLY model weights and update metadata - never company data.
+"""Federation coordinator (the host). Stores model weights and update METADATA only - never company data.
 
-Flow: admin registers a company -> company logs in with its API key -> downloads the cohort's
-current global model -> trains locally on its private data -> uploads a clipped weight *delta* ->
-when enough companies in the cohort have uploaded, the server FedAvg-aggregates into the next
-global model. Cohort = companies sharing a feature schema (domain).
+Flow per domain:  host pre-trains a base model (scripts/train_base_models.py) -> it becomes round 0 of the domain
+-> a company logs in and downloads the current global model -> trains on its own machine -> uploads a weight
+DELTA + row count (+ optional summary metrics it computed locally) -> when `min_clients` companies of the domain
+have uploaded, the host FedAvg-aggregates into the next round.
 
-Security scope (honest): API-key auth, update validation, norm clipping, weight caps. There is NO
-secure aggregation and NO formal differential-privacy guarantee; a curious server sees each
-company's individual update.
+  python -m fedplatform.server            # http://127.0.0.1:8100  (host dashboard)
+  env: FED_ADMIN_PASSWORD, FED_HOST, FED_PORT, FED_DATA_DIR
+
+Security scope (honest): password login + bearer tokens, update validation, norm clipping, weight caps, outlier
+flags. No secure aggregation, no formal differential privacy; the host sees each company's individual update.
 """
 from __future__ import annotations
 
@@ -21,19 +23,57 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import model as M
-from .domains import COHORT_SCHEMAS
+from .gate import PlatformValidator, Validator, decide
+from .registry import DOMAINS
 
-DEFAULT_COHORT_CFG = {"hidden": 32, "latent": 8, "min_clients": 2,
-                      "max_update_norm": 20.0, "max_sample_weight": 20000, "init_seed": 1234}
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = Path(__file__).parent / "static"
+BASE_MODELS = ROOT / "models" / "base"
+DEFAULT_CFG = {"min_clients": 2, "max_update_norm": 25.0, "max_sample_weight": 30000,
+               "gate": True, "gate_tolerance": 0.005}
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _pw_hash(pw: str, salt: str) -> str:
+    return hashlib.pbkdf2_hmac("sha256", pw.encode(), salt.encode(), 100_000).hex()
+
+
+def _cos(a: dict, b: dict) -> float:
+    va = np.concatenate([v.ravel() for v in a.values()]).astype(np.float64)
+    vb = np.concatenate([v.ravel() for v in b.values()]).astype(np.float64)
+    d = np.linalg.norm(va) * np.linalg.norm(vb)
+    return float(va @ vb / d) if d > 0 else 0.0
+
+
+class LoginReq(BaseModel):
+    company_id: str
+    password: str
+
+
+class AdminLoginReq(BaseModel):
+    password: str
 
 
 class RegisterReq(BaseModel):
-    company: str
-    cohort: str
+    name: str
+    domain: str
+    company_id: str | None = None
+    password: str | None = None
+
+
+class CfgReq(BaseModel):
+    min_clients: int | None = None
+    max_update_norm: float | None = None
+    gate: bool | None = None               # validation gate on/off
+    gate_tolerance: float | None = None    # allowed drop in platform validation AUC vs the best published model
 
 
 class UpdateReq(BaseModel):
@@ -41,178 +81,485 @@ class UpdateReq(BaseModel):
     n_samples: int
     delta_b64: str
     train_loss: float | None = None
+    epochs: int | None = None
+    lr: float | None = None
+    mu: float | None = None
+    train_seconds: float | None = None
+    dp: dict | None = None
+    metrics_before: dict | None = None   # global model on the company's own held-out data (computed locally)
+    metrics_after: dict | None = None    # locally trained model on the same data
 
 
-def _hash(key: str) -> str:
-    return hashlib.sha256(key.encode()).hexdigest()
-
-
-def create_app(data_dir: str | Path, admin_token: str | None = None,
-               cohort_cfg: dict | None = None) -> FastAPI:
+def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | None = None,
+               cfg_override: dict | None = None, base_dir: Path | None = None,
+               validator: Validator | None | str = "platform") -> FastAPI:
+    """validator: "platform" (default) checks candidates on data/platform/<domain>/prepared.npz; None disables the
+    gate entirely; or any callable (domain, weights) -> {"auc", ...} | None."""
+    if validator == "platform":
+        validator = PlatformValidator()
     data = Path(data_dir)
-    data.mkdir(parents=True, exist_ok=True)
-    admin_token = admin_token or os.environ.get("FED_ADMIN_TOKEN") or secrets.token_urlsafe(16)
-    cfg_over = cohort_cfg or {}
+    (data / "models").mkdir(parents=True, exist_ok=True)
+    base_dir = Path(base_dir) if base_dir else BASE_MODELS
+    admin_password = admin_password or os.environ.get("FED_ADMIN_PASSWORD") or secrets.token_urlsafe(9)
     lock = threading.RLock()
     state_file = data / "state.json"
-    state: dict = {"clients": {}, "cohorts": {}}
-    if state_file.exists():
-        state = json.loads(state_file.read_text())
-    pending: dict[str, dict[str, dict]] = {}  # cohort -> client_id -> update (in memory only)
+    state: dict = json.loads(state_file.read_text()) if state_file.exists() else \
+        {"companies": {}, "domains": {}, "events": []}
+    pending: dict[str, dict[str, dict]] = {}       # domain -> company_id -> submitted, not yet aggregated update
+    pend_dir = data / "pending"                     # persisted so a host restart does not lose submitted updates
+
+    def persist_pending(d: str, cid: str, u: dict) -> None:
+        f = pend_dir / d
+        f.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(f / f"{cid}.npz", **u["delta"])
+        (f / f"{cid}.json").write_text(json.dumps({k: v for k, v in u.items() if k != "delta"}))
+
+    def clear_pending(d: str) -> None:
+        for f in (pend_dir / d).glob("*") if (pend_dir / d).exists() else []:
+            f.unlink()
+
+    def load_pending() -> None:
+        for f in pend_dir.glob("*/*.json") if pend_dir.exists() else []:
+            d, cid = f.parent.name, f.stem
+            if d in state.get("domains", {}) and cid in state.get("companies", {}) and f.with_suffix(".npz").exists():
+                with np.load(f.with_suffix(".npz")) as z:
+                    pending.setdefault(d, {})[cid] = {**json.loads(f.read_text()),
+                                                      "delta": {k: z[k].astype(np.float32) for k in z.files}}
+    load_pending()
+    tokens: dict[str, str] = {}                     # token hash -> company_id or "__admin__"
 
     def save():
-        state_file.write_text(json.dumps(state, indent=1))
+        tmp = state_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, indent=1))
+        tmp.replace(state_file)
 
-    def weights_path(cohort: str, rnd: int) -> Path:
-        return data / f"{cohort}_round{rnd:04d}.npz"
+    def event(kind: str, msg: str, domain: str | None = None, company: str | None = None):
+        state["events"].append({"time": _now(), "kind": kind, "msg": msg, "domain": domain, "company": company})
+        state["events"] = state["events"][-500:]
 
-    def ensure_cohort(name: str) -> dict:
-        if name not in COHORT_SCHEMAS:
-            raise HTTPException(400, f"unknown cohort '{name}', choose from {sorted(COHORT_SCHEMAS)}")
-        if name not in state["cohorts"]:
-            cfg = {**DEFAULT_COHORT_CFG, **cfg_over.get(name, cfg_over if "min_clients" in cfg_over else {})}
-            dim = len(COHORT_SCHEMAS[name])
-            w = M.init_weights(dim, cfg["hidden"], cfg["latent"], cfg["init_seed"])
-            np.savez_compressed(weights_path(name, 0), **w)
-            state["cohorts"][name] = {"round": 0, "cfg": cfg, "history": [], "init": "random (seeded)"}
-            save()
-        return state["cohorts"][name]
+    def wpath(domain: str, rnd: int) -> Path:
+        return data / "models" / f"{domain}_round{rnd:04d}.npz"
 
-    def load_weights(cohort: str, rnd: int) -> M.Weights:
-        with np.load(weights_path(cohort, rnd)) as z:
+    def load_w(domain: str, rnd: int) -> M.Weights:
+        with np.load(wpath(domain, rnd)) as z:
             return {k: z[k].astype(np.float32) for k in z.files}
 
-    def aggregate(cohort: str) -> dict:
-        co = state["cohorts"][cohort]
-        ups = pending.get(cohort, {})
+    def card(domain: str) -> dict:
+        f = base_dir / f"{domain}.json"
+        c = json.loads(f.read_text()) if f.exists() else {}
+        for k in ("company_evaluation", "federated_simulation"):   # offline research results are not shipped
+            c.pop(k, None)
+        return c
+
+    def ensure_domain(d: str) -> dict:
+        if d not in DOMAINS:
+            raise HTTPException(400, f"unknown domain '{d}', choose from {sorted(DOMAINS)}")
+        if d not in state["domains"]:
+            src = base_dir / f"{d}.npz"
+            if src.exists():
+                with np.load(src) as z:
+                    w = {k: z[k].astype(np.float32) for k in z.files}
+                init = "pre-trained base model"
+            else:   # fallback so the platform still runs before base models are trained
+                from .datasets import module
+                dim = len(module(d).FEATURES)
+                w = M.init_weights(dim, DOMAINS[d]["model"]["hidden"], DOMAINS[d]["model"]["latent"], 1234)
+                init = "random (no base model found - run scripts/train_base_models.py)"
+            np.savez_compressed(wpath(d, 0), **w)
+            cfg = {**DEFAULT_CFG, **(cfg_override or {}).get(d, {})}
+            state["domains"][d] = {"round": 0, "cfg": cfg, "history": [], "init": init, "created": _now(),
+                                   "downloads": 0}
+            event("domain", f"domain {d} initialised with {init}", d)
+            save()
+        return state["domains"][d]
+
+    for d in DOMAINS:
+        ensure_domain(d)
+
+    def validate(d: str, w: M.Weights) -> dict | None:
+        if validator is None:
+            return None
+        try:
+            return validator(d, w)
+        except Exception as e:   # a broken check must never block the federation; it is recorded instead
+            return {"error": f"{type(e).__name__}: {e}"}
+
+    def gate_info(d: str) -> dict:
+        """Validation AUC of every PUBLISHED model of the domain (round 0 = base) and the best so far."""
+        dom = state["domains"][d]
+        if "validation0" not in dom:
+            dom["validation0"] = validate(d, load_w(d, 0))
+        by_round = {0: (dom["validation0"] or {}).get("auc")}
+        for r in dom["history"]:
+            by_round[r["round"]] = r.get("published_validation_auc")
+        vals = [v for v in by_round.values() if v is not None]
+        return {"by_round": by_round, "best": max(vals) if vals else None}
+
+    def aggregate(d: str, forced: bool = False) -> dict:
+        dom = state["domains"][d]
+        ups = pending.get(d, {})
         if not ups:
-            raise HTTPException(409, "no updates pending")
-        base = load_weights(cohort, co["round"])
-        cap = co["cfg"]["max_sample_weight"]
+            raise HTTPException(409, "no updates pending for this domain")
+        base = load_w(d, dom["round"])
+        cap = dom["cfg"]["max_sample_weight"]
         ids = sorted(ups)
         wts = np.array([min(ups[i]["n_samples"], cap) for i in ids], dtype=np.float64)
         wts /= wts.sum()
-        new = {k: base[k] + sum(float(wt) * ups[i]["delta"][k] for wt, i in zip(wts, ids)) for k in base}
-        co["round"] += 1
-        np.savez_compressed(weights_path(cohort, co["round"]), **new)
-        rec = {"round": co["round"], "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-               "clients": [{"client_id": i, "company": state["clients"][i]["company"],
-                            "n_samples": ups[i]["n_samples"], "weight": float(w),
-                            "update_norm": ups[i]["norm"], "clipped": ups[i]["clipped"],
-                            "train_loss": ups[i]["train_loss"]} for w, i in zip(wts, ids)],
-               "global_step_norm": M.norm(M.delta(new, base))}
-        co["history"].append(rec)
-        pending[cohort] = {}
+        agg = {k: sum(float(wt) * ups[i]["delta"][k] for wt, i in zip(wts, ids)) for k in base}
+        candidate = {k: base[k] + agg[k] for k in base}
+        cfg = {**DEFAULT_CFG, **dom["cfg"]}
+        gi = gate_info(d)
+        v = validate(d, candidate)
+        v_ok = v if v and "auc" in v else None
+        accepted, reason = decide(v_ok, gi["best"], float(cfg["gate_tolerance"]), bool(cfg["gate"]))
+        if v and "error" in v:
+            reason = f"validation failed ({v['error']}) - published without a check"
+        new = candidate if accepted else base
+        dom["round"] += 1
+        np.savez_compressed(wpath(d, dom["round"]), **new)
+        if not accepted:   # kept for audit / download, never served to companies
+            np.savez_compressed(data / "models" / f"{d}_round{dom['round']:04d}_rejected.npz", **candidate)
+        prev_auc = gi["by_round"].get(dom["round"] - 1)
+        gate = {"enabled": bool(cfg["gate"]), "tolerance": float(cfg["gate_tolerance"]), "accepted": accepted,
+                "reason": reason, "candidate": v, "best_before": gi["best"], "previous_auc": prev_auc}
+        w0 = load_w(d, 0)
+        norms = [ups[i]["norm"] for i in ids]
+        med = float(np.median(norms))
+        clients = []
+        for wt, i in zip(wts, ids):
+            u = ups[i]
+            cs = _cos(u["delta"], agg) if len(ids) > 1 else 1.0
+            flags = []
+            if u["clipped"]:
+                flags.append("clipped")
+            if len(ids) > 2 and u["norm"] > 3 * med:
+                flags.append("norm > 3x median")
+            if len(ids) > 1 and cs < 0:
+                flags.append("opposes consensus")
+            clients.append({"company_id": i, "company": state["companies"][i]["name"], "n_samples": u["n_samples"],
+                            "weight": float(wt), "update_norm": u["norm"], "clipped": u["clipped"],
+                            "cos_to_aggregate": cs, "train_loss": u["meta"].get("train_loss"),
+                            "epochs": u["meta"].get("epochs"), "lr": u["meta"].get("lr"), "mu": u["meta"].get("mu"),
+                            "train_seconds": u["meta"].get("train_seconds"), "dp": u["meta"].get("dp"),
+                            "metrics_before": u["meta"].get("metrics_before"),
+                            "metrics_after": u["meta"].get("metrics_after"),
+                            "submitted": u["time"], "flags": flags})
+        pair = [[_cos(ups[a]["delta"], ups[b]["delta"]) for b in ids] for a in ids]
+
+        def wavg(key, m):
+            vals = [(c["weight"], (c.get(key) or {}).get(m)) for c in clients]
+            vals = [(w, v) for w, v in vals if v is not None]
+            return float(sum(w * v for w, v in vals) / sum(w for w, _ in vals)) if vals else None
+
+        rec = {"round": dom["round"], "time": _now(), "forced": forced, "clients": clients,
+               "pairwise_cos": pair, "pair_ids": ids,
+               "global_step_norm": M.norm(agg) if accepted else 0.0,
+               "candidate_step_norm": M.norm(agg), "distance_from_base": M.norm(M.delta(new, w0)),
+               "gate": gate, "published_validation_auc": (v_ok or {}).get("auc") if accepted else prev_auc,
+               "layer_step_norms": {k: float(np.linalg.norm(v)) for k, v in agg.items()},
+               "total_samples": int(sum(ups[i]["n_samples"] for i in ids)),
+               "mean_train_loss": float(np.mean([c["train_loss"] for c in clients if c["train_loss"] is not None]))
+               if any(c["train_loss"] is not None for c in clients) else None,
+               "auc_before": wavg("metrics_before", "auc"), "auc_after": wavg("metrics_after", "auc"),
+               "flagged": sum(bool(c["flags"]) for c in clients)}
+        dom["history"].append(rec)
+        pending[d] = {}
+        clear_pending(d)
+        event("aggregate", f"{d}: round {dom['round']} aggregated from {len(ids)} update(s)"
+              + (" (forced by host)" if forced else "")
+              + (f", validation AUC {v_ok['auc']:.3f}" if v_ok else ""), d)
+        if not accepted:
+            event("gate", f"{d}: round {dom['round']} candidate REJECTED by the validation gate ({reason})", d)
         save()
         return rec
 
-    def auth(authorization: str = Header(default="")) -> dict:
-        key = authorization.removeprefix("Bearer ").strip()
-        h = _hash(key)
-        for cid, c in state["clients"].items():
-            if secrets.compare_digest(c["key_hash"], h):
-                return {"client_id": cid, **c}
-        raise HTTPException(401, "invalid API key")
+    def get_company(cid: str) -> dict:
+        if cid not in state["companies"]:
+            raise HTTPException(404, "no such company")
+        return state["companies"][cid]
 
-    def admin(x_admin_token: str = Header(default="")):
-        if not secrets.compare_digest(x_admin_token, admin_token):
-            raise HTTPException(403, "admin token required")
+    def company_auth(authorization: str = Header(default="")) -> dict:
+        t = hashlib.sha256(authorization.removeprefix("Bearer ").strip().encode()).hexdigest()
+        cid = tokens.get(t)
+        if not cid or cid == "__admin__" or cid not in state["companies"]:
+            raise HTTPException(401, "not logged in (invalid or expired token)")
+        c = state["companies"][cid]
+        if c.get("disabled"):
+            raise HTTPException(403, "company account disabled by the host")
+        c["last_seen"] = _now()
+        return {"company_id": cid, **c}
 
-    app = FastAPI(title="Federated Anomaly Detection Coordinator")
-    app.state.admin_token = admin_token
+    def admin_auth(authorization: str = Header(default="")):
+        t = hashlib.sha256(authorization.removeprefix("Bearer ").strip().encode()).hexdigest()
+        if tokens.get(t) != "__admin__":
+            raise HTTPException(401, "host login required")
 
-    @app.post("/admin/register", dependencies=[Depends(admin)])
-    def register(req: RegisterReq):
+    app = FastAPI(title="Federated Anomaly Detection - Host")
+    app.state.admin_password = admin_password
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    # ---------------- company API ----------------
+    @app.post("/api/v1/login")
+    def login(req: LoginReq):
         with lock:
-            ensure_cohort(req.cohort)
-            cid = f"c{len(state['clients']) + 1:03d}"
-            key = secrets.token_urlsafe(24)
-            state["clients"][cid] = {"company": req.company, "cohort": req.cohort, "key_hash": _hash(key),
-                                     "registered": time.strftime("%Y-%m-%d %H:%M:%S")}
+            c = state["companies"].get(req.company_id)
+            if not c or not secrets.compare_digest(c["pw_hash"], _pw_hash(req.password, c["salt"])):
+                raise HTTPException(401, "wrong company id or password")
+            if c.get("disabled"):
+                raise HTTPException(403, "company account disabled by the host")
+            tok = secrets.token_urlsafe(24)
+            tokens[hashlib.sha256(tok.encode()).hexdigest()] = req.company_id
+            c["last_login"] = c["last_seen"] = _now()
+            event("login", f"{c['name']} logged in", c["domain"], req.company_id)
             save()
-            return {"client_id": cid, "api_key": key, "cohort": req.cohort}
+            dom = state["domains"][c["domain"]]
+            return {"token": tok, "company_id": req.company_id, "name": c["name"], "domain": c["domain"],
+                    "domain_title": DOMAINS[c["domain"]]["title"], "round": dom["round"]}
 
-    @app.post("/admin/aggregate/{cohort}", dependencies=[Depends(admin)])
-    def force_aggregate(cohort: str):
+    @app.get("/api/v1/me")
+    def me(c: dict = Depends(company_auth)):
         with lock:
-            ensure_cohort(cohort)
-            return aggregate(cohort)
+            d = c["domain"]
+            dom = state["domains"][d]
+            mine = [{"round": r["round"], "time": r["time"], **{k: v for k, v in x.items() if k != "company"}}
+                    for r in dom["history"] for x in r["clients"] if x["company_id"] == c["company_id"]]
+            return {"company_id": c["company_id"], "name": c["name"], "domain": d,
+                    "domain_info": {k: DOMAINS[d][k] for k in ("title", "summary", "dataset", "dataset_url", "entity",
+                                                               "window", "anomaly_definition")},
+                    "round": dom["round"], "min_clients": dom["cfg"]["min_clients"],
+                    "pending": len(pending.get(d, {})), "submitted_this_round": c["company_id"] in pending.get(d, {}),
+                    "members": sum(1 for x in state["companies"].values() if x["domain"] == d),
+                    "my_updates": mine, "global_rounds": [{"round": r["round"], "time": r["time"],
+                                                           "participants": len(r["clients"]),
+                                                           "auc_before": r["auc_before"], "auc_after": r["auc_after"]}
+                                                          for r in dom["history"]]}
 
-    @app.get("/v1/model")
-    def get_model(c: dict = Depends(auth)):
+    @app.get("/api/v1/model")
+    def get_model(c: dict = Depends(company_auth)):
         with lock:
-            co = ensure_cohort(c["cohort"])
-            return {"cohort": c["cohort"], "round": co["round"], "features": COHORT_SCHEMAS[c["cohort"]],
-                    "weights_b64": M.pack(load_weights(c["cohort"], co["round"])),
-                    "submitted_this_round": c["client_id"] in pending.get(c["cohort"], {})}
+            d = c["domain"]
+            dom = state["domains"][d]
+            dom["downloads"] = dom.get("downloads", 0) + 1
+            event("download", f"{c['name']} downloaded {d} round {dom['round']}", d, c["company_id"])
+            save()
+            lg = dom["history"][-1].get("gate") if dom["history"] else None
+            return {"domain": d, "round": dom["round"], "init": dom["init"], "card": card(d),
+                    "last_round_gate": {"accepted": lg["accepted"], "reason": lg["reason"]} if lg else None,
+                    "weights_b64": M.pack(load_w(d, dom["round"])),
+                    "submitted_this_round": c["company_id"] in pending.get(d, {})}
 
-    @app.post("/v1/update")
-    def post_update(req: UpdateReq, c: dict = Depends(auth)):
+    @app.post("/api/v1/update")
+    def post_update(req: UpdateReq, c: dict = Depends(company_auth)):
         with lock:
-            cohort = c["cohort"]
-            co = ensure_cohort(cohort)
-            if req.round != co["round"]:
-                raise HTTPException(409, f"stale round: server is at {co['round']}, update is for {req.round}")
-            if c["client_id"] in pending.setdefault(cohort, {}):
-                raise HTTPException(409, "already submitted for this round")
+            d, cid = c["domain"], c["company_id"]
+            dom = state["domains"][d]
+            if req.round != dom["round"]:
+                raise HTTPException(409, f"stale update: the {d} model is at round {dom['round']}, update was "
+                                         f"trained on round {req.round}. Download the new model and train again.")
+            if cid in pending.setdefault(d, {}):
+                raise HTTPException(409, "already submitted for this round; wait for the other companies")
             if req.n_samples < 1:
                 raise HTTPException(400, "n_samples must be >= 1")
             try:
-                d = M.unpack(req.delta_b64)
+                delta = M.unpack(req.delta_b64)
             except Exception:
                 raise HTTPException(400, "malformed delta")
-            ref = load_weights(cohort, co["round"])
-            if set(d) != set(ref) or any(d[k].shape != ref[k].shape for k in ref):
-                raise HTTPException(400, "delta shape does not match cohort model")
-            if not all(np.isfinite(v).all() for v in d.values()):
+            ref = load_w(d, dom["round"])
+            if set(delta) != set(ref) or any(delta[k].shape != ref[k].shape for k in ref):
+                raise HTTPException(400, "delta does not match the domain model's architecture")
+            if not all(np.isfinite(v).all() for v in delta.values()):
                 raise HTTPException(400, "non-finite values in delta")
-            n = M.norm(d)
-            limit = co["cfg"]["max_update_norm"]
-            clipped = n > limit
+            n = M.norm(delta)
+            lim = dom["cfg"]["max_update_norm"]
+            clipped = n > lim
             if clipped:
-                d = {k: v * (limit / n) for k, v in d.items()}
-            pending[cohort][c["client_id"]] = {"delta": d, "n_samples": req.n_samples, "norm": n,
-                                              "clipped": bool(clipped), "train_loss": req.train_loss}
-            result = {"accepted": True, "clipped": bool(clipped), "round": co["round"], "aggregated": False}
-            if len(pending[cohort]) >= co["cfg"]["min_clients"]:
-                rec = aggregate(cohort)
-                result.update(aggregated=True, new_round=rec["round"])
-            return result
+                delta = {k: v * (lim / n) for k, v in delta.items()}
+            meta = req.model_dump(exclude={"delta_b64", "round", "n_samples"})
+            pending[d][cid] = {"delta": delta, "n_samples": req.n_samples, "norm": n, "clipped": bool(clipped),
+                               "meta": meta, "time": _now()}
+            persist_pending(d, cid, pending[d][cid])
+            event("update", f"{c['name']} submitted an update for {d} round {dom['round']} "
+                            f"({req.n_samples} rows, norm {n:.3f}{', clipped' if clipped else ''})", d, cid)
+            out = {"accepted": True, "clipped": bool(clipped), "update_norm": n, "round": dom["round"],
+                   "aggregated": False, "pending": len(pending[d]), "min_clients": dom["cfg"]["min_clients"]}
+            if len(pending[d]) >= dom["cfg"]["min_clients"]:
+                rec = aggregate(d)
+                out.update(aggregated=True, new_round=rec["round"])
+            save()
+            return out
 
-    @app.get("/public/status")
-    def public_status():
+    # ---------------- host API ----------------
+    @app.post("/api/admin/login")
+    def admin_login(req: AdminLoginReq):
+        if not secrets.compare_digest(req.password, admin_password):
+            raise HTTPException(401, "wrong host password")
+        tok = secrets.token_urlsafe(24)
+        tokens[hashlib.sha256(tok.encode()).hexdigest()] = "__admin__"
+        return {"token": tok}
+
+    @app.post("/api/admin/companies", dependencies=[Depends(admin_auth)])
+    def register(req: RegisterReq):
         with lock:
-            return {"cohorts": {n: {"round": c["round"], "min_clients": c["cfg"]["min_clients"],
-                                    "waiting_for": c["cfg"]["min_clients"] - len(pending.get(n, {})),
-                                    "members": [v["company"] for v in state["clients"].values() if v["cohort"] == n],
-                                    "history": c["history"][-30:]} for n, c in state["cohorts"].items()},
-                    "note": "server holds model weights only; no company data"}
+            ensure_domain(req.domain)
+            base = req.company_id or "".join(ch if ch.isalnum() else "-" for ch in req.name.lower()).strip("-")
+            cid, k = base, 2
+            while cid in state["companies"]:
+                if req.company_id:
+                    raise HTTPException(409, f"company id {cid} already exists")
+                cid, k = f"{base}-{k}", k + 1
+            pw = req.password or secrets.token_urlsafe(9)
+            salt = secrets.token_hex(8)
+            state["companies"][cid] = {"name": req.name, "domain": req.domain, "salt": salt,
+                                       "pw_hash": _pw_hash(pw, salt), "registered": _now(),
+                                       "last_login": None, "last_seen": None, "disabled": False}
+            event("register", f"registered {req.name} in {req.domain}", req.domain, cid)
+            save()
+            return {"company_id": cid, "password": pw, "domain": req.domain}
+
+    @app.post("/api/admin/companies/{cid}/reset-password", dependencies=[Depends(admin_auth)])
+    def reset_pw(cid: str):
+        with lock:
+            c = get_company(cid)
+            pw = secrets.token_urlsafe(9)
+            c["salt"] = secrets.token_hex(8)
+            c["pw_hash"] = _pw_hash(pw, c["salt"])
+            for t, v in list(tokens.items()):
+                if v == cid:
+                    del tokens[t]
+            save()
+            return {"company_id": cid, "password": pw}
+
+    @app.post("/api/admin/companies/{cid}/toggle", dependencies=[Depends(admin_auth)])
+    def toggle(cid: str):
+        with lock:
+            c = get_company(cid)
+            c["disabled"] = not c.get("disabled")
+            event("account", f"{c['name']} {'disabled' if c['disabled'] else 'enabled'}", c["domain"], cid)
+            save()
+            return {"company_id": cid, "disabled": c["disabled"]}
+
+    @app.post("/api/admin/domains/{d}/aggregate", dependencies=[Depends(admin_auth)])
+    def force_aggregate(d: str):
+        with lock:
+            ensure_domain(d)
+            return aggregate(d, forced=True)
+
+    @app.post("/api/admin/domains/{d}/config", dependencies=[Depends(admin_auth)])
+    def set_cfg(d: str, req: CfgReq):
+        with lock:
+            dom = ensure_domain(d)
+            if req.min_clients is not None:
+                if req.min_clients < 1:
+                    raise HTTPException(400, "min_clients must be >= 1")
+                dom["cfg"]["min_clients"] = req.min_clients
+            if req.max_update_norm is not None:
+                dom["cfg"]["max_update_norm"] = float(req.max_update_norm)
+            if req.gate is not None:
+                dom["cfg"]["gate"] = bool(req.gate)
+            if req.gate_tolerance is not None:
+                if not 0 <= req.gate_tolerance <= 0.5:
+                    raise HTTPException(400, "gate_tolerance must be between 0 and 0.5")
+                dom["cfg"]["gate_tolerance"] = float(req.gate_tolerance)
+            event("config", f"{d} config changed: {dom['cfg']}", d)
+            save()
+            return dom["cfg"]
+
+    demo_portals = json.loads(os.environ.get("FED_DEMO_PORTALS", "{}"))   # {company_id: url}, set by run_demo.py
+
+    def company_row(cid: str, c: dict) -> dict:
+        dom = state["domains"][c["domain"]]
+        ups = [x for r in dom["history"] for x in r["clients"] if x["company_id"] == cid]
+        last = ups[-1] if ups else None
+        return {"company_id": cid, "name": c["name"], "domain": c["domain"], "registered": c["registered"],
+                "last_login": c.get("last_login"), "last_seen": c.get("last_seen"), "disabled": c.get("disabled", False),
+                "updates": len(ups), "rows_contributed": int(sum(x["n_samples"] for x in ups)),
+                "pending": cid in pending.get(c["domain"], {}),
+                "last_auc_after": (last.get("metrics_after") or {}).get("auc") if last else None,
+                "flags": int(sum(bool(x["flags"]) for x in ups)), "portal_url": demo_portals.get(cid)}
+
+    @app.get("/api/admin/overview", dependencies=[Depends(admin_auth)])
+    def overview():
+        with lock:
+            doms = {}
+            for d, dom in state["domains"].items():
+                members = [cid for cid, c in state["companies"].items() if c["domain"] == d]
+                h = dom["history"]
+                doms[d] = {"title": DOMAINS[d]["title"], "summary": DOMAINS[d]["summary"],
+                           "dataset": DOMAINS[d]["dataset"], "round": dom["round"], "init": dom["init"],
+                           "cfg": dom["cfg"], "members": len(members), "pending": len(pending.get(d, {})),
+                           "pending_ids": sorted(pending.get(d, {})),
+                           "updates": sum(len(r["clients"]) for r in h),
+                           "rows": int(sum(r["total_samples"] for r in h)), "downloads": dom.get("downloads", 0),
+                           "last_aggregation": h[-1]["time"] if h else None,
+                           "auc_before": h[-1]["auc_before"] if h else None,
+                           "auc_after": h[-1]["auc_after"] if h else None,
+                           "auc_trend": [r["auc_before"] for r in h], "flagged": sum(r["flagged"] for r in h)}
+            return {"domains": doms, "companies": [company_row(cid, c) for cid, c in state["companies"].items()],
+                    "events": state["events"][-60:][::-1],
+                    "totals": {"companies": len(state["companies"]), "domains": len(state["domains"]),
+                               "rounds": sum(d["round"] for d in state["domains"].values()),
+                               "updates": sum(len(r["clients"]) for d in state["domains"].values() for r in d["history"]),
+                               "rows": int(sum(r["total_samples"] for d in state["domains"].values() for r in d["history"])),
+                               "pending": sum(len(v) for v in pending.values())},
+                    "note": "the host stores model weights and update metadata only; no company data"}
+
+    @app.get("/api/admin/domains/{d}", dependencies=[Depends(admin_auth)])
+    def domain_detail(d: str):
+        with lock:
+            dom = ensure_domain(d)
+            members = [company_row(cid, c) for cid, c in state["companies"].items() if c["domain"] == d]
+            base_card = json.loads((base_dir / f"{d}.json").read_text()) if (base_dir / f"{d}.json").exists() else {}
+            gi = gate_info(d)
+            return {"domain": d, "info": DOMAINS[d], "round": dom["round"], "init": dom["init"],
+                    "cfg": {**DEFAULT_CFG, **dom["cfg"]}, "validation0": dom.get("validation0"),
+                    "validation_best": gi["best"], "validation_available": dom.get("validation0") is not None,
+                    "history": dom["history"], "members": members,
+                    "pending": [{"company_id": i, "company": state["companies"][i]["name"], "n_samples": u["n_samples"],
+                                 "update_norm": u["norm"], "clipped": u["clipped"], "time": u["time"],
+                                 "metrics_after": u["meta"].get("metrics_after")}
+                                for i, u in sorted(pending.get(d, {}).items())],
+                    "base_card": base_card,
+                    "events": [e for e in state["events"] if e["domain"] == d][-40:][::-1]}
+
+    @app.get("/api/admin/companies/{cid}", dependencies=[Depends(admin_auth)])
+    def company_detail(cid: str):
+        with lock:
+            c = get_company(cid)
+            dom = state["domains"][c["domain"]]
+            ups = [{"round": r["round"], "time": r["time"], "participants": len(r["clients"]), **x}
+                   for r in dom["history"] for x in r["clients"] if x["company_id"] == cid]
+            return {**company_row(cid, c), "domain_title": DOMAINS[c["domain"]]["title"], "updates_detail": ups,
+                    "domain_rounds": dom["round"],
+                    "events": [e for e in state["events"] if e["company"] == cid][-40:][::-1]}
+
+    @app.get("/api/admin/domains/{d}/model/{rnd}", dependencies=[Depends(admin_auth)])
+    def download_round(d: str, rnd: int):
+        if d not in state["domains"] or not wpath(d, rnd).exists():
+            raise HTTPException(404, "no such model version")
+        return FileResponse(wpath(d, rnd), filename=f"{d}_round{rnd}.npz")
+
+    @app.get("/api/public/ping")
+    def ping():
+        return {"ok": True, "service": "federated host", "domains": list(state["domains"])}
 
     @app.get("/", response_class=HTMLResponse)
-    def dashboard():
-        return DASHBOARD
+    def page():
+        return (STATIC / "host.html").read_text(encoding="utf-8")
+
+    @app.get("/favicon.ico")
+    def favicon():
+        return Response(status_code=204)
 
     return app
 
 
-DASHBOARD = """<!doctype html><meta charset=utf-8><title>Federation coordinator</title>
-<style>body{font:14px system-ui;margin:2rem;max-width:900px}table{border-collapse:collapse;margin:.5rem 0}
-td,th{border:1px solid #ccc;padding:3px 8px}h2{margin-top:1.5rem}.k{color:#666}</style>
-<h1>Federation coordinator</h1><p class=k>Weights and update metadata only - no company data is stored here.</p><div id=o></div>
-<script>async function f(){const s=await (await fetch('/public/status')).json();let h='';
-for(const [n,c] of Object.entries(s.cohorts)){h+=`<h2>${n} - round ${c.round}</h2><div class=k>members: ${c.members.join(', ')||'none'}; waiting for ${c.waiting_for} more update(s)</div>
-<table><tr><th>round</th><th>time</th><th>company (samples, update norm, clipped)</th><th>global step</th></tr>`;
-for(const r of c.history.slice().reverse())h+=`<tr><td>${r.round}</td><td>${r.time}</td><td>${r.clients.map(x=>`${x.company} (${x.n_samples}, ${x.update_norm.toFixed(3)}${x.clipped?', CLIPPED':''})`).join('<br>')}</td><td>${r.global_step_norm.toFixed(4)}</td></tr>`;
-h+='</table>'}document.getElementById('o').innerHTML=h||'no cohorts yet'}f();setInterval(f,3000)</script>"""
-
-
 def main():
     import uvicorn
-    # FED_COHORT_CFG e.g. {"cold_chain": {"min_clients": 3}} = aggregate once 3 companies of that cohort uploaded
-    cfg = json.loads(os.environ.get("FED_COHORT_CFG", "{}"))
-    app = create_app(os.environ.get("FED_DATA_DIR", "fed_server_data"), cohort_cfg=cfg)
-    print(f"ADMIN TOKEN: {app.state.admin_token}")
-    uvicorn.run(app, host=os.environ.get("FED_HOST", "127.0.0.1"), port=int(os.environ.get("FED_PORT", "8100")))
+    cfg = json.loads(os.environ.get("FED_DOMAIN_CFG", "{}"))   # e.g. {"cold_chain": {"min_clients": 3}}
+    app = create_app(os.environ.get("FED_DATA_DIR", "fed_server_data"), cfg_override=cfg)
+    print(f"HOST PASSWORD: {app.state.admin_password}", flush=True)
+    uvicorn.run(app, host=os.environ.get("FED_HOST", "127.0.0.1"), port=int(os.environ.get("FED_PORT", "8100")),
+                log_level="warning")
 
 
 if __name__ == "__main__":

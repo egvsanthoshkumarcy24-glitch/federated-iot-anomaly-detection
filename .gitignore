@@ -30,3 +30,7 @@ dist/
 
 # one-laptop showcase scratch data
 /showcase_data/
+
+# federated platform runtime state (base models in models/base ARE committed: small, needed by the host)
+fed_server_data/
+!models/base/*.npz

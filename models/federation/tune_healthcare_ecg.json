@@ -1,0 +1,717 @@
+{
+ "domain": "healthcare_ecg",
+ "rounds": 5,
+ "base_validation_auc": 0.9013965739517008,
+ "base_company_auc": {
+  "st-marys": 0.6148167343628972,
+  "cityheart": 0.8315551353802402,
+  "riverside": 0.9299032873576925
+ },
+ "winner": {
+  "epochs": 1,
+  "lr": 0.0001,
+  "mu": 0.0,
+  "noise": 0.1,
+  "weight_decay": 0.0
+ },
+ "winner_final_validation_auc": 0.8566938007138535,
+ "improves_on_base": false,
+ "runs": [
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8172108855882212,
+   "min_validation_auc": 0.8120297664989305,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8410271478182014,
+     "company_auc": {
+      "st-marys": 0.6115512198488435,
+      "cityheart": 0.8029884507236628,
+      "riverside": 0.9423358087653092
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8357229905032766,
+     "company_auc": {
+      "st-marys": 0.6159509072929408,
+      "cityheart": 0.7975244773684458,
+      "riverside": 0.9416157499869783
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8120297664989305,
+     "company_auc": {
+      "st-marys": 0.6198354949815799,
+      "cityheart": 0.797731946631574,
+      "riverside": 0.9378851725630957
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8238608700218264,
+     "company_auc": {
+      "st-marys": 0.6202796521748606,
+      "cityheart": 0.7970653341810772,
+      "riverside": 0.9380705035794997
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8172108855882212,
+     "company_auc": {
+      "st-marys": 0.6221864747380914,
+      "cityheart": 0.8009417903164993,
+      "riverside": 0.9370621521089849
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8317308119248751,
+   "min_validation_auc": 0.8317308119248751,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8776402864216635,
+     "company_auc": {
+      "st-marys": 0.6130835791918767,
+      "cityheart": 0.8228961045682053,
+      "riverside": 0.9355302438818893
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8624512432073184,
+     "company_auc": {
+      "st-marys": 0.6108803869808934,
+      "cityheart": 0.8151365692993544,
+      "riverside": 0.9377976887862891
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8472939891579642,
+     "company_auc": {
+      "st-marys": 0.6109845874162196,
+      "cityheart": 0.809346066740105,
+      "riverside": 0.9388908322250932
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8347183499286932,
+     "company_auc": {
+      "st-marys": 0.6087287274470757,
+      "cityheart": 0.8018357410241435,
+      "riverside": 0.9398231401049993
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8317308119248751,
+     "company_auc": {
+      "st-marys": 0.6070077176427001,
+      "cityheart": 0.7990719485537836,
+      "riverside": 0.94208991205727
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0003,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8451083875390077,
+   "min_validation_auc": 0.8451083875390077,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8683636417924816,
+     "company_auc": {
+      "st-marys": 0.6123113835910875,
+      "cityheart": 0.8192402096687146,
+      "riverside": 0.939848846876338
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8580463202883212,
+     "company_auc": {
+      "st-marys": 0.6108488317292369,
+      "cityheart": 0.8097090994447771,
+      "riverside": 0.942147785940388
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8482826707995155,
+     "company_auc": {
+      "st-marys": 0.6104582503589127,
+      "cityheart": 0.8014516071397767,
+      "riverside": 0.9424690532869069
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8454596127667862,
+     "company_auc": {
+      "st-marys": 0.6114711966387074,
+      "cityheart": 0.7974795025912864,
+      "riverside": 0.9416878904552373
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8451083875390077,
+     "company_auc": {
+      "st-marys": 0.6132575871083857,
+      "cityheart": 0.7967945613788652,
+      "riverside": 0.9416857370084236
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0003,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8402210929990092,
+   "min_validation_auc": 0.8402210929990092,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8808524077975863,
+     "company_auc": {
+      "st-marys": 0.6132230806461426,
+      "cityheart": 0.8232378820699733,
+      "riverside": 0.9343400607460428
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8667806185965585,
+     "company_auc": {
+      "st-marys": 0.611728178975939,
+      "cityheart": 0.8168913557246114,
+      "riverside": 0.9370061624918287
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8545042093616388,
+     "company_auc": {
+      "st-marys": 0.6116240920487122,
+      "cityheart": 0.8108853746953419,
+      "riverside": 0.9391388823799462
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8425086258676544,
+     "company_auc": {
+      "st-marys": 0.6100054665500712,
+      "cityheart": 0.8047136646927052,
+      "riverside": 0.9404165492925994
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8402210929990092,
+     "company_auc": {
+      "st-marys": 0.6091018285700794,
+      "cityheart": 0.8006988957151976,
+      "riverside": 0.9420390368762963
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8566938007138535,
+   "min_validation_auc": 0.8566938007138535,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8885878570795178,
+     "company_auc": {
+      "st-marys": 0.6144592973576223,
+      "cityheart": 0.826474987862971,
+      "riverside": 0.9347949763854368
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8770537956327351,
+     "company_auc": {
+      "st-marys": 0.612282893058117,
+      "cityheart": 0.8235262135180625,
+      "riverside": 0.9383030758353792
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8674794654220759,
+     "company_auc": {
+      "st-marys": 0.610717275841935,
+      "cityheart": 0.8202872594465516,
+      "riverside": 0.9405960929206917
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8630533068260604,
+     "company_auc": {
+      "st-marys": 0.6095244192244582,
+      "cityheart": 0.8167978636364758,
+      "riverside": 0.941916559588767
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8566938007138535,
+     "company_auc": {
+      "st-marys": 0.6084770799905198,
+      "cityheart": 0.8128448579659573,
+      "riverside": 0.9425021625316675
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8561810556396616,
+   "min_validation_auc": 0.8561810556396616,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.890090699507062,
+     "company_auc": {
+      "st-marys": 0.6138806330664531,
+      "cityheart": 0.826484229255538,
+      "riverside": 0.9336175793400465
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8799255026709977,
+     "company_auc": {
+      "st-marys": 0.6123200102066484,
+      "cityheart": 0.8227986078766237,
+      "riverside": 0.9362076374952238
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8700909388910575,
+     "company_auc": {
+      "st-marys": 0.611085042084263,
+      "cityheart": 0.8188546895754627,
+      "riverside": 0.9381178794094012
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8637491935269024,
+     "company_auc": {
+      "st-marys": 0.6103848106185465,
+      "cityheart": 0.8156229745947957,
+      "riverside": 0.9397624398229382
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8561810556396616,
+     "company_auc": {
+      "st-marys": 0.6095273704350447,
+      "cityheart": 0.8117138655389702,
+      "riverside": 0.9407819622987991
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8249241982856244,
+   "min_validation_auc": 0.8059420770525602,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8178294229442867,
+     "company_auc": {
+      "st-marys": 0.6176133469179826,
+      "cityheart": 0.7961672248467777,
+      "riverside": 0.9362848923996651
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8059420770525602,
+     "company_auc": {
+      "st-marys": 0.6134649664061428,
+      "cityheart": 0.7978396088549791,
+      "riverside": 0.9331388411952759
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8150608054653683,
+     "company_auc": {
+      "st-marys": 0.6049857978665926,
+      "cityheart": 0.8008002429870154,
+      "riverside": 0.9293338352658949
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8186967394741507,
+     "company_auc": {
+      "st-marys": 0.5876684346688242,
+      "cityheart": 0.8025233006311254,
+      "riverside": 0.9260845532048739
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8249241982856244,
+     "company_auc": {
+      "st-marys": 0.574405921308921,
+      "cityheart": 0.8058994893822559,
+      "riverside": 0.9233301601397262
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8366672702746983,
+   "min_validation_auc": 0.8320942637545733,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8839753393300311,
+     "company_auc": {
+      "st-marys": 0.6146821137569092,
+      "cityheart": 0.8231467003299795,
+      "riverside": 0.9339264643673867
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8613650061525547,
+     "company_auc": {
+      "st-marys": 0.6115069516900449,
+      "cityheart": 0.8155625974966916,
+      "riverside": 0.937548831088881
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8512222033031646,
+     "company_auc": {
+      "st-marys": 0.6100362272450314,
+      "cityheart": 0.8112308487541371,
+      "riverside": 0.9400434646321261
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8320942637545733,
+     "company_auc": {
+      "st-marys": 0.6084274769510453,
+      "cityheart": 0.8034556031179225,
+      "riverside": 0.941208883129615
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8366672702746983,
+     "company_auc": {
+      "st-marys": 0.6094676651747162,
+      "cityheart": 0.8007735969717804,
+      "riverside": 0.9418121174183026
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0003,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8215367860484948,
+   "min_validation_auc": 0.8215367860484948,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8480779073926281,
+     "company_auc": {
+      "st-marys": 0.6097828771669831,
+      "cityheart": 0.8025578018300421,
+      "riverside": 0.9409401060491802
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8321227066916707,
+     "company_auc": {
+      "st-marys": 0.611522729315873,
+      "cityheart": 0.7944356959261478,
+      "riverside": 0.9396239462747321
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8275938446395295,
+     "company_auc": {
+      "st-marys": 0.6146964157774442,
+      "cityheart": 0.7941601484044427,
+      "riverside": 0.9384299946069616
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8241064316688037,
+     "company_auc": {
+      "st-marys": 0.6163715683096282,
+      "cityheart": 0.7957151667270438,
+      "riverside": 0.9356781587599055
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8215367860484948,
+     "company_auc": {
+      "st-marys": 0.6158159461626544,
+      "cityheart": 0.7944278407424659,
+      "riverside": 0.9339210807503523
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0003,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.827643909356864,
+   "min_validation_auc": 0.827643909356864,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.877390091536064,
+     "company_auc": {
+      "st-marys": 0.6124570144827255,
+      "cityheart": 0.8234820088569508,
+      "riverside": 0.9346179899754359
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8594024434928288,
+     "company_auc": {
+      "st-marys": 0.611077777565896,
+      "cityheart": 0.8176289728746645,
+      "riverside": 0.9373317367319749
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8499772778255902,
+     "company_auc": {
+      "st-marys": 0.6102411093645999,
+      "cityheart": 0.8116072814780313,
+      "riverside": 0.9397523455409991
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8361935216255769,
+     "company_auc": {
+      "st-marys": 0.6092922951610136,
+      "cityheart": 0.8055446199076848,
+      "riverside": 0.9404238171755958
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.827643909356864,
+     "company_auc": {
+      "st-marys": 0.6081542629555874,
+      "cityheart": 0.801482257758457,
+      "riverside": 0.9414169599279887
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8417128671342892,
+   "min_validation_auc": 0.8417128671342892,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8703730516427212,
+     "company_auc": {
+      "st-marys": 0.6118424816321193,
+      "cityheart": 0.8192599246395241,
+      "riverside": 0.9390663381404099
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8576396248981492,
+     "company_auc": {
+      "st-marys": 0.6093454169515721,
+      "cityheart": 0.8087456842696712,
+      "riverside": 0.9418358053332533
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8498475471441683,
+     "company_auc": {
+      "st-marys": 0.6081575546904725,
+      "cityheart": 0.8007845326196514,
+      "riverside": 0.9420452280358856
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.844409926816709,
+     "company_auc": {
+      "st-marys": 0.6092017156976253,
+      "cityheart": 0.7972618677963345,
+      "riverside": 0.9414057889226426
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8417128671342892,
+     "company_auc": {
+      "st-marys": 0.6107969585277726,
+      "cityheart": 0.7961294891604626,
+      "riverside": 0.9408220702457043
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.8401020445066328,
+   "min_validation_auc": 0.8401020445066328,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.882025646777589,
+     "company_auc": {
+      "st-marys": 0.6129431696728151,
+      "cityheart": 0.8241821983671075,
+      "riverside": 0.9343181225066284
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.866991688356015,
+     "company_auc": {
+      "st-marys": 0.6117234116357606,
+      "cityheart": 0.8188882666351228,
+      "riverside": 0.9371303894548939
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8560529980721866,
+     "company_auc": {
+      "st-marys": 0.6106136429471061,
+      "cityheart": 0.812975007577942,
+      "riverside": 0.9391421125501669
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8459333614159075,
+     "company_auc": {
+      "st-marys": 0.6101150018660733,
+      "cityheart": 0.807795207044159,
+      "riverside": 0.9404504660799152
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8401020445066328,
+     "company_auc": {
+      "st-marys": 0.6092884358856311,
+      "cityheart": 0.8033832122094815,
+      "riverside": 0.9414846589121943
+     }
+    }
+   ]
+  }
+ ]
+}

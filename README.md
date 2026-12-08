@@ -1,4 +1,33 @@
-# Federated Anomaly Detection on IoT Traffic
+# Federated Anomaly Detection Platform (multi-domain) + IoT research study
+
+**Platform:** a host distributes a pre-trained **base model per domain** to companies, companies train it on
+their own machines and send back only weight updates, and the host aggregates them (FedAvg) and monitors every
+update on a dashboard. Four domains, each built on a **real public dataset**:
+
+| Domain | Dataset | Companies (fictional names, real data) |
+|---|---|---|
+| Cold chain / biobank freezers | ULT freezers, Danish National Biobank (Scientific Data 2023) | BioVault North, PharmaCold East, LabFreeze West |
+| Industrial pumps | SKAB (Skoltech Anomaly Benchmark) | AquaFlow Plant 1 & 2, HydroTech Systems |
+| IoT network security | N-BaIoT (UCI) | SmartHome Co, SecureCam Inc, HomeGuard |
+| Healthcare / cardiac monitoring | MIT-BIH Arrhythmia (PhysioNet) | St. Mary's Cardiology, CityHeart Clinic, Riverside Hospital |
+
+```powershell
+pip install torch --index-url https://download.pytorch.org/whl/cpu; pip install -r requirements-platform.txt
+python scripts/setup_data.py          # download real data, split into host-owned and company-owned parts
+python scripts/audit_leakage.py       # automated leakage checks -> docs/LEAKAGE_AUDIT.md
+python scripts/train_base_models.py   # one base model per domain + honest evaluation -> docs/BASE_MODELS.md
+python scripts/run_demo.py --reset    # host dashboard + every company portal on one laptop
+```
+
+Docs: [platform](docs/PLATFORM.md) · [datasets and leakage controls](docs/DATASETS.md) ·
+[leakage audit](docs/LEAKAGE_AUDIT.md) · [base models](docs/BASE_MODELS.md).
+Tests: `python -m pytest tests/test_federation.py -q`.
+
+The original N-BaIoT research study (centralized vs federated, notebooks 01 to 04) follows below.
+
+---
+
+## Research study: federated anomaly detection on IoT traffic
 
 This project compares a centralized anomaly detector against a federated one, using real botnet attack traffic captured from IoT devices. The goal was to understand how much (if any) detection accuracy you give up when you cannot centralize IoT traffic data across devices, which is the realistic constraint in most actual IoT deployments.
 

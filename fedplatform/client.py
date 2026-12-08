@@ -1,107 +1,208 @@
-"""Company-side client. Runs INSIDE the company. Raw data, scaler and threshold never leave it.
+"""Company-side engine. Runs INSIDE the company: raw data, features, scaler and alert threshold never leave it.
 
-Per round: download global weights -> evaluate them locally -> train on local benign data ->
-(optional) clip + noise the delta -> upload only the delta and a sample count.
+  Workspace   = the company's folder (company.json + raw/ + local cache): featurize, evaluate, train locally
+  HostClient  = talks to the host: login, download the global model, upload a weight delta
+
+Headless use:  python -m fedplatform.client --server http://127.0.0.1:8100 --company-dir data/companies/st-marys \
+                   --company-id st-marys --password ... --rounds 1
 """
 from __future__ import annotations
 
+import json
+import time
+from pathlib import Path
+from typing import Callable
+
 import numpy as np
-from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
 from . import model as M
+from .datasets import Prepared, module
 
 
-class LocalData:
-    """Splits one company's windows: benign 70/15/15 (train/val/test); attacks (if any) go to test."""
+class Workspace:
+    def __init__(self, folder: str | Path):
+        self.dir = Path(folder)
+        f = self.dir / "company.json"
+        if not f.exists():
+            raise FileNotFoundError(f"{f} not found - is this a company folder? (run scripts/setup_data.py)")
+        self.info = json.loads(f.read_text())
+        self.data: Prepared | None = None
+        self.scaler: M.Scaler | None = None
+        (self.dir / "models").mkdir(exist_ok=True)
 
-    def __init__(self, x: np.ndarray, y: np.ndarray, seed: int = 0):
+    @property
+    def domain(self) -> str:
+        return self.info["domain"]
+
+    def prepare(self, force: bool = False) -> dict:
+        """Featurize this company's raw files locally (cached in prepared.npz)."""
+        cache = self.dir / "prepared.npz"
+        t = time.time()
+        if cache.exists() and not force:
+            self.data, source = Prepared.load(cache), "local cache"
+        else:
+            self.data = module(self.domain).featurize(self.dir / "raw", self.info["entities"], "company",
+                                                      self.info.get("test_entities"))
+            self.data.meta.update(role="company", domain=self.domain)
+            self.data.save(cache)
+            source = "featurized raw files"
+        self.scaler = M.Scaler(self.data.x_train)   # LOCAL scaler, fitted on this company's training normals only
+        raw_files = sorted(p.name for p in (self.dir / "raw").iterdir()) if (self.dir / "raw").exists() else []
+        return {**self.data.summary(), "source": source, "seconds": round(time.time() - t, 2),
+                "raw_files": len(raw_files), "raw_bytes": int(sum((self.dir / "raw" / n).stat().st_size for n in raw_files))}
+
+    def _need(self):
+        if self.data is None:
+            raise RuntimeError("prepare the local data first")
+
+    def evaluate(self, w: M.Weights, pct: float = 99.0, detail: bool = False) -> dict:
+        """Score the model on this company's held-out test rows. Anomaly score = calibrated reconstruction + latent
+        distance (model.anomaly_scores), calibrated on the company's own training normals; threshold = pct-th
+        percentile of the company's own validation scores, i.e. what the company would deploy."""
+        self._need()
+        d, sc = self.data, self.scaler
+        cal = M.calibrate(w, sc(d.x_train))          # local calibration of the anomaly score (never shared)
+        thr = float(np.percentile(M.anomaly_scores(w, sc(d.x_val), cal), pct))
+        s = M.anomaly_scores(w, sc(d.x_test), cal)
+        y = d.y_test
+        out = {"threshold": thr, "fpr": float((s[y == 0] >= thr).mean()), "normal_error": float(s[y == 0].mean()),
+               "train_error": float(M.scores(w, sc(d.x_train[:5000])).mean()),
+               "val_error": float(M.scores(w, sc(d.x_val)).mean())}
+        if (y == 1).any():
+            out.update(auc=float(roc_auc_score(y, s)), pr_auc=float(average_precision_score(y, s)),
+                       recall=float((s[y == 1] >= thr).mean()))
+            out["recall_by_type"] = {str(c): float((s[(d.cat_test == c)] >= thr).mean())
+                                     for c in np.unique(d.cat_test[y == 1])}
+        if detail and (y == 1).any():
+            fpr, tpr, _ = roc_curve(y, s)
+            k = np.unique(np.linspace(0, len(fpr) - 1, min(len(fpr), 120)).astype(int))
+            out["roc"] = {"fpr": fpr[k].round(4).tolist(), "tpr": tpr[k].round(4).tolist()}
+            ls = np.log10(np.maximum(s, 1e-6))
+            edges = np.linspace(np.percentile(ls, 0.5), np.percentile(ls, 99.5), 41)
+            out["hist"] = {"edges": edges.round(3).tolist(),
+                           "normal": np.histogram(np.clip(ls[y == 0], edges[0], edges[-1]), edges)[0].tolist(),
+                           "anomaly": np.histogram(np.clip(ls[y == 1], edges[0], edges[-1]), edges)[0].tolist(),
+                           "threshold": float(np.log10(max(thr, 1e-6)))}
+        return out
+
+    def train(self, w: M.Weights, epochs: int, lr: float, mu: float = 0.0, seed: int = 0,
+              progress: Callable[[int, float], None] | None = None, noise: float = 0.0,
+              weight_decay: float = 0.0) -> tuple[M.Weights, list[float]]:
+        """Local training on this company's NORMAL training rows, one epoch at a time (for progress reporting)."""
+        self._need()
+        losses: list[float] = []
+
+        def cb(epoch, loss):
+            losses.append(loss)
+            if progress:
+                progress(epoch, loss)
+        new, _ = M.train_local(w, self.scaler(self.data.x_train), epochs, lr=lr, batch=256, mu=mu, seed=seed,
+                               progress=cb, noise=noise, weight_decay=weight_decay)
+        return new, losses
+
+
+def privatize(delta: M.Weights, clip: float | None, noise: float, seed: int) -> M.Weights:
+    """Optional client-side clipping + Gaussian noise (no formal epsilon accounting)."""
+    if not clip:
+        return delta
+    n = M.norm(delta)
+    out = {k: v * min(1.0, clip / (n + 1e-12)) for k, v in delta.items()}
+    if noise > 0:
         rng = np.random.default_rng(seed)
-        b = rng.permutation(np.where(y == 0)[0])
-        n_tr, n_va = int(0.7 * len(b)), int(0.15 * len(b))
-        self.train_idx, self.val_idx, test_b = b[:n_tr], b[n_tr:n_tr + n_va], b[n_tr + n_va:]
-        self.test_idx = np.concatenate([test_b, np.where(y == 1)[0]])
-        self.x, self.y = x.astype(np.float64), y
-        mu = self.x[self.train_idx].mean(0)
-        sd = self.x[self.train_idx].std(0)
-        self.mu, self.sd = mu, np.where(sd > 1e-8, sd, 1.0)  # LOCAL scaler: never uploaded
-
-    def scaled(self, idx):
-        return ((self.x[idx] - self.mu) / self.sd).astype(np.float32)
-
-
-def evaluate(w: M.Weights, d: LocalData, pct: float = 99.0) -> dict:
-    """Local evaluation. Threshold = pct-th percentile of this company's own benign validation error."""
-    thr = float(np.percentile(M.scores(w, d.scaled(d.val_idx)), pct))
-    s = M.scores(w, d.scaled(d.test_idx))
-    y = d.y[d.test_idx]
-    out = {"threshold": thr, "fpr": float((s[y == 0] >= thr).mean())}
-    if (y == 1).any():
-        out.update(auc=float(roc_auc_score(y, s)), pr_auc=float(average_precision_score(y, s)),
-                   recall=float((s[y == 1] >= thr).mean()))
+        out = {k: v + rng.normal(0, noise * clip, v.shape).astype(np.float32) for k, v in out.items()}
     return out
 
 
-class FedClient:
-    def __init__(self, base_url: str, api_key: str, data: LocalData, http=None):
-        if http is None:
-            import httpx
-            http = httpx.Client(base_url=base_url, timeout=120)
-        self.http, self.data = http, data
-        self.h = {"Authorization": f"Bearer {api_key}"}
-        self.log: list[dict] = []
+class HostClient:
+    def __init__(self, server: str, http=None):
+        import httpx
+        self.http = http or httpx.Client(base_url=server.rstrip("/"), timeout=300)
+        self.token: str | None = None
 
-    def fetch(self) -> dict:
-        r = self.http.get("/v1/model", headers=self.h)
-        r.raise_for_status()
-        j = r.json()
-        j["weights"] = M.unpack(j["weights_b64"])
+    def _h(self):
+        return {"Authorization": f"Bearer {self.token}"}
+
+    @staticmethod
+    def _check(r):
+        if r.status_code >= 400:
+            try:
+                msg = r.json().get("detail", r.text)
+            except Exception:
+                msg = r.text
+            raise HostError(r.status_code, str(msg))
+        return r.json()
+
+    def login(self, company_id: str, password: str) -> dict:
+        j = self._check(self.http.post("/api/v1/login", json={"company_id": company_id, "password": password}))
+        self.token = j["token"]
         return j
 
-    def participate(self, epochs: int = 3, lr: float = 1e-3, mu: float = 0.0, seed: int = 0,
-                    dp_clip: float | None = None, dp_noise: float = 0.0) -> dict:
-        info = self.fetch()
-        g = info["weights"]
-        before = evaluate(g, self.data)  # how good is the model we were just given?
-        new, loss = M.train_local(g, self.data.scaled(self.data.train_idx), epochs, lr, mu=mu,
-                                  seed=seed + info["round"])
-        d = M.delta(new, g)
-        if dp_clip:  # client-side clipping + Gaussian noise (no formal epsilon accounting here)
-            n = M.norm(d)
-            d = {k: v * min(1.0, dp_clip / (n + 1e-12)) for k, v in d.items()}
-            if dp_noise > 0:
-                rng = np.random.default_rng(seed + 17)
-                d = {k: v + rng.normal(0, dp_noise * dp_clip, v.shape).astype(np.float32) for k, v in d.items()}
-        r = self.http.post("/v1/update", headers=self.h, json={
-            "round": info["round"], "n_samples": int(len(self.data.train_idx)),
-            "delta_b64": M.pack(d), "train_loss": loss})
-        r.raise_for_status()
-        rec = {"round": info["round"], "global_model_eval": before, "update_norm": M.norm(d),
-               "train_loss": loss, "server": r.json()}
-        self.log.append(rec)
-        return rec
+    def me(self) -> dict:
+        return self._check(self.http.get("/api/v1/me", headers=self._h()))
 
-    def local_only_baseline(self, init: M.Weights, epochs: int, seed: int = 0) -> dict:
-        w, _ = M.train_local(init, self.data.scaled(self.data.train_idx), epochs, seed=seed)
-        return evaluate(w, self.data)
+    def model(self) -> dict:
+        j = self._check(self.http.get("/api/v1/model", headers=self._h()))
+        j["weights"] = M.unpack(j.pop("weights_b64"))
+        return j
+
+    def upload(self, round_: int, n_samples: int, delta: M.Weights, **meta) -> dict:
+        return self._check(self.http.post("/api/v1/update", headers=self._h(), json={
+            "round": round_, "n_samples": n_samples, "delta_b64": M.pack(delta), **meta}))
+
+
+class HostError(Exception):
+    def __init__(self, status: int, msg: str):
+        super().__init__(msg)
+        self.status = status
+
+
+def recommended_local(card: dict | None) -> dict:
+    """Local-training settings the platform recommends for this domain (chosen by its model search)."""
+    r = (card or {}).get("recommended_local") or {}
+    return {"epochs": int(r.get("epochs", 3)), "lr": float(r.get("lr", 1e-3)), "noise": float(r.get("noise", 0.0)),
+            "weight_decay": float(r.get("weight_decay", 0.0)), "mu": float(r.get("mu", 0.0))}
+
+
+def participate(ws: Workspace, host: HostClient, epochs: int | None = None, lr: float | None = None,
+                mu: float | None = None, seed: int = 0) -> dict:
+    """One full federation round for a company (download -> evaluate -> train -> evaluate -> upload)."""
+    g = host.model()
+    rec = recommended_local(g.get("card"))
+    epochs, lr = epochs or rec["epochs"], lr or rec["lr"]
+    mu = rec["mu"] if mu is None else mu
+    before = ws.evaluate(g["weights"])
+    t = time.time()
+    new, losses = ws.train(g["weights"], epochs, lr, mu, seed=seed + g["round"], noise=rec["noise"],
+                           weight_decay=rec["weight_decay"])
+    secs = time.time() - t
+    after = ws.evaluate(new)
+    keep = ("auc", "pr_auc", "recall", "fpr")
+    res = host.upload(g["round"], int(len(ws.data.x_train)), M.delta(new, g["weights"]), train_loss=losses[-1],
+                      epochs=epochs, lr=lr, mu=mu, train_seconds=round(secs, 2),
+                      metrics_before={k: before[k] for k in keep if k in before},
+                      metrics_after={k: after[k] for k in keep if k in after})
+    return {"round": g["round"], "before": before, "after": after, "losses": losses, "server": res}
 
 
 def main():
     import argparse
-
-    import pandas as pd
-    ap = argparse.ArgumentParser(description="Run a company's federated client on its own CSV (columns: features..., label)")
+    ap = argparse.ArgumentParser(description="Headless company client")
     ap.add_argument("--server", required=True)
-    ap.add_argument("--key", required=True)
-    ap.add_argument("--csv", required=True)
+    ap.add_argument("--company-dir", required=True)
+    ap.add_argument("--company-id", required=True)
+    ap.add_argument("--password", required=True)
     ap.add_argument("--rounds", type=int, default=1)
-    ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--epochs", type=int, default=None)
     a = ap.parse_args()
-    df = pd.read_csv(a.csv)
-    y = df["label"].to_numpy() if "label" in df else np.zeros(len(df), dtype=int)
-    x = df.drop(columns=[c for c in ("label", "attack_category") if c in df]).to_numpy(float)
-    c = FedClient(a.server, a.key, LocalData(x, y))
-    for _ in range(a.rounds):
-        print(c.participate(epochs=a.epochs))
+    ws = Workspace(a.company_dir)
+    print(ws.prepare())
+    host = HostClient(a.server)
+    host.login(a.company_id, a.password)
+    for r in range(a.rounds):
+        out = participate(ws, host, a.epochs, seed=r)
+        print(f"round {out['round']}: AUC before {out['before'].get('auc', float('nan')):.3f} "
+              f"after {out['after'].get('auc', float('nan')):.3f} -> {out['server']}")
 
 
 if __name__ == "__main__":

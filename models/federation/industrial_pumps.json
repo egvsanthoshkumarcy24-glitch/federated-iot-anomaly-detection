@@ -1,0 +1,257 @@
+{
+ "domain": "industrial_pumps",
+ "rounds": 10,
+ "tolerance": 0.005,
+ "local": {
+  "epochs": 3,
+  "lr": 0.0003,
+  "noise": 0.0,
+  "weight_decay": 0.0001
+ },
+ "arms": {
+  "no gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.8731323722149411,
+    "accepted": true,
+    "company_auc": {
+     "aquaflow-plant1": 0.9783088235294116,
+     "aquaflow-plant2": 0.9609154929577465,
+     "hydrotech": 0.7943088256536184
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.8748361730013107,
+    "accepted": true,
+    "validation_auc": 0.8748361730013107,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705881,
+     "aquaflow-plant2": 0.9612676056338028,
+     "hydrotech": 0.7940199335548173
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.8747051114023591,
+    "accepted": true,
+    "validation_auc": 0.8747051114023591,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705881,
+     "aquaflow-plant2": 0.9612676056338028,
+     "hydrotech": 0.7940199335548173
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.8760157273918743,
+    "accepted": true,
+    "validation_auc": 0.8760157273918743,
+    "company_auc": {
+     "aquaflow-plant1": 0.9775735294117647,
+     "aquaflow-plant2": 0.9612676056338028,
+     "hydrotech": 0.7938032644807165
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.8779816513761468,
+    "accepted": true,
+    "validation_auc": 0.8779816513761468,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705882,
+     "aquaflow-plant2": 0.9609154929577465,
+     "hydrotech": 0.7938032644807165
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.8800786369593709,
+    "accepted": true,
+    "validation_auc": 0.8800786369593709,
+    "company_auc": {
+     "aquaflow-plant1": 0.9775735294117647,
+     "aquaflow-plant2": 0.9609154929577465,
+     "hydrotech": 0.7942366026289182
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.881913499344692,
+    "accepted": true,
+    "validation_auc": 0.881913499344692,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705882,
+     "aquaflow-plant2": 0.9588028169014085,
+     "hydrotech": 0.795247724974722
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.8830930537352555,
+    "accepted": true,
+    "validation_auc": 0.8830930537352555,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705882,
+     "aquaflow-plant2": 0.9591549295774647,
+     "hydrotech": 0.7956088400982234
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.8845347313237222,
+    "accepted": true,
+    "validation_auc": 0.8845347313237222,
+    "company_auc": {
+     "aquaflow-plant1": 0.9775735294117647,
+     "aquaflow-plant2": 0.9580985915492958,
+     "hydrotech": 0.7966921854687274
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.8854521625163827,
+    "accepted": true,
+    "validation_auc": 0.8854521625163827,
+    "company_auc": {
+     "aquaflow-plant1": 0.9768382352941176,
+     "aquaflow-plant2": 0.9580985915492958,
+     "hydrotech": 0.7966921854687274
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.8867627785058978,
+    "accepted": true,
+    "validation_auc": 0.8867627785058978,
+    "company_auc": {
+     "aquaflow-plant1": 0.9768382352941176,
+     "aquaflow-plant2": 0.957394366197183,
+     "hydrotech": 0.7966199624440272
+    }
+   }
+  ],
+  "gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.8731323722149411,
+    "accepted": true,
+    "company_auc": {
+     "aquaflow-plant1": 0.9783088235294116,
+     "aquaflow-plant2": 0.9609154929577465,
+     "hydrotech": 0.7943088256536184
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.8748361730013107,
+    "accepted": true,
+    "validation_auc": 0.8748361730013107,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705881,
+     "aquaflow-plant2": 0.9612676056338028,
+     "hydrotech": 0.7940199335548173
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.8747051114023591,
+    "accepted": true,
+    "validation_auc": 0.8747051114023591,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705881,
+     "aquaflow-plant2": 0.9612676056338028,
+     "hydrotech": 0.7940199335548173
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.8760157273918743,
+    "accepted": true,
+    "validation_auc": 0.8760157273918743,
+    "company_auc": {
+     "aquaflow-plant1": 0.9775735294117647,
+     "aquaflow-plant2": 0.9612676056338028,
+     "hydrotech": 0.7938032644807165
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.8779816513761468,
+    "accepted": true,
+    "validation_auc": 0.8779816513761468,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705882,
+     "aquaflow-plant2": 0.9609154929577465,
+     "hydrotech": 0.7938032644807165
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.8800786369593709,
+    "accepted": true,
+    "validation_auc": 0.8800786369593709,
+    "company_auc": {
+     "aquaflow-plant1": 0.9775735294117647,
+     "aquaflow-plant2": 0.9609154929577465,
+     "hydrotech": 0.7942366026289182
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.881913499344692,
+    "accepted": true,
+    "validation_auc": 0.881913499344692,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705882,
+     "aquaflow-plant2": 0.9588028169014085,
+     "hydrotech": 0.795247724974722
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.8830930537352555,
+    "accepted": true,
+    "validation_auc": 0.8830930537352555,
+    "company_auc": {
+     "aquaflow-plant1": 0.9779411764705882,
+     "aquaflow-plant2": 0.9591549295774647,
+     "hydrotech": 0.7956088400982234
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.8845347313237222,
+    "accepted": true,
+    "validation_auc": 0.8845347313237222,
+    "company_auc": {
+     "aquaflow-plant1": 0.9775735294117647,
+     "aquaflow-plant2": 0.9580985915492958,
+     "hydrotech": 0.7966921854687274
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.8854521625163827,
+    "accepted": true,
+    "validation_auc": 0.8854521625163827,
+    "company_auc": {
+     "aquaflow-plant1": 0.9768382352941176,
+     "aquaflow-plant2": 0.9580985915492958,
+     "hydrotech": 0.7966921854687274
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.8867627785058978,
+    "accepted": true,
+    "validation_auc": 0.8867627785058978,
+    "company_auc": {
+     "aquaflow-plant1": 0.9768382352941176,
+     "aquaflow-plant2": 0.957394366197183,
+     "hydrotech": 0.7966199624440272
+    }
+   }
+  ]
+ }
+}

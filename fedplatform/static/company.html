@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company portal</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/chart.umd.min.js"></script>
+</head>
+<body>
+<main class="main" style="max-width:1180px;margin:0 auto">
+  <div class="top">
+    <div><h1 id="cname">Company portal</h1><div class="sub" id="cdomain"></div></div>
+    <div class="right sub" id="conn">not connected</div>
+  </div>
+  <div class="banner mb">This portal runs on <b>your</b> machine (127.0.0.1). Your raw files, features, scaler and alert threshold stay here.
+    The host receives only a model weight update, your training row count and the summary scores you choose to report.</div>
+  <div class="steps" id="steps"></div>
+
+  <div class="card mb" id="s1">
+    <h2>1 · Sign in to the federation host</h2>
+    <div class="row"><div class="field"><label>Host URL</label><input id="srv" value="http://127.0.0.1:8100" size="26"></div>
+      <div class="field"><label>Company id</label><input id="cid" size="18"></div>
+      <div class="field"><label>Password</label><input id="pw" type="password" size="16"></div>
+      <button id="loginBtn">Sign in</button></div>
+    <div id="m1"></div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card" id="s2">
+      <h2>2 · Get the domain model</h2>
+      <div id="fed" class="sub">Sign in first.</div>
+      <div class="mt"><button id="dlBtn" disabled>Download current global model</button></div>
+      <div id="m2"></div><div id="card" class="mt"></div>
+    </div>
+    <div class="card" id="s3">
+      <h2>3 · Prepare your local data</h2>
+      <div class="sub" id="folder"></div>
+      <div class="mt"><button id="prepBtn">Prepare data locally</button> <button class="ghost" id="prepForce">Re-featurize raw files</button></div>
+      <div id="m3"></div><div id="dsum" class="mt"></div>
+    </div>
+  </div>
+
+  <div class="card mb" id="s4">
+    <h2>4 · Train on your machine</h2>
+    <div class="row"><div class="field"><label>Local epochs</label><input id="ep" type="number" value="3" min="1" max="50" style="width:80px"></div>
+      <div class="field"><label>Learning rate</label><input id="lr" value="0.001" style="width:90px"></div>
+      <div class="field"><label>FedProx μ (0 = FedAvg)</label><input id="mu" value="0" style="width:90px"></div>
+      <div class="field"><label>DP clip norm (blank = off)</label><input id="clip" placeholder="off" style="width:110px"></div>
+      <div class="field"><label>DP noise multiplier</label><input id="noise" value="0" style="width:90px"></div>
+      <button id="trainBtn" disabled>Train locally</button></div>
+    <div id="m4"></div>
+    <div class="grid g3 mt">
+      <div><h3>Training loss</h3><div class="chart short"><canvas id="cLoss"></canvas></div></div>
+      <div><h3>ROC on your held-out data</h3><div class="chart short"><canvas id="cRoc"></canvas></div></div>
+      <div><h3>Anomaly score distribution</h3><div class="chart short"><canvas id="cHist"></canvas></div></div>
+    </div>
+    <div id="cmp" class="mt"></div>
+  </div>
+
+  <div class="card mb" id="s5">
+    <h2>5 · Send the update to the host</h2>
+    <div id="send" class="sub">Train first.</div>
+    <div class="mt"><button id="upBtn" disabled>Upload weight update</button></div>
+    <div id="m5"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><h2>My rounds</h2><div class="chart"><canvas id="cHist2"></canvas></div></div>
+    <div class="card"><h2>Log</h2><div class="tablewrap" id="log"></div></div>
+  </div>
+</main>
+<script src="/static/company.js"></script>
+</body>
+</html>
