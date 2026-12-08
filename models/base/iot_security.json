@@ -1,0 +1,904 @@
+{
+ "domain": "iot_security",
+ "title": "IoT network security",
+ "dataset": "N-BaIoT (Meidan et al., 2018), UCI Machine Learning Repository, CC BY 4.0",
+ "dataset_url": "https://archive.ics.uci.edu/dataset/442",
+ "features": [
+  "MI_dir_L5_weight",
+  "MI_dir_L5_mean",
+  "MI_dir_L5_variance",
+  "MI_dir_L3_weight",
+  "MI_dir_L3_mean",
+  "MI_dir_L3_variance",
+  "MI_dir_L1_weight",
+  "MI_dir_L1_mean",
+  "MI_dir_L1_variance",
+  "MI_dir_L0.1_weight",
+  "MI_dir_L0.1_mean",
+  "MI_dir_L0.1_variance",
+  "MI_dir_L0.01_weight",
+  "MI_dir_L0.01_mean",
+  "MI_dir_L0.01_variance",
+  "H_L5_weight",
+  "H_L5_mean",
+  "H_L5_variance",
+  "H_L3_weight",
+  "H_L3_mean",
+  "H_L3_variance",
+  "H_L1_weight",
+  "H_L1_mean",
+  "H_L1_variance",
+  "H_L0.1_weight",
+  "H_L0.1_mean",
+  "H_L0.1_variance",
+  "H_L0.01_weight",
+  "H_L0.01_mean",
+  "H_L0.01_variance",
+  "HH_L5_weight",
+  "HH_L5_mean",
+  "HH_L5_std",
+  "HH_L5_magnitude",
+  "HH_L5_radius",
+  "HH_L5_covariance",
+  "HH_L5_pcc",
+  "HH_L3_weight",
+  "HH_L3_mean",
+  "HH_L3_std",
+  "HH_L3_magnitude",
+  "HH_L3_radius",
+  "HH_L3_covariance",
+  "HH_L3_pcc",
+  "HH_L1_weight",
+  "HH_L1_mean",
+  "HH_L1_std",
+  "HH_L1_magnitude",
+  "HH_L1_radius",
+  "HH_L1_covariance",
+  "HH_L1_pcc",
+  "HH_L0.1_weight",
+  "HH_L0.1_mean",
+  "HH_L0.1_std",
+  "HH_L0.1_magnitude",
+  "HH_L0.1_radius",
+  "HH_L0.1_covariance",
+  "HH_L0.1_pcc",
+  "HH_L0.01_weight",
+  "HH_L0.01_mean",
+  "HH_L0.01_std",
+  "HH_L0.01_magnitude",
+  "HH_L0.01_radius",
+  "HH_L0.01_covariance",
+  "HH_L0.01_pcc",
+  "HH_jit_L5_weight",
+  "HH_jit_L5_mean",
+  "HH_jit_L5_variance",
+  "HH_jit_L3_weight",
+  "HH_jit_L3_mean",
+  "HH_jit_L3_variance",
+  "HH_jit_L1_weight",
+  "HH_jit_L1_mean",
+  "HH_jit_L1_variance",
+  "HH_jit_L0.1_weight",
+  "HH_jit_L0.1_mean",
+  "HH_jit_L0.1_variance",
+  "HH_jit_L0.01_weight",
+  "HH_jit_L0.01_mean",
+  "HH_jit_L0.01_variance",
+  "HpHp_L5_weight",
+  "HpHp_L5_mean",
+  "HpHp_L5_std",
+  "HpHp_L5_magnitude",
+  "HpHp_L5_radius",
+  "HpHp_L5_covariance",
+  "HpHp_L5_pcc",
+  "HpHp_L3_weight",
+  "HpHp_L3_mean",
+  "HpHp_L3_std",
+  "HpHp_L3_magnitude",
+  "HpHp_L3_radius",
+  "HpHp_L3_covariance",
+  "HpHp_L3_pcc",
+  "HpHp_L1_weight",
+  "HpHp_L1_mean",
+  "HpHp_L1_std",
+  "HpHp_L1_magnitude",
+  "HpHp_L1_radius",
+  "HpHp_L1_covariance",
+  "HpHp_L1_pcc",
+  "HpHp_L0.1_weight",
+  "HpHp_L0.1_mean",
+  "HpHp_L0.1_std",
+  "HpHp_L0.1_magnitude",
+  "HpHp_L0.1_radius",
+  "HpHp_L0.1_covariance",
+  "HpHp_L0.1_pcc",
+  "HpHp_L0.01_weight",
+  "HpHp_L0.01_mean",
+  "HpHp_L0.01_std",
+  "HpHp_L0.01_magnitude",
+  "HpHp_L0.01_radius",
+  "HpHp_L0.01_covariance",
+  "HpHp_L0.01_pcc"
+ ],
+ "input_dim": 115,
+ "architecture": "autoencoder 115-64-8-64-115 (ReLU, linear bottleneck), 15,995 parameters",
+ "score": "reconstruction error / median + latent z-distance / median, calibrated locally on the company's own normal training rows (model.calibrate / model.anomaly_scores)",
+ "config": {
+  "hidden": [
+   64
+  ],
+  "latent": 8,
+  "noise": 0.0,
+  "lr": 0.001,
+  "wd": 0.0001
+ },
+ "config_source": "models/search (selection-set AUC)",
+ "recommended_local": {
+  "epochs": 3,
+  "lr": 0.001,
+  "noise": 0.0,
+  "weight_decay": 0.0001
+ },
+ "trained_on": {
+  "entities": [
+   "Ennio_Doorbell",
+   "Samsung_SNH_1011_N_Webcam",
+   "Provision_PT_737E_Security_Camera"
+  ],
+  "train_rows": 60000,
+  "val_rows": 23012,
+  "selection_rows": 36270,
+  "selection_anomalies": 14008,
+  "split": "per device, contiguous in recorded order: 85% train | 15% val",
+  "selection": null
+ },
+ "training": {
+  "optimizer": "AdamW lr 0.001, weight decay 0.0001, batch 256, input noise 0.0",
+  "early_stopping": "patience 8 on validation loss",
+  "seeds_tried": 3,
+  "seed_chosen": 0,
+  "seed_selection_aucs": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "epochs_run": 100,
+  "best_epoch": 97,
+  "train_loss_curve": [
+   0.25184,
+   0.06466,
+   0.04569,
+   0.0384,
+   0.03406,
+   0.03099,
+   0.02854,
+   0.02662,
+   0.02513,
+   0.02386,
+   0.02281,
+   0.02206,
+   0.02127,
+   0.02064,
+   0.02015,
+   0.01959,
+   0.01926,
+   0.01881,
+   0.01849,
+   0.01815,
+   0.01798,
+   0.01759,
+   0.0173,
+   0.01712,
+   0.01688,
+   0.01668,
+   0.01658,
+   0.0162,
+   0.01606,
+   0.01594,
+   0.01578,
+   0.01571,
+   0.01542,
+   0.01538,
+   0.01526,
+   0.01514,
+   0.01495,
+   0.01493,
+   0.01474,
+   0.01468,
+   0.01456,
+   0.01441,
+   0.01444,
+   0.01444,
+   0.01417,
+   0.01408,
+   0.01411,
+   0.01397,
+   0.01385,
+   0.01394,
+   0.01374,
+   0.01374,
+   0.01369,
+   0.01358,
+   0.0136,
+   0.01348,
+   0.01344,
+   0.01338,
+   0.01331,
+   0.01333,
+   0.01326,
+   0.0132,
+   0.01309,
+   0.01312,
+   0.0131,
+   0.01295,
+   0.01301,
+   0.01296,
+   0.0129,
+   0.01282,
+   0.01294,
+   0.01284,
+   0.01268,
+   0.01268,
+   0.01266,
+   0.01259,
+   0.01259,
+   0.01258,
+   0.0125,
+   0.01249,
+   0.01242,
+   0.01241,
+   0.01238,
+   0.01232,
+   0.01237,
+   0.01231,
+   0.01235,
+   0.01222,
+   0.01218,
+   0.0122,
+   0.01211,
+   0.0122,
+   0.01207,
+   0.0121,
+   0.01201,
+   0.01201,
+   0.01203,
+   0.01191,
+   0.01196,
+   0.01191
+  ],
+  "val_loss_curve": [
+   0.10356,
+   0.06538,
+   0.05387,
+   0.04813,
+   0.04453,
+   0.04009,
+   0.03812,
+   0.03632,
+   0.03367,
+   0.03253,
+   0.03216,
+   0.03084,
+   0.03021,
+   0.02939,
+   0.02904,
+   0.0281,
+   0.02822,
+   0.02701,
+   0.02754,
+   0.02621,
+   0.02618,
+   0.02621,
+   0.02563,
+   0.02536,
+   0.02471,
+   0.02557,
+   0.02444,
+   0.02414,
+   0.02433,
+   0.02385,
+   0.02396,
+   0.02328,
+   0.02338,
+   0.02331,
+   0.02276,
+   0.02308,
+   0.02268,
+   0.02268,
+   0.02326,
+   0.02213,
+   0.02204,
+   0.0222,
+   0.0226,
+   0.02184,
+   0.02154,
+   0.02235,
+   0.02124,
+   0.02114,
+   0.02181,
+   0.02141,
+   0.02118,
+   0.02127,
+   0.02056,
+   0.02082,
+   0.02063,
+   0.0205,
+   0.02067,
+   0.02024,
+   0.02035,
+   0.02021,
+   0.02021,
+   0.02041,
+   0.02077,
+   0.02003,
+   0.02045,
+   0.02036,
+   0.02001,
+   0.02018,
+   0.01984,
+   0.0204,
+   0.02048,
+   0.01986,
+   0.0198,
+   0.01991,
+   0.01939,
+   0.01959,
+   0.0198,
+   0.0195,
+   0.01986,
+   0.01945,
+   0.01934,
+   0.01988,
+   0.01938,
+   0.01935,
+   0.01973,
+   0.01992,
+   0.02032,
+   0.01923,
+   0.01929,
+   0.01954,
+   0.01926,
+   0.01901,
+   0.01937,
+   0.01933,
+   0.01885,
+   0.01931,
+   0.01873,
+   0.01875,
+   0.01897,
+   0.01922
+  ],
+  "selection_auc_curve": [
+   0.9993,
+   0.9998,
+   0.9998,
+   0.9998,
+   0.9998,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "seconds": 119.2
+ },
+ "overfitting_check": {
+  "train_error": 0.009753538273573698,
+  "val_error": 0.018733978351136698,
+  "val_over_train": 1.9207366419932617,
+  "selection_auc": 0.9999720246618063,
+  "selection_auc_recon_only": 0.9999445335368251,
+  "selection_auc_max_over_epochs": 0.9999761837646991,
+  "selection_auc_at_last_epoch": 0.9999698376855742
+ },
+ "usage": "Each company standardises its data with a scaler fitted on its own normal training rows, calibrates the score on the same rows (never shared) and alerts above the 99th percentile of its own validation scores.",
+ "anomaly_definition": "row comes from a botnet-attack capture file (dataset's own file-level label).",
+ "window": "one 115-feature traffic-statistics vector (dataset's own windows)",
+ "created": "2026-12-08 07:48:34",
+ "company_evaluation": {
+  "smarthome-co": {
+   "name": "SmartHome Co",
+   "test_rows": 45588,
+   "test_anomalies": 32013,
+   "train_rows": 27867,
+   "random init": {
+    "auc": [
+     0.997773018738148,
+     0.0019195174347215872
+    ],
+    "pr_auc": [
+     0.9987970238550926,
+     0.0010632416574703277
+    ],
+    "recall": [
+     0.8645550245212882,
+     0.18694502674109043
+    ],
+    "fpr": [
+     0.008496009821976671,
+     0.000558860978599928
+    ],
+    "auc_recon_only": [
+     0.9967706642810489,
+     8.43306576933473e-05
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9979583455363064,
+     0.0
+    ],
+    "pr_auc": [
+     0.9982059443258612,
+     0.0
+    ],
+    "recall": [
+     0.9986880329865991,
+     0.0
+    ],
+    "fpr": [
+     0.006040515653775323,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9998839237673874,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.9998085246867846,
+     1.1161876893723846e-05
+    ],
+    "pr_auc": [
+     0.9999063728253618,
+     4.139903897210899e-06
+    ],
+    "recall": [
+     0.9996876269015712,
+     0.0
+    ],
+    "fpr": [
+     0.016574585635359115,
+     0.000873686771008333
+    ],
+    "auc_recon_only": [
+     0.9997952113414944,
+     6.320885735451328e-06
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.999913205916941,
+     4.1085356814097803e-05
+    ],
+    "pr_auc": [
+     0.9999588823031743,
+     1.942549894376296e-05
+    ],
+    "recall": [
+     0.9997084517747998,
+     2.9450818154577884e-05
+    ],
+    "fpr": [
+     0.01107427869858809,
+     0.0004004789792584431
+    ],
+    "auc_recon_only": [
+     0.9998875295769288,
+     5.163585254098339e-05
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.9990490810621996,
+     0.0
+    ],
+    "pr_auc": [
+     0.9993839224855524,
+     0.0
+    ],
+    "recall": [
+     0.999500203042514,
+     0.0
+    ],
+    "fpr": [
+     0.009429097605893185,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9991293408139501,
+     0.0
+    ]
+   }
+  },
+  "securecam-inc": {
+   "name": "SecureCam Inc",
+   "test_rows": 95918,
+   "test_anomalies": 32015,
+   "train_rows": 40000,
+   "random init": {
+    "auc": [
+     0.9986395886875394,
+     0.0007701232908304903
+    ],
+    "pr_auc": [
+     0.9952637938551803,
+     0.0036370904063264503
+    ],
+    "recall": [
+     0.6865635899838618,
+     0.2039092210559558
+    ],
+    "fpr": [
+     0.001752656369810494,
+     9.646517382546955e-05
+    ],
+    "auc_recon_only": [
+     0.997993159789047,
+     4.1944841769774954e-05
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9985127779453159,
+     0.0
+    ],
+    "pr_auc": [
+     0.9906786094507631,
+     0.0
+    ],
+    "recall": [
+     0.583195377166953,
+     0.0
+    ],
+    "fpr": [
+     0.0017839538049856814,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9985917097542241,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.999991008973058,
+     1.4137517074351928e-06
+    ],
+    "pr_auc": [
+     0.9999826716687773,
+     2.844848783340138e-06
+    ],
+    "recall": [
+     0.9992711749700661,
+     0.00011779591336336906
+    ],
+    "fpr": [
+     0.0015387905627800467,
+     0.0001480897565224209
+    ],
+    "auc_recon_only": [
+     0.999980567859318,
+     1.3747306981138475e-06
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.9999800730375644,
+     1.1650665872040882e-06
+    ],
+    "pr_auc": [
+     0.9999611160887847,
+     2.3284997443907686e-06
+    ],
+    "recall": [
+     0.9980738195637461,
+     1.4724489170427673e-05
+    ],
+    "fpr": [
+     0.001189302536657121,
+     1.2777124406173805e-05
+    ],
+    "auc_recon_only": [
+     0.9999707758630839,
+     1.8466127238275013e-06
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.998937143891625,
+     0.0
+    ],
+    "pr_auc": [
+     0.9970977335252225,
+     0.0
+    ],
+    "recall": [
+     0.6419490863657661,
+     0.0
+    ],
+    "fpr": [
+     0.0016900614994601192,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9986774272361577,
+     0.0
+    ]
+   }
+  },
+  "homeguard": {
+   "name": "HomeGuard",
+   "test_rows": 47456,
+   "test_anomalies": 32013,
+   "train_rows": 31716,
+   "random init": {
+    "auc": [
+     0.9975737920290598,
+     0.0013719509886003399
+    ],
+    "pr_auc": [
+     0.9984749918202374,
+     0.0010297194121805494
+    ],
+    "recall": [
+     0.079561428169806,
+     0.0724084345902873
+    ],
+    "fpr": [
+     0.0,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9983936380795764,
+     4.4694136372139746e-05
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9993213505815309,
+     0.0
+    ],
+    "pr_auc": [
+     0.9996607469760312,
+     0.0
+    ],
+    "recall": [
+     0.39915034517227377,
+     0.0
+    ],
+    "fpr": [
+     0.0,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9993484898022885,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.9999733843340586,
+     2.917885715336697e-06
+    ],
+    "pr_auc": [
+     0.9999869554735413,
+     1.5930429298011462e-06
+    ],
+    "recall": [
+     0.9990628807047138,
+     7.651547005230117e-05
+    ],
+    "fpr": [
+     0.001662025944872542,
+     8.076274874860116e-05
+    ],
+    "auc_recon_only": [
+     0.999967688947665,
+     2.4607858586390562e-06
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.999974797561226,
+     1.7873234030465973e-06
+    ],
+    "pr_auc": [
+     0.9999877425176401,
+     9.24137553277152e-07
+    ],
+    "recall": [
+     0.9982819479586418,
+     6.748030173581502e-05
+    ],
+    "fpr": [
+     0.001100822379071424,
+     5.2871629924737835e-05
+    ],
+    "auc_recon_only": [
+     0.9999559725123189,
+     3.4844247479415967e-06
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.9995310044499888,
+     0.0
+    ],
+    "pr_auc": [
+     0.999763867776424,
+     0.0
+    ],
+    "recall": [
+     0.904007746852841,
+     0.0
+    ],
+    "fpr": [
+     0.0001295085151848734,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9985096053028658,
+     0.0
+    ]
+   }
+  }
+ },
+ "federated_simulation": {
+  "rounds": 10,
+  "local": {
+   "epochs": 3,
+   "lr": 0.001,
+   "noise": 0.0,
+   "weight_decay": 0.0001
+  },
+  "auc_by_round": [
+   {
+    "smarthome-co": 0.9979583455363064,
+    "securecam-inc": 0.9985127779453159,
+    "homeguard": 0.9993213505815309
+   },
+   {
+    "smarthome-co": 0.9985307695268134,
+    "securecam-inc": 0.9983118980728907,
+    "homeguard": 0.9988670047897619
+   },
+   {
+    "smarthome-co": 0.9988467047140552,
+    "securecam-inc": 0.9984186065388142,
+    "homeguard": 0.9990512286602049
+   },
+   {
+    "smarthome-co": 0.9989878973545449,
+    "securecam-inc": 0.9985375211510944,
+    "homeguard": 0.999124069867532
+   },
+   {
+    "smarthome-co": 0.999030474440661,
+    "securecam-inc": 0.9986718009808463,
+    "homeguard": 0.9994209952333135
+   },
+   {
+    "smarthome-co": 0.9990761718061246,
+    "securecam-inc": 0.9987398546948018,
+    "homeguard": 0.9995391116272114
+   },
+   {
+    "smarthome-co": 0.999042193896943,
+    "securecam-inc": 0.9987829076089082,
+    "homeguard": 0.9995334944537714
+   },
+   {
+    "smarthome-co": 0.9992110824682813,
+    "securecam-inc": 0.998917485602575,
+    "homeguard": 0.9995465614110715
+   },
+   {
+    "smarthome-co": 0.9992139335199862,
+    "securecam-inc": 0.9989442939600577,
+    "homeguard": 0.9995508435702982
+   },
+   {
+    "smarthome-co": 0.9992514758190718,
+    "securecam-inc": 0.9989105246971505,
+    "homeguard": 0.9995545249731288
+   },
+   {
+    "smarthome-co": 0.9990490810621996,
+    "securecam-inc": 0.998937143891625,
+    "homeguard": 0.9995310044499888
+   }
+  ]
+ }
+}

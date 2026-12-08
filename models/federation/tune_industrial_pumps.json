@@ -1,0 +1,717 @@
+{
+ "domain": "industrial_pumps",
+ "rounds": 5,
+ "base_validation_auc": 0.8731323722149411,
+ "base_company_auc": {
+  "aquaflow-plant1": 0.9783088235294116,
+  "aquaflow-plant2": 0.9609154929577465,
+  "hydrotech": 0.7943088256536184
+ },
+ "winner": {
+  "epochs": 3,
+  "lr": 0.0003,
+  "mu": 0.0,
+  "noise": 0.0,
+  "weight_decay": 0.0001
+ },
+ "winner_final_validation_auc": 0.8800786369593709,
+ "improves_on_base": true,
+ "runs": [
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0003,
+    "mu": 0.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8757536041939711,
+   "min_validation_auc": 0.8733944954128441,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8743119266055046,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940921565795176
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8750982961992138,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7943088256536184
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8756225425950197,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.793947710530117
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8757536041939711,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7939477105301169
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0003,
+    "mu": 1.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8754914809960681,
+   "min_validation_auc": 0.8731323722149411,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8731323722149411,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8741808650065531,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338029,
+      "hydrotech": 0.7938754875054168
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8747051114023592,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7941643796042179
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8756225425950197,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7938754875054167
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8754914809960681,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7938032644807165
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 8.999999999999999e-05,
+    "mu": 0.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8737876802096987,
+   "min_validation_auc": 0.8730013106159895,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8730013106159895,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7942366026289182
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8737876802096987,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940199335548173
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 8.999999999999999e-05,
+    "mu": 1.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8737876802096987,
+   "min_validation_auc": 0.8730013106159895,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8730013106159895,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7942366026289182
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8735255570117956,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8737876802096987,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940199335548173
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 2.9999999999999997e-05,
+    "mu": 0.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8733944954128441,
+   "min_validation_auc": 0.8730013106159895,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8730013106159895,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.873132372214941,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940199335548173
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 2.9999999999999997e-05,
+    "mu": 1.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8733944954128441,
+   "min_validation_auc": 0.8730013106159895,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8730013106159895,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8730013106159895,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940199335548173
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042178
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0003,
+    "mu": 0.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8800786369593709,
+   "min_validation_auc": 0.8747051114023591,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8748361730013107,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7940199335548173
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8747051114023591,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7940199335548173
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8760157273918743,
+     "company_auc": {
+      "aquaflow-plant1": 0.9775735294117647,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7938032644807165
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8779816513761468,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705882,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7938032644807165
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8800786369593709,
+     "company_auc": {
+      "aquaflow-plant1": 0.9775735294117647,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7942366026289182
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0003,
+    "mu": 1.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8771952817824378,
+   "min_validation_auc": 0.8741808650065532,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8741808650065532,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338029,
+      "hydrotech": 0.7937310414560164
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8753604193971166,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9616197183098592,
+      "hydrotech": 0.793153257258414
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8753604193971166,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7928643651596129
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8758846657929227,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9616197183098592,
+      "hydrotech": 0.7927921421349127
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8771952817824378,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9619718309859154,
+      "hydrotech": 0.7927921421349126
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 8.999999999999999e-05,
+    "mu": 0.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8758846657929227,
+   "min_validation_auc": 0.8732634338138926,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7942366026289182
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8741808650065532,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7939477105301169
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8744429882044562,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7943088256536184
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8757536041939712,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7940199335548173
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8758846657929227,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7940199335548174
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 8.999999999999999e-05,
+    "mu": 1.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8756225425950197,
+   "min_validation_auc": 0.8731323722149411,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8731323722149411,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7943088256536184
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8740498034076016,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338029,
+      "hydrotech": 0.7938032644807165
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8744429882044562,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7940199335548174
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8753604193971167,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7938754875054167
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8756225425950197,
+     "company_auc": {
+      "aquaflow-plant1": 0.9779411764705881,
+      "aquaflow-plant2": 0.9612676056338028,
+      "hydrotech": 0.7938032644807165
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 2.9999999999999997e-05,
+    "mu": 0.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8739187418086501,
+   "min_validation_auc": 0.8731323722149411,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8731323722149411,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940921565795175
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042177
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7942366026289182
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8736566186107471,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.794236602628918
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8739187418086501,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338029,
+      "hydrotech": 0.793947710530117
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 2.9999999999999997e-05,
+    "mu": 1.0,
+    "noise": 0.0,
+    "weight_decay": 0.0001
+   },
+   "final_validation_auc": 0.8739187418086501,
+   "min_validation_auc": 0.8731323722149411,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.8731323722149411,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940921565795175
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.8733944954128441,
+     "company_auc": {
+      "aquaflow-plant1": 0.9783088235294116,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7940921565795175
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.8732634338138926,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7943088256536184
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.8735255570117956,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9609154929577465,
+      "hydrotech": 0.7941643796042179
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.8739187418086501,
+     "company_auc": {
+      "aquaflow-plant1": 0.9786764705882351,
+      "aquaflow-plant2": 0.9612676056338029,
+      "hydrotech": 0.793947710530117
+     }
+    }
+   ]
+  }
+ ]
+}

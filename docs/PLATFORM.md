@@ -1,102 +1,122 @@
-# Federated platform (real server/client split)
-
-The older `demo_app.py` is a **single-process simulation** (companies upload raw CSVs to the server).
-`fedplatform/` is the real design: **raw data never leaves the company**.
+# Federated learning platform (host + companies, multi-domain)
 
 ```
-Company site (private)                     Coordinator (fedplatform.server)
- raw sensor windows, local scaler,   <--   GET /v1/model   (cohort's current global weights)
- local threshold                     -->   POST /v1/update  (weight DELTA + sample count only)
- trains on benign data only                FedAvg when min_clients updates arrive -> next round
+ Company machine (private)                                    Host (us)
+ ─────────────────────────                                    ─────────
+ raw files ─► local featurizer ─► local scaler                 base model per domain (pre-trained on host-owned data)
+                                     │                         │
+ 1 sign in  ───────────────────────────────────────────────►  password check, bearer token
+ 2 download ◄───────────────────────────────────────────────  current global model of the company's domain (round 0 = base)
+ 3 train on own NORMAL data, evaluate on own held-out data
+ 4 upload   ───────────────────────────────────────────────►  validate, clip, store in memory
+            weight delta + row count + summary scores          when min_clients of the domain have uploaded:
+                                                               FedAvg (row-weighted, capped) ─► next round
 ```
 
-## Your three questions
+Never sent to the host: raw files, features, labels, the scaler, the alert threshold, individual scores.
+Sent: the weight delta, the training row count, and (for the dashboards) AUC / PR-AUC / recall / FPR of the
+global model and of the locally trained model on the company's own held-out data.
 
-**1. How is the base model trained?** It isn't trained centrally. The server creates a seeded random
-autoencoder per cohort (round 0) and hands it to every company that logs in. Companies train it on their own
-*normal* data (anomaly detection = learn "normal", flag high reconstruction error), upload deltas, and the
-server averages them. The "base model" becomes good *through* the federation rounds. Measured: an untrained
-model is already a crude detector (AUC ~0.93) because of local standardisation, so don't oversell training gains.
-Optional warm start (not implemented): pretrain on public/synthetic normal data before round 0.
+## Pieces
 
-**2. Different domains (cold chain vs factory)?** Their sensors mean different things, so averaging weights
-across domains is meaningless. Design: **cohorts**. Companies are registered into a cohort = a feature
-schema (`cold_chain`, `manufacturing`, `iot_nbaiot`, add more in `domains.py`). Each cohort has its own global
-model. Each company turns its raw sensor stream into the cohort's fixed window-statistics vector
-(mean/std/min/max/slope/mad per channel). Per-company **local scaler** handles different units/calibration, and
-the **threshold is local** (percentile of the company's own normal errors). A `universal` cohort (anonymous
-channel slots) exists so we can *measure* the cost of forcing mixed domains into one model.
+| File | Role |
+|---|---|
+| `fedplatform/registry.py` | domains, datasets, which entities the platform and each company own |
+| `fedplatform/datasets/*.py` | per-domain download + featurizer (runs on the company's machine for company data) |
+| `fedplatform/server.py` | host API + host dashboard (`/`) |
+| `fedplatform/company_app.py` | company portal, binds to 127.0.0.1 |
+| `fedplatform/client.py` | company-side engine (local data, training, evaluation) + headless client |
+| `fedplatform/model.py` | autoencoder, local training, FedProx term, (de)serialisation |
+| `scripts/setup_data.py` | download and partition the real datasets |
+| `scripts/audit_leakage.py` | leakage checks → `docs/LEAKAGE_AUDIT.md` |
+| `scripts/train_base_models.py` | pre-train base models + honest evaluation → `docs/BASE_MODELS.md` |
+| `scripts/run_demo.py` | one-laptop demo: host + all company portals |
 
-**3. Companies of different sizes / late joiners?** FedAvg is sample-weighted (server caps one company's
-weight), updates are norm-clipped, and a new company simply downloads the current cohort model.
+## Host dashboard (http://127.0.0.1:8100)
 
-## Run it
+- **Overview**: KPIs (companies, domains, rounds, updates, rows trained at companies, pending updates), a card per
+  domain (round, base model or random init, members, progress of the current round, latest global AUC, flags),
+  global-model AUC by round for every domain, participation per domain, company table, live activity feed.
+- **Domain page**: current-round submissions, "aggregate now", min-companies setting, and charts of
+  model quality by round (global model as received vs after local training), global-model AUC per company,
+  update norm per company with the clipping limit, cosine agreement of each update with the aggregate,
+  FedAvg contribution weights, local training loss, global step size and distance from the base model,
+  layer-wise step, participation heatmap, pairwise update-similarity matrix, round history with flags
+  (clipped, norm > 3× median, opposing the consensus), model download per round, the base model's card with its
+  training curve and overfitting check, and the offline evaluation of the base model.
+- **Company page**: one company's updates over time, AUC before/after, norm, agreement, weight, reset password, disable.
+- **Companies**: register a company into a domain (credentials shown once; only a salted PBKDF2 hash is stored).
+- **Activity log**: logins, downloads, uploads, aggregations, configuration changes.
 
-**Coordinator (you):**
+## Company portal (http://127.0.0.1:82xx)
+
+1. Sign in with the company id and password the host issued.
+2. Download the domain's current global model (round 0 = the host's pre-trained base model); see its model card.
+3. Prepare local data: the company's raw files are featurized on its own machine.
+4. Train locally (epochs, learning rate, optional FedProx μ, optional client-side clipping + Gaussian noise) with a
+   live loss curve; compare the received model and the locally trained model on the company's held-out data
+   (AUC, PR-AUC, recall and false-alarm rate at the company's own threshold, ROC curve, score distribution).
+5. Upload the weight delta; the page shows exactly what is and is not sent. When all companies of the domain have
+   uploaded (or the host lowers "min companies per round"), the host aggregates and a new round is available.
+
+## Validation gate (host side)
+
+Companies train on normal data only, so plain FedAvg can slowly teach the shared model to reconstruct anomalies
+too: the training loss keeps improving while detection gets worse. Before publishing a round, the host scores the
+FedAvg result on the platform's own labelled validation set (`data/platform/<domain>/prepared.npz`, no company
+data) with the same scaler and calibrated score a company uses (`fedplatform/gate.py`). It publishes the candidate
+only if its AUC is at least the best AUC published so far minus a tolerance (default 0.005). Comparing with the
+best, rather than the previous round, stops small losses from adding up. A rejected candidate is saved as
+`<domain>_roundNNNN_rejected.npz` for audit; the round number still advances, with the previous weights, so
+companies can keep submitting. The gate can be switched off, and the tolerance changed, per domain on the
+host's domain page.
+
+Local-round settings (epochs, learning rate, FedProx μ) are tuned per domain by `scripts/tune_local.py`: each
+candidate setting runs 5 simulated FedAvg rounds and is ranked by the platform validation AUC (company test sets
+are never used to choose). The winner is shipped in the model card as `recommended_local`; the portal pre-fills
+it and the client uses it.
+
+Simulated over 10 rounds with the tuned settings (`scripts/simulate_federation.py`, details in
+`docs/FEDERATION_GATE.md`), judged on the companies' held-out tests, which neither tuning nor the gate sees:
+
+| Domain | local setting | mean company test AUC: base | 10 rounds, no gate | 10 rounds, gate | gate decisions |
+|---|---|---|---|---|---|
+| Cold chain | 1 epoch, lr 1e-3, FedProx μ 1 | 0.916 | 0.922 | **0.922** | 10 of 10 published |
+| Pumps | 3 epochs, lr 3e-4 | 0.911 | 0.910 | 0.910 | 10 of 10 published |
+| ECG | 1 epoch, lr 1e-4 | 0.792 | 0.785 | **0.792** | 10 of 10 rejected |
+| IoT | 3 epochs, lr 1e-3 (not tuned: saturated) | 0.999 | 0.999 | 0.999 | 8 published, 2 rejected |
+
+Before tuning (3 epochs, no FedProx), cold chain fell to 0.900 without the gate. The FedProx pull towards the
+shared model is what lets federation help there. ECG still loses with every setting tried (12 settings, and a
+shared platform scaler): the AAMI "normal" class includes bundle-branch-block beats, which several company patients
+have in large numbers, so training on them teaches the model to reconstruct wide-QRS beats that resemble the
+ectopic beats it should flag. The gate keeps the ECG base model; federation there would need a different
+approach (for example per-company personalisation), not just gentler local training.
+
+## Run it on one laptop
+
 ```powershell
-$env:FED_ADMIN_TOKEN="choose-a-secret"; python -m fedplatform.server      # http://127.0.0.1:8100  (dashboard at /)
+python scripts/setup_data.py
+python scripts/train_base_models.py
+python scripts/run_demo.py --reset          # prints the host password and every company's URL + password
 ```
-Register each company and give it its API key (shown once; only a hash is stored):
+
+## Run it on several machines
+
+Host machine:
 ```powershell
-curl -X POST http://127.0.0.1:8100/admin/register -H "X-Admin-Token: choose-a-secret" -H "content-type: application/json" -d '{"company":"AcmeCold","cohort":"cold_chain"}'
+$env:FED_HOST="0.0.0.0"; $env:FED_ADMIN_PASSWORD="choose-one"; python -m fedplatform.server
 ```
-
-**Company (on the company's own machine):**
+Register companies on the host's Companies page. Copy one company's folder (`data/companies/<id>/`) to that
+company's machine (in a real deployment the company already has its own data there), then:
 ```powershell
-python -m fedplatform.company_app        # open http://127.0.0.1:8200
+python -m fedplatform.company_app --company-dir <folder> --port 8200
 ```
-1. Connect: coordinator URL + API key. The page shows the cohort and the channels it expects.
-2. Load data: choose the raw CSV (one row per sample, one column per sensor). The app suggests which of your
-   columns matches each channel (e.g. `RH %` -> `humidity`); fix any wrong guess. Optionally pick a time column
-   and a 0/1 anomaly label column (used only for local evaluation). Rows are cut into 60-sample windows and
-   summarised into the cohort's features; windows with >20% missing values are dropped, small gaps interpolated.
-   Cohorts that take pre-computed vectors (e.g. `iot_nbaiot`) skip mapping and match columns by name or position.
-3. Train: "Run one round" downloads the global model, scores it on your held-out data, trains locally, and
-   uploads only the delta. When enough companies in the cohort have submitted, the coordinator aggregates;
-   run the next round afterwards. "Evaluate current global model" scores the latest model with no upload.
+and sign in with `http://<host-ip>:8100`. Use TLS (a reverse proxy) for anything beyond a lab network.
 
-Try it without real data: `python scripts/make_sample_csv.py cold_chain 1 a.csv` writes a SYNTHETIC raw CSV with
-vendor-style column names (`Temp (C)`, `RH %`, ...). Headless alternative: `python -m fedplatform.client --help`.
+## Security scope
 
-Tests: `python -m pytest tests/test_platform.py tests/test_company_app.py -q` (14 tests: adapter round-trip, mapping suggestions, bad-input errors, two-company app flow, no CSV content on the coordinator, auth, FedAvg arithmetic, stale/duplicate/NaN/shape
-rejection, clipping, cohort isolation, restart persistence, no raw data on server).
-Experiment: `python scripts/run_platform_experiment.py` -> `docs/PLATFORM_RESULTS.md`.
-
-## Results (SYNTHETIC data, 3 seeds; see PLATFORM_RESULTS.md for the table)
-
-- Cohort FedAvg ≈ local-only (within noise) when each company has ample data. Same conclusion as the N-BaIoT study.
-- Forcing both domains into one model costs ~0.005 AUC on cold chain and ~0.012 on factories vs cohort models.
-- Late joiner with 100 benign windows: global model with **zero** local training 0.960 ± 0.008 vs local-only
-  0.945 ± 0.008 (3 seeds only). This is where federation helps most.
-
-## Limits (be upfront in the presentation)
-
-- Data is synthetic; no real cold-chain/factory telemetry was used. Numbers show mechanics, not real accuracy.
-- No secure aggregation, no formal differential privacy. Optional client-side clip+noise exists without epsilon accounting.
-  The server sees each company's individual update; deltas can leak information.
-- The adapter handles one-row-per-sample CSVs with a column per sensor. Other layouts (long format, JSON, MQTT streams, unit conversion) are not handled; the mapping suggestions are heuristics and must be checked. Windows are fixed non-overlapping 60-row blocks.
-- The company app has no login of its own (binds to 127.0.0.1 only) and keeps data in memory; it is a single-user local tool. Rounds are triggered manually; there is no automatic scheduling.
-- One model per domain; no cross-domain knowledge transfer. Personalised heads / clustered FL are future work.
-- Auth is a static API key over plain HTTP in dev; use TLS in any real deployment. Single server process, no HA.
-- Not evaluated: poisoning by a malicious company (only norm clipping).
-
-## One-laptop showcase
-
-```powershell
-python scripts/local_showcase.py --warm 3     # 1 coordinator + 5 company apps (3 cold chain, 2 factories), real HTTP
-```
-Open the printed URLs (coordinator dashboard at :8100, companies at :8201-:8205). Each company page is already
-connected with its own synthetic CSV loaded; press **Run one round** in every company of a cohort (cold chain
-needs all 3, factories both) and watch the dashboard round counter advance. Data: `showcase_data/` (git-ignored).
-
-## Are the models really trained? (`python scripts/verify_training.py`, synthetic data)
-
-Measured through the real server for 3 cold-chain companies, 12 rounds x 3 local epochs, lr 1e-3:
-- Error on each company's held-out **normal** windows fell from ~1.00 (untrained) to ~0.43-0.47 and was still falling.
-- Control: same budget on column-shuffled data (structure destroyed) only reached 0.81; real data reached 0.46.
-  So the model learns real structure, not just noise-fitting.
-- Anomalous windows' error fell too (14.6 -> 9.6), which is why AUC improved only 0.944 -> 0.960:
-  the model generalises partly to the synthetic anomalies, and an untrained model is already a decent detector here
-  because of per-company standardisation.
-- Not converged at 12 rounds with lr 1e-3. lr 3e-3 x 5 epochs reached normal error 0.35, AUC 0.966 (company app default).
-- Caveat: synthetic anomalies are our own design; this proves the training works, not real-world detection quality.
+Password login + bearer tokens (in memory: restart = sign in again), update validation (round, shape, finite
+values), norm clipping, per-company weight cap, outlier flags, account disable. **Not provided**: secure
+aggregation, formal differential privacy (the optional client-side noise has no ε accounting), defence against
+coordinated poisoning. The host sees each company's individual update, and updates can leak information.

@@ -1,0 +1,258 @@
+{
+ "domain": "healthcare_ecg",
+ "rounds": 10,
+ "tolerance": 0.005,
+ "local": {
+  "epochs": 1,
+  "lr": 0.0001,
+  "mu": 0.0,
+  "noise": 0.1,
+  "weight_decay": 0.0
+ },
+ "arms": {
+  "no gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.9013965739517008,
+    "accepted": true,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.8885878570795178,
+    "accepted": true,
+    "validation_auc": 0.8885878570795178,
+    "company_auc": {
+     "st-marys": 0.6144592973576223,
+     "cityheart": 0.826474987862971,
+     "riverside": 0.9347949763854368
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.8770537956327351,
+    "accepted": true,
+    "validation_auc": 0.8770537956327351,
+    "company_auc": {
+     "st-marys": 0.612282893058117,
+     "cityheart": 0.8235262135180625,
+     "riverside": 0.9383030758353792
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.8674794654220759,
+    "accepted": true,
+    "validation_auc": 0.8674794654220759,
+    "company_auc": {
+     "st-marys": 0.610717275841935,
+     "cityheart": 0.8202872594465516,
+     "riverside": 0.9405960929206917
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.8630533068260604,
+    "accepted": true,
+    "validation_auc": 0.8630533068260604,
+    "company_auc": {
+     "st-marys": 0.6095244192244582,
+     "cityheart": 0.8167978636364758,
+     "riverside": 0.941916559588767
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.8566938007138535,
+    "accepted": true,
+    "validation_auc": 0.8566938007138535,
+    "company_auc": {
+     "st-marys": 0.6084770799905198,
+     "cityheart": 0.8128448579659573,
+     "riverside": 0.9425021625316675
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.8565042240335611,
+    "accepted": true,
+    "validation_auc": 0.8565042240335611,
+    "company_auc": {
+     "st-marys": 0.608291153723565,
+     "cityheart": 0.8107259606735618,
+     "riverside": 0.9429066067613654
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.8535935205702282,
+    "accepted": true,
+    "validation_auc": 0.8535935205702282,
+    "company_auc": {
+     "st-marys": 0.6077223646370511,
+     "cityheart": 0.8076180803532922,
+     "riverside": 0.9431511575651461
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.852587979088135,
+    "accepted": true,
+    "validation_auc": 0.852587979088135,
+    "company_auc": {
+     "st-marys": 0.6079248630865304,
+     "cityheart": 0.8056421165992661,
+     "riverside": 0.9432331231344925
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.8533076754874521,
+    "accepted": true,
+    "validation_auc": 0.8533076754874521,
+    "company_auc": {
+     "st-marys": 0.6080603917573142,
+     "cityheart": 0.8040968017388603,
+     "riverside": 0.9431741725279675
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.8508640282174529,
+    "accepted": true,
+    "validation_auc": 0.8508640282174529,
+    "company_auc": {
+     "st-marys": 0.6078605039941231,
+     "cityheart": 0.8031404716313892,
+     "riverside": 0.9428226223356311
+    }
+   }
+  ],
+  "gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.9013965739517008,
+    "accepted": true,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.8885878570795178,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.8887374077261572,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.8882924881173517,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.889235480878045,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.8885016273607154,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.8894794981121482,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.8886824523680547,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.8887075490772582,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.8893591626090436,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.8886628898049832,
+    "accepted": false,
+    "validation_auc": 0.9013965739517008,
+    "company_auc": {
+     "st-marys": 0.6148167343628972,
+     "cityheart": 0.8315551353802402,
+     "riverside": 0.9299032873576925
+    }
+   }
+  ]
+ }
+}
