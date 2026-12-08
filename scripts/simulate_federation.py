@@ -86,7 +86,7 @@ def report() -> None:
          "publishes the result only if its AUC on the platform's labelled validation set is at least the best "
          "published AUC minus the tolerance. Company test sets are never seen by the gate; they are used here only "
          "to judge it. Same local-training seeds in both arms.", ""]
-    for f in sorted(OUT.glob("*.json")):
+    for f in sorted(p for p in OUT.glob("*.json") if not p.name.startswith("tune_")):
         r = json.loads(f.read_text())
         L += [f"## {DOMAINS[r['domain']]['title']} (`{r['domain']}`)", "",
               f"{r['rounds']} rounds, tolerance {r['tolerance']}, local training {r['local']}.", "",

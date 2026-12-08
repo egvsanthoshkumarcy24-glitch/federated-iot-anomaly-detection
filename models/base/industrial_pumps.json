@@ -69,6 +69,7 @@
  "recommended_local": {
   "epochs": 3,
   "lr": 0.0003,
+  "mu": 0.0,
   "noise": 0.0,
   "weight_decay": 0.0001
  },
@@ -835,5 +836,6 @@
     "hydrotech": 0.7972699696663296
    }
   ]
- }
+ },
+ "recommended_local_source": "scripts/tune_local.py: 5 simulated FedAvg rounds per setting, ranked by platform validation AUC (0.8801 vs base 0.8731)"
 }

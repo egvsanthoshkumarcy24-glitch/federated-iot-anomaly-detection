@@ -71,18 +71,27 @@ best, rather than the previous round, stops small losses from adding up. A rejec
 companies can keep submitting. The gate can be switched off, and the tolerance changed, per domain on the
 host's domain page.
 
-Simulated over 10 rounds (`scripts/simulate_federation.py`, details in `docs/FEDERATION_GATE.md`), judged on the
-companies' held-out tests, which the gate never sees:
+Local-round settings (epochs, learning rate, FedProx μ) are tuned per domain by `scripts/tune_local.py`: each
+candidate setting runs 5 simulated FedAvg rounds and is ranked by the platform validation AUC (company test sets
+are never used to choose). The winner is shipped in the model card as `recommended_local`; the portal pre-fills
+it and the client uses it.
 
-| Domain | mean company test AUC: base | after 10 rounds, no gate | after 10 rounds, gate | gate decisions |
-|---|---|---|---|---|
-| Cold chain | 0.916 | 0.900 | 0.916 | 10 of 10 rejected |
-| ECG | 0.792 | 0.765 | 0.792 | 10 of 10 rejected |
-| Pumps | 0.911 | 0.910 | 0.910 | 10 of 10 published |
-| IoT | 0.999 | 0.999 | 0.999 | 8 published, 2 rejected |
+Simulated over 10 rounds with the tuned settings (`scripts/simulate_federation.py`, details in
+`docs/FEDERATION_GATE.md`), judged on the companies' held-out tests, which neither tuning nor the gate sees:
 
-The gate stops the damage, but it does not make federation helpful: on cold chain and ECG every candidate is
-rejected, so the published model stays at the base model.
+| Domain | local setting | mean company test AUC: base | 10 rounds, no gate | 10 rounds, gate | gate decisions |
+|---|---|---|---|---|---|
+| Cold chain | 1 epoch, lr 1e-3, FedProx μ 1 | 0.916 | 0.922 | **0.922** | 10 of 10 published |
+| Pumps | 3 epochs, lr 3e-4 | 0.911 | 0.910 | 0.910 | 10 of 10 published |
+| ECG | 1 epoch, lr 1e-4 | 0.792 | 0.785 | **0.792** | 10 of 10 rejected |
+| IoT | 3 epochs, lr 1e-3 (not tuned: saturated) | 0.999 | 0.999 | 0.999 | 8 published, 2 rejected |
+
+Before tuning (3 epochs, no FedProx), cold chain fell to 0.900 without the gate. The FedProx pull towards the
+shared model is what lets federation help there. ECG still loses with every setting tried (12 settings, and a
+shared platform scaler): the AAMI "normal" class includes bundle-branch-block beats, which several company patients
+have in large numbers, so training on them teaches the model to reconstruct wide-QRS beats that resemble the
+ectopic beats it should flag. The gate keeps the ECG base model; federation there would need a different
+approach (for example per-company personalisation), not just gentler local training.
 
 ## Run it on one laptop
 

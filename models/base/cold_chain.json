@@ -82,8 +82,9 @@
  },
  "config_source": "models/search (selection-set AUC)",
  "recommended_local": {
-  "epochs": 3,
+  "epochs": 1,
   "lr": 0.001,
+  "mu": 1.0,
   "noise": 0.1,
   "weight_decay": 0.0
  },
@@ -705,5 +706,6 @@
     "labfreeze-west": 0.9426663619378307
    }
   ]
- }
+ },
+ "recommended_local_source": "scripts/tune_local.py: 5 simulated FedAvg rounds per setting, ranked by platform validation AUC (0.9740 vs base 0.9744)"
 }

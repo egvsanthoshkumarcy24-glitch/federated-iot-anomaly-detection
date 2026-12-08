@@ -3,8 +3,9 @@
  "rounds": 10,
  "tolerance": 0.005,
  "local": {
-  "epochs": 3,
-  "lr": 0.001,
+  "epochs": 1,
+  "lr": 0.0001,
+  "mu": 0.0,
   "noise": 0.1,
   "weight_decay": 0.0
  },
@@ -22,112 +23,112 @@
    },
    {
     "round": 1,
-    "candidate_validation_auc": 0.8178294229442867,
+    "candidate_validation_auc": 0.8885878570795178,
     "accepted": true,
-    "validation_auc": 0.8178294229442867,
+    "validation_auc": 0.8885878570795178,
     "company_auc": {
-     "st-marys": 0.6176133469179826,
-     "cityheart": 0.7961672248467777,
-     "riverside": 0.9362848923996651
+     "st-marys": 0.6144592973576223,
+     "cityheart": 0.826474987862971,
+     "riverside": 0.9347949763854368
     }
    },
    {
     "round": 2,
-    "candidate_validation_auc": 0.8059420770525602,
+    "candidate_validation_auc": 0.8770537956327351,
     "accepted": true,
-    "validation_auc": 0.8059420770525602,
+    "validation_auc": 0.8770537956327351,
     "company_auc": {
-     "st-marys": 0.6134649664061428,
-     "cityheart": 0.7978396088549791,
-     "riverside": 0.9331388411952759
+     "st-marys": 0.612282893058117,
+     "cityheart": 0.8235262135180625,
+     "riverside": 0.9383030758353792
     }
    },
    {
     "round": 3,
-    "candidate_validation_auc": 0.8150608054653683,
+    "candidate_validation_auc": 0.8674794654220759,
     "accepted": true,
-    "validation_auc": 0.8150608054653683,
+    "validation_auc": 0.8674794654220759,
     "company_auc": {
-     "st-marys": 0.6049857978665926,
-     "cityheart": 0.8008002429870154,
-     "riverside": 0.9293338352658949
+     "st-marys": 0.610717275841935,
+     "cityheart": 0.8202872594465516,
+     "riverside": 0.9405960929206917
     }
    },
    {
     "round": 4,
-    "candidate_validation_auc": 0.8186967394741507,
+    "candidate_validation_auc": 0.8630533068260604,
     "accepted": true,
-    "validation_auc": 0.8186967394741507,
+    "validation_auc": 0.8630533068260604,
     "company_auc": {
-     "st-marys": 0.5876684346688242,
-     "cityheart": 0.8025233006311254,
-     "riverside": 0.9260845532048739
+     "st-marys": 0.6095244192244582,
+     "cityheart": 0.8167978636364758,
+     "riverside": 0.941916559588767
     }
    },
    {
     "round": 5,
-    "candidate_validation_auc": 0.8249241982856244,
+    "candidate_validation_auc": 0.8566938007138535,
     "accepted": true,
-    "validation_auc": 0.8249241982856244,
+    "validation_auc": 0.8566938007138535,
     "company_auc": {
-     "st-marys": 0.574405921308921,
-     "cityheart": 0.8058994893822559,
-     "riverside": 0.9233301601397262
+     "st-marys": 0.6084770799905198,
+     "cityheart": 0.8128448579659573,
+     "riverside": 0.9425021625316675
     }
    },
    {
     "round": 6,
-    "candidate_validation_auc": 0.8251139036669897,
+    "candidate_validation_auc": 0.8565042240335611,
     "accepted": true,
-    "validation_auc": 0.8251139036669897,
+    "validation_auc": 0.8565042240335611,
     "company_auc": {
-     "st-marys": 0.5637371815303254,
-     "cityheart": 0.8092920045935882,
-     "riverside": 0.9227306943829627
+     "st-marys": 0.608291153723565,
+     "cityheart": 0.8107259606735618,
+     "riverside": 0.9429066067613654
     }
    },
    {
     "round": 7,
-    "candidate_validation_auc": 0.8275319394234939,
+    "candidate_validation_auc": 0.8535935205702282,
     "accepted": true,
-    "validation_auc": 0.8275319394234939,
+    "validation_auc": 0.8535935205702282,
     "company_auc": {
-     "st-marys": 0.5591174018813286,
-     "cityheart": 0.8130059662430412,
-     "riverside": 0.920824490181561
+     "st-marys": 0.6077223646370511,
+     "cityheart": 0.8076180803532922,
+     "riverside": 0.9431511575651461
     }
    },
    {
     "round": 8,
-    "candidate_validation_auc": 0.8331932422155478,
+    "candidate_validation_auc": 0.852587979088135,
     "accepted": true,
-    "validation_auc": 0.8331932422155478,
+    "validation_auc": 0.852587979088135,
     "company_auc": {
-     "st-marys": 0.5578609807281408,
-     "cityheart": 0.8159025267199463,
-     "riverside": 0.919353955188656
+     "st-marys": 0.6079248630865304,
+     "cityheart": 0.8056421165992661,
+     "riverside": 0.9432331231344925
     }
    },
    {
     "round": 9,
-    "candidate_validation_auc": 0.8290769958029294,
+    "candidate_validation_auc": 0.8533076754874521,
     "accepted": true,
-    "validation_auc": 0.8290769958029294,
+    "validation_auc": 0.8533076754874521,
     "company_auc": {
-     "st-marys": 0.5553437116058854,
-     "cityheart": 0.8183000519982355,
-     "riverside": 0.9181556966272582
+     "st-marys": 0.6080603917573142,
+     "cityheart": 0.8040968017388603,
+     "riverside": 0.9431741725279675
     }
    },
    {
     "round": 10,
-    "candidate_validation_auc": 0.8359843823822131,
+    "candidate_validation_auc": 0.8508640282174529,
     "accepted": true,
-    "validation_auc": 0.8359843823822131,
+    "validation_auc": 0.8508640282174529,
     "company_auc": {
-     "st-marys": 0.5554524523651909,
-     "cityheart": 0.8225507845326198,
-     "riverside": 0.918404823505518
+     "st-marys": 0.6078605039941231,
+     "cityheart": 0.8031404716313892,
+     "riverside": 0.9428226223356311
     }
    }
   ],
@@ -144,7 +145,7 @@
    },
    {
     "round": 1,
-    "candidate_validation_auc": 0.8178294229442867,
+    "candidate_validation_auc": 0.8885878570795178,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -155,7 +156,7 @@
    },
    {
     "round": 2,
-    "candidate_validation_auc": 0.8217599537087981,
+    "candidate_validation_auc": 0.8887374077261572,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -166,7 +167,7 @@
    },
    {
     "round": 3,
-    "candidate_validation_auc": 0.8249420877347491,
+    "candidate_validation_auc": 0.8882924881173517,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -177,7 +178,7 @@
    },
    {
     "round": 4,
-    "candidate_validation_auc": 0.818843844800406,
+    "candidate_validation_auc": 0.889235480878045,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -188,7 +189,7 @@
    },
    {
     "round": 5,
-    "candidate_validation_auc": 0.8203446280107847,
+    "candidate_validation_auc": 0.8885016273607154,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -199,7 +200,7 @@
    },
    {
     "round": 6,
-    "candidate_validation_auc": 0.8183003401698057,
+    "candidate_validation_auc": 0.8894794981121482,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -210,7 +211,7 @@
    },
    {
     "round": 7,
-    "candidate_validation_auc": 0.8172693158752903,
+    "candidate_validation_auc": 0.8886824523680547,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -221,7 +222,7 @@
    },
    {
     "round": 8,
-    "candidate_validation_auc": 0.8241794051771035,
+    "candidate_validation_auc": 0.8887075490772582,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -232,7 +233,7 @@
    },
    {
     "round": 9,
-    "candidate_validation_auc": 0.8138565495268112,
+    "candidate_validation_auc": 0.8893591626090436,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {
@@ -243,7 +244,7 @@
    },
    {
     "round": 10,
-    "candidate_validation_auc": 0.8154297914411985,
+    "candidate_validation_auc": 0.8886628898049832,
     "accepted": false,
     "validation_auc": 0.9013965739517008,
     "company_auc": {

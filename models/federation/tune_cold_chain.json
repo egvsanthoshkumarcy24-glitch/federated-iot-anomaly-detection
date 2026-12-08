@@ -1,0 +1,717 @@
+{
+ "domain": "cold_chain",
+ "rounds": 5,
+ "base_validation_auc": 0.9744440299700987,
+ "base_company_auc": {
+  "biovault-north": 0.8403566450510803,
+  "pharmacold-east": 0.9469513406238611,
+  "labfreeze-west": 0.9618301655587259
+ },
+ "winner": {
+  "epochs": 1,
+  "lr": 0.001,
+  "mu": 1.0,
+  "noise": 0.1,
+  "weight_decay": 0.0
+ },
+ "winner_final_validation_auc": 0.9740186464544978,
+ "improves_on_base": false,
+ "runs": [
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9573962026844208,
+   "min_validation_auc": 0.9573962026844208,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.965075171328234,
+     "company_auc": {
+      "biovault-north": 0.8424160553960757,
+      "pharmacold-east": 0.9492486391998569,
+      "labfreeze-west": 0.9611260477824971
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9633685794622215,
+     "company_auc": {
+      "biovault-north": 0.8403568713528042,
+      "pharmacold-east": 0.949112160228694,
+      "labfreeze-west": 0.9575154294450657
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9601741874214702,
+     "company_auc": {
+      "biovault-north": 0.8347513129945198,
+      "pharmacold-east": 0.9508147370179277,
+      "labfreeze-west": 0.9539879750468491
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9593498488036307,
+     "company_auc": {
+      "biovault-north": 0.8344490708778615,
+      "pharmacold-east": 0.9518282281688482,
+      "labfreeze-west": 0.9508749189681256
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9573962026844208,
+     "company_auc": {
+      "biovault-north": 0.8315532493613846,
+      "pharmacold-east": 0.9508450079368055,
+      "labfreeze-west": 0.9477428218068991
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9740186464544978,
+   "min_validation_auc": 0.9738526837998189,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9754645113234914,
+     "company_auc": {
+      "biovault-north": 0.840145408556242,
+      "pharmacold-east": 0.9479682312985754,
+      "labfreeze-west": 0.9625854528918792
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9749809908565192,
+     "company_auc": {
+      "biovault-north": 0.8414779377641164,
+      "pharmacold-east": 0.9501704298204148,
+      "labfreeze-west": 0.964009913592104
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9742164843879636,
+     "company_auc": {
+      "biovault-north": 0.8404502369783159,
+      "pharmacold-east": 0.9517884732281763,
+      "labfreeze-west": 0.9648999903346392
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9738526837998189,
+     "company_auc": {
+      "biovault-north": 0.8423731873838083,
+      "pharmacold-east": 0.9528306113216398,
+      "labfreeze-west": 0.9654011462624392
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9740186464544978,
+     "company_auc": {
+      "biovault-north": 0.8428984660137646,
+      "pharmacold-east": 0.953821929782338,
+      "labfreeze-west": 0.9661577745168956
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0003,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9630598033309195,
+   "min_validation_auc": 0.9630598033309195,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9682979648815574,
+     "company_auc": {
+      "biovault-north": 0.8412863895192559,
+      "pharmacold-east": 0.9570628452208292,
+      "labfreeze-west": 0.9662610254572301
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.966070836095788,
+     "company_auc": {
+      "biovault-north": 0.8486978356341482,
+      "pharmacold-east": 0.957073844953869,
+      "labfreeze-west": 0.966682396567499
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9641963918462757,
+     "company_auc": {
+      "biovault-north": 0.8486392881452973,
+      "pharmacold-east": 0.9545297019750085,
+      "labfreeze-west": 0.9658475926010751
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9636154947647702,
+     "company_auc": {
+      "biovault-north": 0.8476971940687611,
+      "pharmacold-east": 0.9541654549096583,
+      "labfreeze-west": 0.9648557667500648
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9630598033309195,
+     "company_auc": {
+      "biovault-north": 0.8437460629561697,
+      "pharmacold-east": 0.9523557822944095,
+      "labfreeze-west": 0.9632900533997771
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0003,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9742521113342627,
+   "min_validation_auc": 0.9742521113342627,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9753522391994286,
+     "company_auc": {
+      "biovault-north": 0.8389270970612942,
+      "pharmacold-east": 0.9480194190326433,
+      "labfreeze-west": 0.9623901074764515
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9753596313739338,
+     "company_auc": {
+      "biovault-north": 0.8415094260325543,
+      "pharmacold-east": 0.950362383823169,
+      "labfreeze-west": 0.9640558267375203
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9745637498489258,
+     "company_auc": {
+      "biovault-north": 0.8403246395215594,
+      "pharmacold-east": 0.9512019579351586,
+      "labfreeze-west": 0.964836913396544
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9744528950214788,
+     "company_auc": {
+      "biovault-north": 0.8421713909037375,
+      "pharmacold-east": 0.9525031960395591,
+      "labfreeze-west": 0.9657075467801851
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9742521113342627,
+     "company_auc": {
+      "biovault-north": 0.8422564156942831,
+      "pharmacold-east": 0.9535753452156867,
+      "labfreeze-west": 0.9661605099963537
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9677185962571865,
+   "min_validation_auc": 0.9677185962571865,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9728683851953196,
+     "company_auc": {
+      "biovault-north": 0.8410680083557062,
+      "pharmacold-east": 0.9582546706263106,
+      "labfreeze-west": 0.966777521524737
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9706239987389949,
+     "company_auc": {
+      "biovault-north": 0.8436807264156022,
+      "pharmacold-east": 0.9599406395508956,
+      "labfreeze-west": 0.9680578868217365
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9690349869118215,
+     "company_auc": {
+      "biovault-north": 0.8467943148480925,
+      "pharmacold-east": 0.9598021685020955,
+      "labfreeze-west": 0.9682635573311977
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9679922178743945,
+     "company_auc": {
+      "biovault-north": 0.8501451644736683,
+      "pharmacold-east": 0.9598132765002245,
+      "labfreeze-west": 0.9684261574484049
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9677185962571865,
+     "company_auc": {
+      "biovault-north": 0.85246443385532,
+      "pharmacold-east": 0.9590647316750456,
+      "labfreeze-west": 0.9685655864454954
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 1,
+    "lr": 0.0001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9742783174265874,
+   "min_validation_auc": 0.9742783174265874,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9754949693056628,
+     "company_auc": {
+      "biovault-north": 0.8398980931008526,
+      "pharmacold-east": 0.9484039333226498,
+      "labfreeze-west": 0.9626240982438329
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9752019223877814,
+     "company_auc": {
+      "biovault-north": 0.8405702738784285,
+      "pharmacold-east": 0.9498927082141739,
+      "labfreeze-west": 0.9638212191463393
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9747003661266218,
+     "company_auc": {
+      "biovault-north": 0.8405907380200313,
+      "pharmacold-east": 0.9510594377720308,
+      "labfreeze-west": 0.9647591131425413
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9744423625623156,
+     "company_auc": {
+      "biovault-north": 0.8414310933072721,
+      "pharmacold-east": 0.9525311717385505,
+      "labfreeze-west": 0.9656188850636279
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9742783174265874,
+     "company_auc": {
+      "biovault-north": 0.8419011219877827,
+      "pharmacold-east": 0.9534252464963305,
+      "labfreeze-west": 0.9661572917852265
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9458624095670968,
+   "min_validation_auc": 0.9458624095670968,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9579656502324825,
+     "company_auc": {
+      "biovault-north": 0.8321849544592027,
+      "pharmacold-east": 0.946287394139208,
+      "labfreeze-west": 0.9487122006352963
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9527472196739445,
+     "company_auc": {
+      "biovault-north": 0.8273638548623592,
+      "pharmacold-east": 0.9464927513599775,
+      "labfreeze-west": 0.9399752401563236
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9483456799784815,
+     "company_auc": {
+      "biovault-north": 0.8235219951535869,
+      "pharmacold-east": 0.9441503062418788,
+      "labfreeze-west": 0.9378187168799142
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9465984867329504,
+     "company_auc": {
+      "biovault-north": 0.8208870025382972,
+      "pharmacold-east": 0.9439443643896287,
+      "labfreeze-west": 0.9378493703409018
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9458624095670968,
+     "company_auc": {
+      "biovault-north": 0.8181158086140458,
+      "pharmacold-east": 0.9448640330144429,
+      "labfreeze-west": 0.9374288842386931
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9739390833131136,
+   "min_validation_auc": 0.9739388609920758,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9752295179865917,
+     "company_auc": {
+      "biovault-north": 0.8400124401290501,
+      "pharmacold-east": 0.9489585320674374,
+      "labfreeze-west": 0.96301205359523
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9753541567183792,
+     "company_auc": {
+      "biovault-north": 0.8410143101895098,
+      "pharmacold-east": 0.9515524120281734,
+      "labfreeze-west": 0.9642510648792436
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9743723036452954,
+     "company_auc": {
+      "biovault-north": 0.8429632529644313,
+      "pharmacold-east": 0.9518163190090608,
+      "labfreeze-west": 0.9651752814781543
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9739388609920758,
+     "company_auc": {
+      "biovault-north": 0.8400863761351254,
+      "pharmacold-east": 0.9524154796644709,
+      "labfreeze-west": 0.9654806628957099
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9739390833131136,
+     "company_auc": {
+      "biovault-north": 0.8418820803141585,
+      "pharmacold-east": 0.9535259763351138,
+      "labfreeze-west": 0.9664936216664564
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0003,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9555087804443304,
+   "min_validation_auc": 0.9555087804443304,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9640225923750165,
+     "company_auc": {
+      "biovault-north": 0.8416925041271777,
+      "pharmacold-east": 0.9492441786781912,
+      "labfreeze-west": 0.9604293587102869
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9609645387106643,
+     "company_auc": {
+      "biovault-north": 0.8346678399872236,
+      "pharmacold-east": 0.9501464599297156,
+      "labfreeze-west": 0.9563893773716207
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.957858102430472,
+     "company_auc": {
+      "biovault-north": 0.8305359907837008,
+      "pharmacold-east": 0.9503058910997413,
+      "labfreeze-west": 0.9526136111665062
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9562503878459979,
+     "company_auc": {
+      "biovault-north": 0.8236824107470042,
+      "pharmacold-east": 0.9495435316492092,
+      "labfreeze-west": 0.9477378872165038
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9555087804443304,
+     "company_auc": {
+      "biovault-north": 0.8200570571303551,
+      "pharmacold-east": 0.9496262678302047,
+      "labfreeze-west": 0.9458479390951398
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0003,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9738622436044423,
+   "min_validation_auc": 0.9738622436044423,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9756913343622537,
+     "company_auc": {
+      "biovault-north": 0.8405373308131943,
+      "pharmacold-east": 0.9485126098189638,
+      "labfreeze-west": 0.9628530203286888
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9749273836962922,
+     "company_auc": {
+      "biovault-north": 0.8400437990822172,
+      "pharmacold-east": 0.9499749463757601,
+      "labfreeze-west": 0.9638288892161929
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9744838254358553,
+     "company_auc": {
+      "biovault-north": 0.841805073070402,
+      "pharmacold-east": 0.9517851603164537,
+      "labfreeze-west": 0.9651807524370707
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9740260386290028,
+     "company_auc": {
+      "biovault-north": 0.8413035237926358,
+      "pharmacold-east": 0.9524786198643614,
+      "labfreeze-west": 0.9654302710731414
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9738622436044423,
+     "company_auc": {
+      "biovault-north": 0.841858997538322,
+      "pharmacold-east": 0.9531960276499511,
+      "labfreeze-west": 0.9660223414652879
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0001,
+    "mu": 0.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9620895109517985,
+   "min_validation_auc": 0.9620895109517985,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9682314075208817,
+     "company_auc": {
+      "biovault-north": 0.842684901844052,
+      "pharmacold-east": 0.9572066645650247,
+      "labfreeze-west": 0.9662044653966676
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9652285450541502,
+     "company_auc": {
+      "biovault-north": 0.8473081814054017,
+      "pharmacold-east": 0.9562659708599317,
+      "labfreeze-west": 0.9660639100256824
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9639683738319355,
+     "company_auc": {
+      "biovault-north": 0.8489943555500741,
+      "pharmacold-east": 0.954746145540889,
+      "labfreeze-west": 0.9652742951071713
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9628548789143752,
+     "company_auc": {
+      "biovault-north": 0.8460775203020935,
+      "pharmacold-east": 0.9532215998639672,
+      "labfreeze-west": 0.9640898056833395
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9620895109517985,
+     "company_auc": {
+      "biovault-north": 0.843019149490231,
+      "pharmacold-east": 0.9521658420223105,
+      "labfreeze-west": 0.962606988088006
+     }
+    }
+   ]
+  },
+  {
+   "setting": {
+    "epochs": 3,
+    "lr": 0.0001,
+    "mu": 1.0,
+    "noise": 0.1,
+    "weight_decay": 0.0
+   },
+   "final_validation_auc": 0.9741507607311795,
+   "min_validation_auc": 0.9741507607311795,
+   "rounds": [
+    {
+     "round": 1,
+     "validation_auc": 0.9757023948338815,
+     "company_auc": {
+      "biovault-north": 0.8407426511343938,
+      "pharmacold-east": 0.948688995301923,
+      "labfreeze-west": 0.9627061358091531
+     }
+    },
+    {
+     "round": 2,
+     "validation_auc": 0.9750848425712775,
+     "company_auc": {
+      "biovault-north": 0.8405192590041011,
+      "pharmacold-east": 0.9500836445250919,
+      "labfreeze-west": 0.9638750169090178
+     }
+    },
+    {
+     "round": 3,
+     "validation_auc": 0.9746531229061005,
+     "company_auc": {
+      "biovault-north": 0.8415338989475516,
+      "pharmacold-east": 0.9515548371661664,
+      "labfreeze-west": 0.9648357333857973
+     }
+    },
+    {
+     "round": 4,
+     "validation_auc": 0.9742154283630342,
+     "company_auc": {
+      "biovault-north": 0.8413839255622506,
+      "pharmacold-east": 0.9526505448256551,
+      "labfreeze-west": 0.9655690564280066
+     }
+    },
+    {
+     "round": 5,
+     "validation_auc": 0.9741507607311795,
+     "company_auc": {
+      "biovault-north": 0.8420383578189106,
+      "pharmacold-east": 0.9537378294612215,
+      "labfreeze-west": 0.9661853170404602
+     }
+    }
+   ]
+  }
+ ]
+}

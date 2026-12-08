@@ -71,7 +71,10 @@ def agg(rs: list[dict]) -> dict:
 def train_domain(domain: str, fed_rounds: int) -> dict:
     spec = DOMAINS[domain]
     cfg, cfg_src = config_for(domain)
-    local = {"epochs": LOCAL_EPOCHS, "lr": cfg["lr"], "noise": cfg["noise"], "weight_decay": cfg["wd"]}
+    local = {"epochs": LOCAL_EPOCHS, "lr": cfg["lr"], "noise": cfg["noise"], "weight_decay": cfg["wd"], "mu": 0.0}
+    tuned = ROOT / "models" / "federation" / f"tune_{domain}.json"
+    if tuned.exists():   # local-round settings chosen by scripts/tune_local.py (platform validation AUC)
+        local = {k: json.loads(tuned.read_text())["winner"][k] for k in ("epochs", "lr", "mu", "noise", "weight_decay")}
     base = Prepared.load(platform_dir(domain) / "prepared.npz")
     sc = M.Scaler(base.x_train)
     xtr, xva = sc(base.x_train), sc(base.x_val)
@@ -137,8 +140,8 @@ def train_domain(domain: str, fed_rounds: int) -> dict:
             wl, _ = M.train_centralized(wr, csc(p.x_train), csc(p.x_val), max_epochs=100, lr=cfg["lr"], patience=8,
                                         seed=s, noise=cfg["noise"], weight_decay=cfg["wd"])
             res["local only"].append(metrics(wl, csc, p))
-            wf, _ = M.train_local(w, csc(p.x_train), LOCAL_EPOCHS, lr=cfg["lr"], seed=s, noise=cfg["noise"],
-                                  weight_decay=cfg["wd"])
+            wf, _ = M.train_local(w, csc(p.x_train), local["epochs"], lr=local["lr"], mu=local["mu"], seed=s,
+                                  noise=local["noise"], weight_decay=local["weight_decay"])
             res["base + 1 round"].append(metrics(wf, csc, p))
         evals[cid] = {"name": name, "test_rows": int(len(p.y_test)), "test_anomalies": int(p.y_test.sum()),
                       "train_rows": int(len(p.x_train)), **{k: agg(v) for k, v in res.items()}}
@@ -151,8 +154,8 @@ def train_domain(domain: str, fed_rounds: int) -> dict:
         for r in range(fed_rounds):
             deltas, ns = [], []
             for k, (cid, (_, p, csc)) in enumerate(comps.items()):
-                nw, _ = M.train_local(g, csc(p.x_train), LOCAL_EPOCHS, lr=cfg["lr"], seed=100 * r + k,
-                                      noise=cfg["noise"], weight_decay=cfg["wd"])
+                nw, _ = M.train_local(g, csc(p.x_train), local["epochs"], lr=local["lr"], mu=local["mu"],
+                                      seed=100 * r + k, noise=local["noise"], weight_decay=local["weight_decay"])
                 deltas.append(M.delta(nw, g)); ns.append(min(len(p.x_train), 30000))
             wts = np.array(ns, dtype=float) / sum(ns)
             g = {kk: g[kk] + sum(a * d[kk] for a, d in zip(wts, deltas)) for kk in g}
