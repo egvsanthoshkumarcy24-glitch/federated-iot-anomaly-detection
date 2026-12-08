@@ -144,3 +144,92 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;font-wei
 .step.done{background:var(--ok-soft);color:var(--ok)}.step.now{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid #2f6fde55;border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===================== motion ===================== */
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes shimmer{from{background-position:-400px 0}to{background-position:400px 0}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideOut{to{transform:translateX(120%);opacity:0}}
+@keyframes flash{0%{background:#fff7d6}100%{background:transparent}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes barStripes{from{background-position:0 0}to{background-position:28px 0}}
+@keyframes ringOut{from{transform:scale(.6);opacity:.8}to{transform:scale(2.2);opacity:0}}
+
+/* entrance: only when a page/tab is opened (class set by JS), staggered via --i */
+.enter .card,.enter .kpi,.enter .note,.enter .tabs,.enter .top,.enter .crumbs,.enter .settings{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+.card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.card.lift:hover,.domcard:hover,.kpi:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,24,40,.09)}
+.kpi .v{transition:color .3s}.kpi.changed .v{color:var(--accent)}
+.bar>div{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar.live>div{background-image:linear-gradient(45deg,rgba(255,255,255,.25) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.25) 50%,rgba(255,255,255,.25) 75%,transparent 75%);background-size:28px 28px;animation:barStripes 1s linear infinite}
+.pill.info,.pill.live{position:relative}
+.dotlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);color:#3fbf7f88;animation:pulse 1.8s infinite}
+.dotwait{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0a33a;animation:breathe 1.6s infinite}
+.side a .dot.wait{animation:breathe 1.6s infinite}.side a .dot.ok{color:#3fbf7f66;animation:pulse 2.4s infinite}.side a .dot.bad{color:#e05a5f88;animation:pulse 1.4s infinite}
+.side .brand .logo{background-size:200% 200%;animation:gradientShift 6s ease infinite}
+.side a{transition:background .2s,color .2s,transform .2s}.side a:hover{transform:translateX(3px)}
+.tabs a{transition:color .2s,border-color .25s}
+.feed>div.new{animation:flash 2.4s ease-out,rise .5s both}
+tr.new td{animation:flash 2.4s ease-out}
+button,.btn{transition:background .2s,border-color .2s,transform .12s,box-shadow .2s}
+button:not(:disabled):active,.btn:active{transform:scale(.97)}
+button:not(:disabled):hover{box-shadow:0 4px 14px rgba(47,111,222,.25)}
+button.ghost:not(:disabled):hover,button.danger:not(:disabled):hover{box-shadow:none}
+.skeleton{height:14px;border-radius:6px;background:linear-gradient(90deg,#eef1f5 0,#f7f9fb 40%,#eef1f5 80%);background-size:800px 100%;animation:shimmer 1.3s infinite linear}
+
+/* login: animated aurora */
+.auth .pitch{background:linear-gradient(120deg,#0b1220,#13254d,#1d1147,#0b1220);background-size:300% 300%;animation:gradientShift 16s ease infinite;position:relative;overflow:hidden}
+.auth .pitch canvas.net{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.auth .pitch>*:not(canvas){position:relative}
+.auth .form .card{animation:rise .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.auth .pitch li{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}.auth .pitch li:nth-child(2){animation-delay:.12s}.auth .pitch li:nth-child(3){animation-delay:.24s}
+
+/* toasts */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50;pointer-events:none}
+.toast{pointer-events:auto;min-width:260px;max-width:380px;background:#121925;color:#e8edf5;border-radius:11px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;font-size:13px;animation:slideIn .45s cubic-bezier(.2,.8,.2,1) both;border-left:4px solid var(--accent)}
+.toast.ok{border-left-color:#3fbf7f}.toast.bad{border-left-color:#e05a5f}.toast.warn{border-left-color:#e0a33a}
+.toast .ti{font-size:16px;line-height:1.2}.toast b{color:#fff}.toast .tt{color:#8f9bb0;font-size:11.5px}
+.toast.out{animation:slideOut .4s ease-in both}
+
+/* live network */
+.netcard{position:relative;overflow:hidden;padding:0;background:radial-gradient(900px 400px at 50% 0%,#16233f 0%,#0e1522 70%);border-color:#1d2a40;color:#cfd8e6}
+.netcard .nethead{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.netcard .nethead h2{color:#fff;margin:0}.netcard .nethead .desc{color:#8e9bb1;margin:2px 0 0}
+.netcard .legend{display:flex;gap:12px;font-size:11.5px;color:#9fb0c8;align-items:center}
+.netcard .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.netcard canvas{display:block;width:100%;height:440px}
+
+/* company portal motion */
+.stepper .st .n{transition:background .35s,border-color .35s,color .35s,box-shadow .35s}
+.stepper .st.justdone .n{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+.stepper .st.now .n{animation:pulse 1.8s infinite;color:var(--accent)}
+.stepper .st.now .n{box-shadow:none}
+.stepper .st:not(:last-child)::after{background:linear-gradient(var(--ok),var(--ok)) no-repeat top/100% 0%,#e6eaf0;transition:background-size .6s}
+.stepper .st.done:not(:last-child)::after{background-size:100% 100%}
+.stepcard{transition:border-color .35s,box-shadow .35s,transform .25s}
+.stepcard.now{box-shadow:0 8px 28px rgba(47,111,222,.12)}
+.stepcard .body{animation:fade .35s ease both}
+.stepcard .sh .num{transition:background .35s,color .35s}
+.tile{transition:transform .25s,box-shadow .25s}.tile:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(16,24,40,.07)}
+.tile .v{transition:color .3s}
+.portal-head .avatar{background-size:200% 200%;animation:gradientShift 6s ease infinite}
+.flight{position:relative;height:120px;margin-top:14px;border:1px dashed #d6dde8;border-radius:12px;background:linear-gradient(180deg,#fbfcfe,#f4f7fb);overflow:hidden}
+.flight .end{position:absolute;top:50%;transform:translateY(-50%);text-align:center;font-size:12px;color:var(--muted);width:110px}
+.flight .end .ico{width:48px;height:48px;border-radius:14px;margin:0 auto 6px;display:grid;place-items:center;font-size:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.flight .end.me{left:18px}.flight .end.host{right:18px}
+.flight .end.host .ico{animation:floaty 3s ease-in-out infinite}
+.flight .lane{position:absolute;left:130px;right:130px;top:50%;height:2px;background:repeating-linear-gradient(90deg,#c9d4e5 0 8px,transparent 8px 16px);animation:barStripes 1.2s linear infinite reverse}
+.flight .pkt{position:absolute;top:calc(50% - 13px);left:130px;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#7c3aed);box-shadow:0 6px 16px rgba(59,130,246,.45);display:grid;place-items:center;color:#fff;font-size:12px;opacity:0}
+.flight.go .pkt{animation:fly 1.6s cubic-bezier(.5,0,.3,1) forwards}
+.flight .ring{position:absolute;right:49px;top:calc(50% - 36px);width:52px;height:52px;border-radius:50%;border:2px solid #3fbf7f;opacity:0}
+.flight.landed .ring{animation:ringOut 1s ease-out}
+@keyframes fly{0%{left:130px;opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1)}50%{transform:translateY(-26px) rotate(8deg)}88%{opacity:1}100%{left:calc(100% - 156px);opacity:0;transform:scale(.6)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}

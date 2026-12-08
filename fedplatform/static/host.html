@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Federated Host</title>
-<link rel="stylesheet" href="/static/styles.css?v=3">
+<link rel="stylesheet" href="/static/styles.css?v=6">
 <script src="/static/chart.umd.min.js"></script>
 </head>
 <body>
 <div id="login" class="auth" style="display:none">
-  <section class="pitch">
+  <section class="pitch"><canvas class="net" id="loginNet"></canvas>
     <div class="small" style="letter-spacing:.12em;text-transform:uppercase;color:#7d8aa3;margin-bottom:10px">Federated anomaly detection</div>
     <h1>Host console</h1>
     <p>Companies train the shared model of their domain on their own machines and send back only weight updates.
@@ -35,6 +35,7 @@
   <nav class="side" id="side"></nav>
   <main class="main" id="main"></main>
 </div>
-<script src="/static/host.js?v=3"></script>
+<script src="/static/motion.js?v=6"></script>
+<script src="/static/host.js?v=6"></script>
 </body>
 </html>

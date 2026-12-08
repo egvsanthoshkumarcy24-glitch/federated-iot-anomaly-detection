@@ -9,6 +9,9 @@ const EVAL_COLS = ["random init", "base zero-shot", "local only", "base + 1 roun
 const TABS = [["overview", "Overview"], ["rounds", "Rounds & updates"], ["gate", "Validation gate"], ["companies", "Companies"], ["model", "Base model"], ["activity", "Activity"]];
 let TOKEN = sessionStorage.getItem("hostToken");
 let charts = [], timer = null, lastSig = null, OV = null, showSettings = false;
+let FRESH = true, lastHash = null, seenEv = null;
+const NET = Motion.NetViz();
+const evKey = e => e.time + "|" + e.kind + "|" + e.msg;
 
 // ---------- plumbing ----------
 async function api(path, opts = {}) {
@@ -22,7 +25,9 @@ function logout() {
   sessionStorage.removeItem("hostToken"); TOKEN = null; clearInterval(timer);
   $("app").style.display = "none"; $("login").style.display = ""; loginPage();
 }
+let ambientOn = false;
 async function loginPage() {
+  if (!ambientOn) { ambientOn = true; requestAnimationFrame(() => Motion.ambient($("loginNet"))); }
   try {
     const p = await (await fetch("/api/public/ping")).json();
     $("loginDoms").innerHTML = Object.values(p.titles || {}).map(t => `<span>${esc(t.split("/")[0].trim())}</span>`).join("") +
@@ -41,7 +46,7 @@ $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").
 function destroyCharts() { charts.forEach(c => c.destroy()); charts = []; }
 function chart(id, cfg) {
   const el = $(id); if (!el) return;
-  cfg.options = Object.assign({responsive: true, maintainAspectRatio: false, animation: false,
+  cfg.options = Object.assign({responsive: true, maintainAspectRatio: false, animation: FRESH ? {duration: 900, easing: "easeOutQuart"} : false,
     plugins: {legend: {labels: {boxWidth: 12, font: {size: 11}}}}, interaction: {mode: "nearest", intersect: false}}, cfg.options || {});
   charts.push(new Chart(el, cfg));
 }
@@ -56,7 +61,7 @@ const delta = (a, b) => a == null || b == null ? "" : `<span class="${b - a >= 0
 
 function feed(ev) {
   const icon = {login: "🔑", download: "⬇", update: "⬆", aggregate: "Σ", register: "＋", domain: "◆", config: "⚙", account: "⚑", gate: "⛔"};
-  return ev.length ? ev.map(e => `<div><span class="t">${esc(e.time)}</span><span class="i">${icon[e.kind] || "•"}</span><span>${esc(e.msg)}</span></div>`).join("") : '<div class="empty">no activity yet</div>';
+  return ev.length ? ev.map(e => `<div data-k="${esc(evKey(e))}"><span class="t">${esc(e.time)}</span><span class="i">${icon[e.kind] || "•"}</span><span>${esc(e.msg)}</span></div>`).join("") : '<div class="empty">no activity yet</div>';
 }
 function statusPill(c) {
   if (c.disabled) return '<span class="pill bad">disabled</span>';
@@ -92,7 +97,7 @@ function sidebar() {
     <div class="sec">Domains</div>
     ${Object.entries(OV.domains).map(([d, x]) => a("#/domain/" + d, `<span class="dot ${dot(x)}"></span>`, short(x.title), `<span class="badge">r${x.round}</span>`, "#/domain/" + d)).join("")}
     <div class="sec">Session</div><a href="#" onclick="logout();return false"><span class="ic">⎋</span>Sign out</a>
-    <div class="foot">● live · refreshes every 4 s<br>host stores weights and update metadata only</div>`;
+    <div class="foot"><span class="dotlive"></span> live · refreshes every 3 s<br>host stores weights and update metadata only</div>`;
 }
 function route() {
   const parts = (location.hash || "#/").slice(2).split("/").map(decodeURIComponent);
@@ -110,6 +115,10 @@ async function render(force = false) {
     const editing = document.activeElement && ["INPUT", "SELECT"].includes(document.activeElement.tagName) && $("main").contains(document.activeElement);
     if (!force && editing) return;                                // don't wipe a field being edited
     lastSig = sig;
+    FRESH = force || location.hash !== lastHash; lastHash = location.hash;
+    const oldK = {}; document.querySelectorAll("#main .kpi").forEach(k => oldK[k.querySelector(".l").textContent] = Motion.num(k.querySelector(".v").textContent));
+    const newEv = trackEvents();
+    const scroll = window.scrollY;
     sidebar();
     destroyCharts();
     if (r.page === "domain") renderDomain(r.id, r.tab || "overview", data);
@@ -117,7 +126,42 @@ async function render(force = false) {
     else if (r.page === "companies") renderCompanies();
     else if (r.page === "activity") renderActivity();
     else renderOverview();
+    afterRender(oldK, newEv, scroll);
   } catch (e) { if (TOKEN) $("main").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+
+// ---------- motion glue ----------
+const EV_TOAST = {update: ["⬆", "info"], aggregate: ["Σ", "ok"], gate: ["⛔", "bad"], download: ["⬇", ""], login: ["🔑", ""], register: ["＋", "ok"], config: ["⚙", "warn"], account: ["⚑", "warn"]};
+function trackEvents() {
+  const evs = OV.events || [], fresh = [];
+  if (seenEv) for (const e of evs) if (!seenEv.has(evKey(e))) fresh.push(e);
+  seenEv = new Set(evs.map(evKey));
+  fresh.reverse().forEach((e, i) => setTimeout(() => {
+    NET.event(e);
+    const [ic, k] = EV_TOAST[e.kind] || ["•", ""];
+    if (e.kind !== "login" && e.kind !== "download") Motion.toast(esc(e.msg), k, ic, esc(e.time));
+  }, i * 450));
+  return new Set(fresh.map(evKey));
+}
+function afterRender(oldK, newEv, scroll) {
+  const m = $("main");
+  m.classList.remove("enter");
+  if (FRESH) { void m.offsetWidth; m.classList.add("enter"); }
+  else window.scrollTo(0, scroll);
+  let i = 0; m.querySelectorAll(".top,.crumbs,.tabs,.settings,.note,.kpi,.card").forEach(el => el.style.setProperty("--i", Math.min(i++, 14)));
+  m.querySelectorAll(".kpi").forEach(k => {
+    const l = k.querySelector(".l").textContent, v = k.querySelector(".v"), now = v.textContent, from = FRESH ? 0 : oldK[l];
+    if (from == null || Motion.num(now) == null) return;
+    if (!FRESH && from !== Motion.num(now)) { k.classList.add("changed"); setTimeout(() => k.classList.remove("changed"), 1600); }
+    Motion.countUp(v, from, now, FRESH ? 1100 : 800);
+  });
+  if (!FRESH && newEv.size) m.querySelectorAll(".feed>div[data-k]").forEach(d => { if (newEv.has(d.dataset.k)) d.classList.add("new"); });
+  // bars: grow from 0 on open, stripe while a round is filling
+  m.querySelectorAll(".bar>div").forEach(b => {
+    const w = b.style.width; if (parseFloat(w) > 0 && parseFloat(w) < 100) b.parentElement.classList.add("live");
+    if (FRESH) { b.style.width = "0%"; requestAnimationFrame(() => requestAnimationFrame(() => b.style.width = w)); }
+  });
+  const slot = $("netSlot"); if (slot) { NET.update(OV); NET.mount(slot); }
 }
 
 // ---------- overview ----------
@@ -125,9 +169,11 @@ function renderOverview() {
   const t = OV.totals, D = OV.domains;
   $("main").innerHTML = `<div class="top"><div><h1>Federation overview</h1><div class="sub">${Object.keys(D).length} domains · ${t.companies} companies · ${esc(OV.note)}</div></div></div>
   ${kpis([["companies", t.companies], ["domains", t.domains], ["global rounds", t.rounds], ["updates received", fint(t.updates)], ["rows trained at companies", fint(t.rows)], ["updates waiting", t.pending]])}
+  <div class="card netcard mb" id="netSlot"><div class="nethead"><div><h2>Live federation network</h2><div class="desc">Every company trains locally; only weight updates travel to the host</div></div>
+    <div class="legend"><span><i style="background:#6fb2ff"></i>model download</span><span><i style="background:#ffb067"></i>weight update</span><span><i style="background:#5cf0a8"></i>merged &amp; published</span><span><i style="background:#ff5c5c"></i>gate rejected</span></div></div></div>
   <div class="grid g4 mb">${Object.entries(D).map(([d, x]) => {
     const v = x.validation_trend || [], vNow = [...v].reverse().find(a => a != null);
-    return `<div class="card domcard" onclick="location.hash='#/domain/${d}'">
+    return `<div class="card domcard lift" onclick="location.hash='#/domain/${d}'">
      <div><div class="t">${esc(x.title)}</div><div class="ds">${esc(x.dataset)}</div></div>
      <div class="nums"><div><div class="v">${x.round}</div><div class="l">round</div></div><div><div class="v">${x.members}</div><div class="l">companies</div></div><div><div class="v">${f3(vNow)}</div><div class="l">validation AUC</div></div></div>
      ${v.filter(a => a != null).length > 1 ? chartBox("sp_" + d, "tiny") : `<div class="chart tiny small muted" style="display:flex;align-items:center">validation trend appears after the first merged round</div>`}
@@ -328,7 +374,7 @@ function renderCompanies() {
 function start() {
   $("login").style.display = "none"; $("app").style.display = "";
   lastSig = null; render(true); clearInterval(timer);
-  timer = setInterval(() => { if (!document.hidden && lastSig !== "hold") render(); }, 4000);
+  timer = setInterval(() => { if (!document.hidden && lastSig !== "hold") render(); }, 3000);
 }
 window.addEventListener("hashchange", () => { lastSig = null; window.scrollTo(0, 0); render(true); });
 if (TOKEN) start(); else { $("login").style.display = ""; loginPage(); }
