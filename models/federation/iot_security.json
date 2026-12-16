@@ -1,0 +1,257 @@
+{
+ "domain": "iot_security",
+ "rounds": 10,
+ "tolerance": 0.005,
+ "local": {
+  "epochs": 3,
+  "lr": 0.001,
+  "noise": 0.0,
+  "weight_decay": 0.0001
+ },
+ "arms": {
+  "no gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.9999660724955575,
+    "accepted": true,
+    "company_auc": {
+     "smarthome-co": 0.9979583455363064,
+     "securecam-inc": 0.9985127779453159,
+     "homeguard": 0.9993213505815309
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.9990212173353116,
+    "accepted": true,
+    "validation_auc": 0.9990212173353116,
+    "company_auc": {
+     "smarthome-co": 0.9986488592140198,
+     "securecam-inc": 0.9983635361525666,
+     "homeguard": 0.9986606925023351
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.996621455445857,
+    "accepted": true,
+    "validation_auc": 0.996621455445857,
+    "company_auc": {
+     "smarthome-co": 0.9989283129051106,
+     "securecam-inc": 0.9984419293112551,
+     "homeguard": 0.9987579482877754
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.9969671110125662,
+    "accepted": true,
+    "validation_auc": 0.9969671110125662,
+    "company_auc": {
+     "smarthome-co": 0.9991209073155651,
+     "securecam-inc": 0.9986149782706082,
+     "homeguard": 0.9993593398268951
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.9955023751151447,
+    "accepted": true,
+    "validation_auc": 0.9955023751151447,
+    "company_auc": {
+     "smarthome-co": 0.9989612392157216,
+     "securecam-inc": 0.9986638649327829,
+     "homeguard": 0.9993998231215395
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.9951159474837245,
+    "accepted": true,
+    "validation_auc": 0.9951159474837245,
+    "company_auc": {
+     "smarthome-co": 0.9989435691382053,
+     "securecam-inc": 0.9987156369418237,
+     "homeguard": 0.9994669500634838
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.9950637432104916,
+    "accepted": true,
+    "validation_auc": 0.9950637432104916,
+    "company_auc": {
+     "smarthome-co": 0.9989376346246078,
+     "securecam-inc": 0.9988033631198351,
+     "homeguard": 0.9994415564749476
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.9949597354241029,
+    "accepted": true,
+    "validation_auc": 0.9949597354241029,
+    "company_auc": {
+     "smarthome-co": 0.9988537115360421,
+     "securecam-inc": 0.998838496116057,
+     "homeguard": 0.9994902319022646
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.995040657320773,
+    "accepted": true,
+    "validation_auc": 0.995040657320773,
+    "company_auc": {
+     "smarthome-co": 0.9989452190204268,
+     "securecam-inc": 0.9989065332110402,
+     "homeguard": 0.9994788438264751
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.995037757083371,
+    "accepted": true,
+    "validation_auc": 0.995037757083371,
+    "company_auc": {
+     "smarthome-co": 0.9988518131359965,
+     "securecam-inc": 0.9989231316540151,
+     "homeguard": 0.9995445993447277
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.994959608868289,
+    "accepted": true,
+    "validation_auc": 0.994959608868289,
+    "company_auc": {
+     "smarthome-co": 0.9987189389393432,
+     "securecam-inc": 0.9988652722131818,
+     "homeguard": 0.9995102308197299
+    }
+   }
+  ],
+  "gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.9999660724955575,
+    "accepted": true,
+    "company_auc": {
+     "smarthome-co": 0.9979583455363064,
+     "securecam-inc": 0.9985127779453159,
+     "homeguard": 0.9993213505815309
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.9990212173353116,
+    "accepted": true,
+    "validation_auc": 0.9990212173353116,
+    "company_auc": {
+     "smarthome-co": 0.9986488592140198,
+     "securecam-inc": 0.9983635361525666,
+     "homeguard": 0.9986606925023351
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.996621455445857,
+    "accepted": true,
+    "validation_auc": 0.996621455445857,
+    "company_auc": {
+     "smarthome-co": 0.9989283129051106,
+     "securecam-inc": 0.9984419293112551,
+     "homeguard": 0.9987579482877754
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.9969671110125662,
+    "accepted": true,
+    "validation_auc": 0.9969671110125662,
+    "company_auc": {
+     "smarthome-co": 0.9991209073155651,
+     "securecam-inc": 0.9986149782706082,
+     "homeguard": 0.9993593398268951
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.9955023751151447,
+    "accepted": true,
+    "validation_auc": 0.9955023751151447,
+    "company_auc": {
+     "smarthome-co": 0.9989612392157216,
+     "securecam-inc": 0.9986638649327829,
+     "homeguard": 0.9993998231215395
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.9951159474837245,
+    "accepted": true,
+    "validation_auc": 0.9951159474837245,
+    "company_auc": {
+     "smarthome-co": 0.9989435691382053,
+     "securecam-inc": 0.9987156369418237,
+     "homeguard": 0.9994669500634838
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.9950637432104916,
+    "accepted": true,
+    "validation_auc": 0.9950637432104916,
+    "company_auc": {
+     "smarthome-co": 0.9989376346246078,
+     "securecam-inc": 0.9988033631198351,
+     "homeguard": 0.9994415564749476
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.9949597354241029,
+    "accepted": false,
+    "validation_auc": 0.9950637432104916,
+    "company_auc": {
+     "smarthome-co": 0.9989376346246078,
+     "securecam-inc": 0.9988033631198351,
+     "homeguard": 0.9994415564749476
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.9951047894794659,
+    "accepted": true,
+    "validation_auc": 0.9951047894794659,
+    "company_auc": {
+     "smarthome-co": 0.9989481460081336,
+     "securecam-inc": 0.9988698199460706,
+     "homeguard": 0.9994419104559887
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.9950608324267718,
+    "accepted": true,
+    "validation_auc": 0.9950608324267718,
+    "company_auc": {
+     "smarthome-co": 0.9988391042105995,
+     "securecam-inc": 0.9989095124062205,
+     "homeguard": 0.9995268557921834
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.994942576565002,
+    "accepted": false,
+    "validation_auc": 0.9950608324267718,
+    "company_auc": {
+     "smarthome-co": 0.9988391042105995,
+     "securecam-inc": 0.9989095124062205,
+     "homeguard": 0.9995268557921834
+    }
+   }
+  ]
+ }
+}

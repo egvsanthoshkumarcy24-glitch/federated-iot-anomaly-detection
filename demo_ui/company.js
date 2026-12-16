@@ -1,67 +1,179 @@
-const company=(location.pathname.split('/').filter(Boolean).pop()||'A').toUpperCase();
-const $=(s)=>document.querySelector(s);
-document.title=`Company ${company} Local Node`;
-$('#companyName').textContent=`Company ${company}`;
+const company = (location.pathname.split('/').filter(Boolean).pop() || 'A').toUpperCase();
+const $ = (s) => document.querySelector(s);
+const { esc, num, pct, fix, short, errorText, statBar, splitBar, drawLineChart, COLORS } = window.UI;
 
-$('#companyFile').addEventListener('change',async()=>{
-  const file=$('#companyFile').files[0]; if(!file)return;
-  const form=new FormData();form.append('file',file);
-  try{
-    const response=await fetch(`/api/upload/${company}?sample_cap=3000`,{method:'POST',body:form});
-    const result=await response.json();if(!response.ok)throw new Error(result.detail||'Upload failed');
-    refresh();
-  }catch(error){$('#companyMeta').textContent=error.message}
+document.title = `Company ${company} Local Node`;
+$('#companyName').textContent = `Company ${company}`;
+
+let lastJson = '';
+let lastData = null;
+
+$('#companyFile').addEventListener('change', async () => {
+  const input = $('#companyFile');
+  const file = input.files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append('file', file);
+  $('#companyFileLabel').textContent = 'Uploading…';
+  try {
+    // No sample_cap parameter: the server applies the cap set on the server dashboard.
+    const response = await fetch(`/api/upload/${company}`, { method: 'POST', body: form });
+    const result = await response.json();
+    if (!response.ok) throw new Error(errorText(result, 'Upload failed'));
+    lastJson = '';
+    await refresh();
+  } catch (error) {
+    $('#companyMeta').textContent = error.message;
+    $('#companyMeta').classList.add('error-text');
+    $('#companyFileLabel').textContent = 'Choose CSV file';
+  } finally {
+    input.value = '';
+  }
 });
 
-function drawCompanyLine(canvasId, series, labels){
-  const canvas=document.getElementById(canvasId); if(!canvas)return;
-  const ctx=canvas.getContext('2d'); const w=canvas.width=canvas.offsetWidth||700; const h=canvas.height;
-  ctx.clearRect(0,0,w,h); ctx.font='11px sans-serif'; ctx.strokeStyle='#d8ddd7'; ctx.fillStyle='#68766f';
-  ctx.beginPath();ctx.moveTo(42,12);ctx.lineTo(42,h-28);ctx.lineTo(w-12,h-28);ctx.stroke();
-  const flat=series.flat(); const max=Math.max(...flat,1); const min=Math.min(...flat,0);
-  series.forEach((values,index)=>{ctx.strokeStyle=index?'#ed7a3b':'#176b57';ctx.beginPath();values.forEach((value,i)=>{const x=42+i*((w-54)/Math.max(1,values.length-1));const y=h-28-(value-min)/(max-min)*(h-42);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()});
-  labels.forEach((label,i)=>{const x=42+i*((w-54)/Math.max(1,labels.length-1));ctx.fillStyle='#68766f';ctx.fillText(String(label),x-2,h-10)});
+function drawCharts(data) {
+  if (!data) return;
+  const rounds = data.rounds || [];
+  const multiRun = new Set(rounds.map((r) => r.run_id)).size > 1;
+  drawLineChart(
+    $('#companyParameterChart'),
+    [
+      { name: 'Local update norm', color: COLORS.green, values: rounds.map((r) => r.local?.local_parameter_change_norm || 0) },
+      { name: 'Server global change', color: COLORS.orange, values: rounds.map((r) => r.server_global_change || 0) },
+    ],
+    rounds.map((r) => (multiRun ? `${String(r.run_id).slice(0, 4)} R${r.round}` : `R${r.round}`)),
+  );
+  const history = data.run_history || [];
+  drawLineChart(
+    $('#companyMetricChart'),
+    [
+      { name: 'F1 score', color: COLORS.green, values: history.map((h) => (h.result?.metrics?.f1 || 0) * 100), format: (v) => v.toFixed(1) + '%' },
+      { name: 'False positive rate', color: COLORS.orange, values: history.map((h) => (h.result?.metrics?.false_positive_rate || 0) * 100), format: (v) => v.toFixed(1) + '%' },
+    ],
+    history.map((h) => h.run_id),
+  );
 }
 
-async function refresh(){
-  try{
-    const response=await fetch(`/api/company/${company}/status`);
-    const data=await response.json();
-    const status=$('#companyStatus');
-    if(data.data.uploaded){
-      status.textContent='DATA READY';status.className='badge live';
-      $('#companyMeta').textContent=`${data.data.filename} · ${data.data.sampled_rows}/${data.data.source_rows} rows · ${data.data.features} features · SHA256 ${data.data.source_sha256.slice(0,12)}…`;
-      const total=data.data.rows||1;
-      const benign=data.data.benign||0;const attack=data.data.attack||0;
-      $('#distribution').innerHTML=`<div class="dist-meta"><span>Benign ${benign}</span><span>Attack ${attack}</span></div><div class="round-bar"><i style="width:${(benign/total)*100}%"></i></div><div class="round-bar"><i style="width:${(attack/total)*100}%;background:var(--orange)"></i></div>`;
-    }
+function render(data) {
+  const status = $('#companyStatus');
+  const meta = $('#companyMeta');
+  meta.classList.remove('error-text');
+  if (num(data.sample_cap)) $('#companyCap').textContent = `Sample cap ${data.sample_cap} rows · set on dashboard`;
+  if (data.data.uploaded) {
+    status.textContent = 'Data ready';
+    status.className = 'badge live';
+    $('#companyFileLabel').textContent = 'Replace CSV file';
+    meta.innerHTML =
+      `<span class="file-name">${esc(data.data.filename)}</span>` +
+      `<span>${data.data.sampled_rows}/${data.data.source_rows} rows · ${data.data.features} features</span>` +
+      `<span class="mono">SHA256 ${esc(short(data.data.source_sha256))}</span>`;
+    const total = data.data.rows || 0;
+    const benign = data.data.benign || 0;
+    const attack = data.data.attack || 0;
+    $('#distribution').innerHTML =
+      splitBar(benign, attack) +
+      `<div class="dist-meta"><span><i class="lg-benign"></i>Benign <b>${benign}</b> <em>${total ? pct(benign / total, 0) : ''}</em></span><span><i class="lg-attack"></i>Attack <b>${attack}</b> <em>${total ? pct(attack / total, 0) : ''}</em></span></div>`;
+  } else {
+    status.textContent = 'Not uploaded';
+    status.className = 'badge idle';
+    $('#companyFileLabel').textContent = 'Choose CSV file';
+    meta.textContent = "Choose this company's CSV.";
+    $('#distribution').innerHTML = '';
+  }
 
-    if(data.result){
-      const m=data.result.metrics||{};
-      $('#companyMetrics').innerHTML=`<div class="score">${((m.f1||0)*100).toFixed(1)}%</div><h3>Local test F1</h3><div class="small">Precision ${((m.precision||0)*100).toFixed(1)}% · Recall ${((m.recall||0)*100).toFixed(1)}%</div><div class="small">FPR ${((m.false_positive_rate||0)*100).toFixed(1)}% · FNR ${((m.false_negative_rate||0)*100).toFixed(1)}%</div><div class="small">Threshold ${data.result.threshold.toFixed(4)} · ${data.result.threshold_source}</div>`;
-    }
+  const resultSub = $('#companyResultSub');
+  const resultBadge = $('#companyResultBadge');
+  if (data.result_source === 'active') {
+    resultSub.textContent = `Active run ${data.result_run_id}`;
+    resultBadge.textContent = 'Active';
+    resultBadge.className = 'badge live';
+  } else if (data.result_source === 'archived') {
+    resultSub.textContent = `Archived run ${data.result_run_id} · not from the current uploads`;
+    resultBadge.textContent = 'Archived';
+    resultBadge.className = 'badge idle';
+  } else {
+    resultSub.textContent = 'No run yet';
+    resultBadge.textContent = 'Waiting';
+    resultBadge.className = 'badge idle';
+  }
 
-    const roundsForChart=(data.rounds||[]).map(r=>r.local?.local_parameter_change_norm||0);
-    const globalForChart=(data.rounds||[]).map(r=>r.server_global_change||0);
-    drawCompanyLine('companyParameterChart',[roundsForChart,globalForChart],(data.rounds||[]).map(r=>`R${r.round}`));
+  if (data.result) {
+    const m = data.result.metrics || {};
+    $('#companyMetrics').innerHTML =
+      `<div class="big">${pct(m.f1)}</div><div class="big-label">Local test F1</div>` +
+      statBar('Precision', m.precision) +
+      statBar('Recall', m.recall) +
+      statBar('False positive rate', m.false_positive_rate, 'orange') +
+      statBar('False negative rate', m.false_negative_rate, 'orange') +
+      `<div class="threshold-note">Threshold <b>${fix(data.result.threshold, 4)}</b><span class="muted">· ${esc(data.result.threshold_source)}</span></div>`;
+  } else {
+    $('#companyMetrics').innerHTML = '<div class="empty-card">Waiting for FedAvg run</div>';
+  }
 
-    $('#companyRunHistory').innerHTML=(data.run_history||[]).map(run=>{
-      const m=run.result?.metrics||{};
-      const latestRound=run.rounds?.[run.rounds.length-1]?.local||{};
-      return `<article class="round-card"><div class="round-head"><strong>${run.run_id}</strong><span>${run.timestamp}</span></div><div class="small">Seed ${run.seed} · F1 ${((m.f1||0)*100).toFixed(1)}% · FPR ${((m.false_positive_rate||0)*100).toFixed(1)}%</div><div class="small">Final local parameter update: ${(latestRound.local_parameter_change_norm||0).toFixed(4)}</div><div class="small">${latestRound.explanation||'No local explanation recorded.'}</div></article>`;
-    }).join('') || '<div class="empty-card">No completed runs yet.</div>';
+  $('#companyRunHistory').innerHTML = (data.run_history || []).slice().reverse().map((run) => {
+    const m = run.result?.metrics || {};
+    const latestRound = run.rounds?.[run.rounds.length - 1]?.local || {};
+    return `<article class="history-row">
+      <div class="history-id"><span class="mono">${esc(run.run_id)}</span><small>${esc(run.timestamp)}</small></div>
+      <div class="history-body">
+        <div class="history-meta">Seed ${esc(run.seed)} · F1 ${pct(m.f1)} · FPR ${pct(m.false_positive_rate)} · Final local update ${fix(latestRound.local_parameter_change_norm, 4)}</div>
+        <div class="history-prov"><span>${esc(latestRound.explanation || 'No local explanation recorded.')}</span></div>
+      </div>
+      <span class="badge ${run.result ? 'live' : 'idle'}">${run.result ? 'Participated' : 'Not in run'}</span>
+    </article>`;
+  }).join('') || '<div class="empty-card">No completed runs yet.</div>';
 
-    if(data.rounds?.length){
-      $('#roundJourney').innerHTML=data.rounds.map(r=>{
-        const local=r.local||{};
-        const layers=(local.largest_changed_layers||[]).slice(0,5).map(x=>`<div class="layer-row"><span>${x.parameter}</span><b>${x.change_norm.toFixed(4)}</b></div>`).join('');
-        return `<article class="round-card wide-round"><div class="round-head"><strong>${r.run_id ? r.run_id+' · ' : ''}Round ${r.round}</strong><span>${r.redistributed?'Global model received':'Waiting for redistribution'}</span></div><div class="stage"><span class="done">Server base</span><span class="done">Local train</span><span class="done">Upload update</span><span class="done">FedAvg</span><span class="done">Received global</span></div><div class="dist-meta"><span>Training rows ${local.training_rows||'—'}</span><span>Update norm ${(local.local_parameter_change_norm||0).toFixed(4)}</span></div><div class="dist-meta"><span>Mean absolute change ${(local.mean_absolute_parameter_change||0).toFixed(6)}</span><span>Maximum absolute change ${(local.maximum_absolute_parameter_change||0).toFixed(6)}</span></div><div class="limitation"><b>Why parameters changed</b><p>${local.explanation||'The observed update is the difference between the base model and this Company local model. No causal traffic diagnosis is implied.'}</p></div><h3>Changed parameters</h3>${layers||'<div class="empty-card">No parameter changes reported</div>'}</article>`;
-      }).join('');
-    }
+  if (data.rounds?.length) {
+    $('#roundJourney').innerHTML = data.rounds.slice().reverse().map((r) => {
+      const local = r.local || {};
+      const layers = (local.largest_changed_layers || []).slice(0, 5)
+        .map((x) => `<div class="layer-row"><span class="mono">${esc(x.parameter)}</span><b>${fix(x.change_norm, 4)}</b></div>`).join('');
+      const steps = ['Server base', 'Local train', 'Upload update', 'FedAvg', 'Received global'];
+      return `<article class="sub-card journey">
+        <div class="sub-card-head">
+          <strong>${r.run_id ? `<span class="mono">${esc(r.run_id)}</span> · ` : ''}Round ${r.round}</strong>
+          <span class="badge ${r.redistributed ? 'live' : 'idle'}">${r.redistributed ? 'Global model received' : 'Waiting for redistribution'}</span>
+        </div>
+        <div class="flow">${steps.map((s, i) => `<span><b>${i + 1}</b>${s}</span>`).join('')}</div>
+        <dl class="kv four">
+          <div><dt>Training rows</dt><dd>${local.training_rows || '—'}</dd></div>
+          <div><dt>Update norm</dt><dd>${fix(local.local_parameter_change_norm || 0, 4)}</dd></div>
+          <div><dt>Mean absolute change</dt><dd>${fix(local.mean_absolute_parameter_change || 0, 6)}</dd></div>
+          <div><dt>Maximum absolute change</dt><dd>${fix(local.maximum_absolute_parameter_change || 0, 6)}</dd></div>
+        </dl>
+        <div class="explain"><b>Why parameters changed</b><p>${esc(local.explanation || 'The observed update is the difference between the base model and this Company local model. No causal traffic diagnosis is implied.')}</p></div>
+        <div class="layers-title">Changed parameters</div>
+        ${layers ? `<div class="layers">${layers}</div>` : '<div class="empty-card">No parameter changes reported</div>'}
+      </article>`;
+    }).join('');
+  } else {
+    $('#roundJourney').innerHTML = '<div class="empty-card">Waiting for server broadcast</div>';
+  }
 
-    const runF1=(data.run_history||[]).map(h=>((h.result?.metrics?.f1||0)*100));
-    const runFpr=(data.run_history||[]).map(h=>((h.result?.metrics?.false_positive_rate||0)*100));
-    drawCompanyLine('companyMetricChart',[runF1,runFpr],(data.run_history||[]).map(h=>h.run_id));
-  }catch(error){$('#companyMeta').textContent=error.message}
+  drawCharts(data);
 }
-refresh();setInterval(refresh,2000);
+
+async function refresh() {
+  try {
+    const response = await fetch(`/api/company/${company}/status?compact=true`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'Unknown company');
+    const json = JSON.stringify(data);
+    if (json === lastJson) return;
+    lastJson = json;
+    lastData = data;
+    render(data);
+  } catch (error) {
+    $('#companyMeta').textContent = error.message;
+    $('#companyMeta').classList.add('error-text');
+  }
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => drawCharts(lastData), 150);
+});
+
+refresh();
+setInterval(refresh, 2000);

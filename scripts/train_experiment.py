@@ -5,10 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import flwr
+
+import plot_style
 
 from ae_core import (Autoencoder, StandardScaler, TrainingConfig, load_split,
                      train_autoencoder, reconstruction_scores, calibrate_threshold,
@@ -16,30 +15,20 @@ from ae_core import (Autoencoder, StandardScaler, TrainingConfig, load_split,
 
 
 def history_plot(history, path, title):
-    plt.figure(figsize=(8,5)); plt.plot(history["train_loss"], label="train")
-    plt.plot(history["val_loss"], label="benign validation")
-    plt.xlabel("epoch"); plt.ylabel("MSE"); plt.title(title); plt.legend(); plt.grid(alpha=.2)
-    plt.tight_layout(); plt.savefig(path, dpi=150); plt.close()
+    plot_style.history_chart(history["train_loss"], history.get("val_loss"), path, title)
 
 
-def score_plot(scores, y, path, title):
-    bins=np.histogram(np.concatenate([scores[y==0],scores[y==1]]),bins=60)[1]
-    plt.figure(figsize=(8,5)); plt.hist(scores[y==0],bins=bins,density=True,alpha=.55,label="benign")
-    plt.hist(scores[y==1],bins=bins,density=True,alpha=.55,label="attack")
-    plt.xlabel("reconstruction error"); plt.ylabel("density"); plt.title(title)
-    plt.legend(); plt.grid(alpha=.2); plt.tight_layout(); plt.savefig(path,dpi=150); plt.close()
+def score_plot(scores, y, path, title, threshold=None):
+    plot_style.score_histogram(scores[y == 0], scores[y == 1], path, title, threshold=threshold)
 
 
 def save_curves(metrics, out_dir, prefix):
     if "roc_curve" not in metrics: return
-    roc=metrics["roc_curve"]
-    plt.figure(figsize=(5,5)); plt.plot(roc["fpr"],roc["tpr"],label=f"AUC={metrics['roc_auc']:.4f}")
-    plt.plot([0,1],[0,1],"k--",alpha=.5); plt.xlabel("FPR"); plt.ylabel("TPR"); plt.legend()
-    plt.tight_layout(); plt.savefig(out_dir/f"{prefix}_roc.png",dpi=150); plt.close()
-    pr=metrics["pr_curve"]
-    plt.figure(figsize=(5,5)); plt.plot(pr["recall"],pr["precision"],label=f"AP={metrics['pr_auc']:.4f}")
-    plt.xlabel("recall"); plt.ylabel("precision"); plt.legend(); plt.tight_layout()
-    plt.savefig(out_dir/f"{prefix}_pr.png",dpi=150); plt.close()
+    roc = metrics["roc_curve"]
+    plot_style.roc_chart(roc["fpr"], roc["tpr"], out_dir / f"{prefix}_roc.png", prefix, metrics.get("roc_auc"))
+    if "pr_curve" in metrics:
+        pr = metrics["pr_curve"]
+        plot_style.pr_chart(pr["recall"], pr["precision"], out_dir / f"{prefix}_pr.png", prefix, metrics.get("pr_auc"))
 
 
 def arrays(model):

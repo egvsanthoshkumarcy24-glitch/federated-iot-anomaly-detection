@@ -30,3 +30,9 @@ dist/
 
 # one-laptop showcase scratch data
 /showcase_data/
+
+# federated platform runtime state (base models in models/base and MCP artifacts ARE committed: small, needed at runtime)
+fed_server_data/
+!models/base/*.npz
+!mcp_server/artifacts/*.npz
+!mcp_server/artifacts/*.pt

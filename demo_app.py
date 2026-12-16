@@ -7,6 +7,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -15,7 +16,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -30,7 +31,12 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 DEMO_DIR = ROOT / "experiments" / "live_demo"
 DEMO_DIR.mkdir(parents=True, exist_ok=True)
 
-STATE: dict[str, dict] = {"companies": {}, "runs": [], "active_run": None}
+SAMPLE_CAP_DEFAULT = 3000
+SAMPLE_CAP_MIN = 100
+SAMPLE_CAP_MAX = 10000
+
+STATE: dict = {"companies": {}, "runs": [], "active_run": None,
+               "sample_cap": SAMPLE_CAP_DEFAULT}
 
 for run_file in sorted(DEMO_DIR.glob("*.json")):
     try:
@@ -41,14 +47,32 @@ for run_file in sorted(DEMO_DIR.glob("*.json")):
 
 
 class TrainRequest(BaseModel):
-    seed: int = 42
-    rounds: int = 2
-    local_epochs: int = 1
-    epochs: int = 5
-    sample_cap: int = 3000
-    hidden_dim: int = 64
-    latent_dim: int = 16
-    learning_rate: float = 1e-3
+    seed: int = Field(42, ge=0, le=2**31 - 1)
+    rounds: int = Field(2, ge=1, le=5)
+    local_epochs: int = Field(1, ge=1, le=3)
+    # Deprecated and ignored: total local epochs per client are rounds * local_epochs.
+    epochs: Optional[int] = None
+    # Deprecated and ignored: the sample cap is applied at upload time (see /api/sample-cap).
+    sample_cap: Optional[int] = None
+    hidden_dim: int = Field(64, ge=16, le=256)
+    latent_dim: int = Field(16, ge=2, le=64)
+    learning_rate: float = Field(1e-3, gt=0, le=0.1)
+
+
+class SampleCapRequest(BaseModel):
+    sample_cap: int = Field(..., ge=SAMPLE_CAP_MIN, le=SAMPLE_CAP_MAX)
+
+
+def apply_sample_cap(item: dict, cap: int) -> None:
+    """Draw the working sample for one company from its full validated upload."""
+    full = item["full_df"]
+    if len(full) > cap:
+        rng = np.random.default_rng(item["sampling_seed"])
+        idx = rng.choice(len(full), size=cap, replace=False)
+        item["df"] = full.iloc[idx].reset_index(drop=True)
+    else:
+        item["df"] = full.copy()
+    item["sample_cap"] = cap
 
 
 if (ROOT / "demo_ui").exists():
@@ -60,8 +84,32 @@ def index():
     return (ROOT / "demo_ui" / "index.html").read_text(encoding="utf-8")
 
 
+def _slim_metrics(metrics: dict) -> dict:
+    return {k: v for k, v in (metrics or {}).items() if k not in ("roc_curve", "pr_curve")}
+
+
+def slim_result(result):
+    """A company result without curve arrays, for frequently polled views."""
+    if not result:
+        return result
+    return {**result, "metrics": _slim_metrics(result.get("metrics")),
+            "per_attack_category": {k: _slim_metrics(v) for k, v in result.get("per_attack_category", {}).items()}}
+
+
+def slim_run(run):
+    """A run record without per-row provenance and curve arrays (still served in full by /api/history)."""
+    if not run:
+        return run
+    provenance = {c: {k: v for k, v in p.items() if k not in ("source_rows_by_file", "feature_names")}
+                  for c, p in run.get("data_provenance", {}).items()}
+    return {**run, "data_provenance": provenance,
+            "company_results": [slim_result(r) for r in run.get("company_results", [])]}
+
+
 @app.get("/api/status")
-def status():
+def status(include_runs: bool = True):
+    """Server state. The dashboard polls with include_runs=false: full run records are large
+    (per-row provenance) and are served by /api/history instead."""
     companies = {}
     for company, item in STATE["companies"].items():
         companies[company] = {
@@ -74,19 +122,39 @@ def status():
             "source_sha256": item["source_sha256"],
             "source_rows": item["source_rows"],
             "sampled_rows": item["df"].shape[0],
+            "sample_cap": item["sample_cap"],
         }
     ordered_runs = sorted(STATE["runs"], key=lambda run: run.get("timestamp", ""))
-    return {"companies": companies, "runs": ordered_runs[-50:],
-            "active_run": STATE["active_run"]}
+    return {"companies": companies, "runs": ordered_runs[-50:] if include_runs else [],
+            "run_count": len(ordered_runs),
+            "active_run": STATE["active_run"] if include_runs else slim_run(STATE["active_run"]),
+            "sample_cap": STATE["sample_cap"],
+            "sample_cap_limits": {"min": SAMPLE_CAP_MIN, "max": SAMPLE_CAP_MAX}}
+
+
+@app.post("/api/sample-cap")
+def set_sample_cap(req: SampleCapRequest):
+    """Set the server-wide sample cap and resample every uploaded company from its full upload."""
+    STATE["sample_cap"] = req.sample_cap
+    changed = False
+    for item in STATE["companies"].values():
+        before = item["df"].shape[0]
+        apply_sample_cap(item, req.sample_cap)
+        changed = changed or item["df"].shape[0] != before
+    if changed:
+        STATE["active_run"] = None
+    return {**status(include_runs=False), "resampled": changed}
 
 
 @app.post("/api/upload/{company}")
-async def upload_company(company: str, file: UploadFile = File(...), sample_cap: int = 3000):
+async def upload_company(company: str, file: UploadFile = File(...), sample_cap: Optional[int] = None):
     company = company.upper()
     if company not in {"A", "B", "C"}:
         raise HTTPException(400, "Company must be A, B, or C")
-    if sample_cap < 100:
-        raise HTTPException(400, "sample_cap must be at least 100")
+    if sample_cap is None:
+        sample_cap = STATE["sample_cap"]
+    if not SAMPLE_CAP_MIN <= sample_cap <= SAMPLE_CAP_MAX:
+        raise HTTPException(400, f"sample_cap must be between {SAMPLE_CAP_MIN} and {SAMPLE_CAP_MAX}")
 
     raw = await file.read()
     source_sha256 = hashlib.sha256(raw).hexdigest()
@@ -109,6 +177,11 @@ async def upload_company(company: str, file: UploadFile = File(...), sample_cap:
                    else np.arange(len(df), dtype=np.int64))
     source_metadata_present = "_source_file" in df.columns and "_source_row" in df.columns
 
+    # Coerce labels before deriving categories so text labels such as "1" are handled correctly.
+    df[label_column] = pd.to_numeric(df[label_column], errors="coerce")
+    if df[label_column].isna().any() or not set(df[label_column].unique()).issubset({0, 1}):
+        raise HTTPException(400, "Label values must be numeric 0 or 1")
+
     if "attack_category" not in df.columns:
         df["attack_category"] = np.where(df[label_column] == 1, "unknown_attack", "benign")
 
@@ -126,25 +199,20 @@ async def upload_company(company: str, file: UploadFile = File(...), sample_cap:
     if x.isna().any().any() or not np.isfinite(x.to_numpy(dtype=np.float64)).all():
         raise HTTPException(400, "Numeric features contain missing or infinite values")
 
-    rng = np.random.default_rng(42)
-    source_row_count = len(df)
-    if len(df) > sample_cap:
-        idx = rng.choice(len(df), size=sample_cap, replace=False)
-        df = df.iloc[idx].reset_index(drop=True)
-        source_file_ids = source_file_ids[idx]
-        source_row_ids = source_row_ids[idx]
-
     df["_source_file"] = source_file_ids
     df["_source_row"] = source_row_ids
 
-    STATE["companies"][company] = {"df": df, "features": features,
-                                   "filename": file.filename or f"company_{company}.csv",
-                                   "source_sha256": source_sha256,
-                                   "source_rows": source_row_count,
-                                   "sampling_seed": 42,
-                                   "source_metadata_present": source_metadata_present}
+    # Keep the full validated upload so the sample cap can be changed later without re-uploading.
+    item = {"full_df": df, "features": features,
+            "filename": file.filename or f"company_{company}.csv",
+            "source_sha256": source_sha256,
+            "source_rows": len(df),
+            "sampling_seed": 42,
+            "source_metadata_present": source_metadata_present}
+    apply_sample_cap(item, sample_cap)
+    STATE["companies"][company] = item
     STATE["active_run"] = None
-    return status()["companies"][company]
+    return status(include_runs=False)["companies"][company]
 
 
 def split_company(df: pd.DataFrame, features: list[str], seed: int):
@@ -348,7 +416,8 @@ def train(req: TrainRequest):
         "seed": req.seed,
         "rounds": req.rounds,
         "local_epochs": req.local_epochs,
-        "training_epochs": req.epochs,
+        "training_epochs": req.rounds * req.local_epochs,
+        "training_epochs_definition": "total local epochs per client (rounds x local_epochs)",
         "hidden_dim": req.hidden_dim,
         "latent_dim": req.latent_dim,
         "learning_rate": req.learning_rate,
@@ -396,7 +465,8 @@ def company_page(company: str):
 
 
 @app.get("/api/company/{company}/status")
-def company_status(company: str):
+def company_status(company: str, compact: bool = False):
+    """Per-company view. compact=true omits the full latest-run record, which the company page does not use."""
     company = company.upper()
     if company not in {"A", "B", "C"}:
         raise HTTPException(404, "Unknown company")
@@ -415,6 +485,7 @@ def company_status(company: str):
             "benign": int((item["df"]["label"] == 0).sum()),
             "attack": int((item["df"]["label"] == 1).sum()),
             "categories": item["df"].get("attack_category", pd.Series(["unknown"])).value_counts().to_dict(),
+            "sample_cap": item["sample_cap"],
         }
     else:
         company_data = {"uploaded": False}
@@ -439,13 +510,30 @@ def company_status(company: str):
         ]
         run_history.append({"run_id": run["run_id"], "timestamp": run["timestamp"],
                             "seed": run["seed"], "rounds": rounds_for_run,
-                            "result": result_for_run})
+                            "result": slim_result(result_for_run) if compact else result_for_run})
         round_data.extend(rounds_for_run)
-    if latest_run:
-        result = next((x for x in latest_run["company_results"] if x["company"] == company), None)
+    # Prefer the active run so this page agrees with the server dashboard; otherwise fall
+    # back to the newest archived run and label it as such.
+    active_run = STATE["active_run"]
+    result_source = None
+    result_run_id = None
+    if active_run:
+        result = next((x for x in active_run["company_results"] if x["company"] == company), None)
+        if result:
+            result_source, result_run_id = "active", active_run["run_id"]
+    if result is None:
+        for run in reversed(ordered_runs):
+            result = next((x for x in run["company_results"] if x["company"] == company), None)
+            if result:
+                result_source, result_run_id = "archived", run["run_id"]
+                break
 
-    return {"company": company, "data": company_data, "run": latest_run,
-            "rounds": round_data, "result": result, "run_history": run_history}
+    return {"company": company, "data": company_data, "run": None if compact else latest_run,
+            "rounds": round_data, "result": slim_result(result) if compact else result,
+            "result_source": result_source,
+            "result_run_id": result_run_id,
+            "active_run_id": active_run["run_id"] if active_run else None,
+            "sample_cap": STATE["sample_cap"], "run_history": run_history}
 
 
 @app.get("/api/history")

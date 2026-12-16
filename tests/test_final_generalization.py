@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -25,6 +26,8 @@ def test_near_grouping_and_exact_hashes_detect_identity():
     assert len(set(exact_hashes(df, features).tolist())) == 2
 
 
+@pytest.mark.skipif(not (ROOT / "data" / "extracted" / "1.benign.csv").exists(),
+                    reason="needs the extracted N-BaIoT CSVs in data/extracted")
 def test_duplicate_aware_split_has_no_near_boundary_overlap(tmp_path):
     combined, details = duplicate_aware_new_splits()
     assert "boundary_overlap" in details

@@ -14,8 +14,9 @@ Open `http://127.0.0.1:8000`.
 1. Upload Company A CSV.
 2. Upload Company B CSV.
 3. Optionally upload Company C CSV.
-4. Set sample cap (recommended 500–3000 rows for a laptop).
-5. Set seed, rounds (1–3), and local epochs (1–2).
+4. Set sample cap (100–10000; recommended 500–3000 rows for a laptop). Changing it
+   resamples already-uploaded companies from their full upload, so no re-upload is needed.
+5. Set seed, rounds (1–5), and local epochs (1–3). The server rejects values outside these ranges.
 6. Click **Start FedAvg training**.
 7. Explain each company card, the round log, threshold, anomalies, FPR, FNR, and ROC/PR-AUC.
 

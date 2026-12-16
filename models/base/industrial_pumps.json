@@ -1,0 +1,841 @@
+{
+ "domain": "industrial_pumps",
+ "title": "Industrial pumps / process control",
+ "dataset": "SKAB - Skoltech Anomaly Benchmark (Katser & Kozitsin, 2020), GPL-3.0",
+ "dataset_url": "https://github.com/waico/SKAB",
+ "features": [
+  "Accelerometer1RMS__mean",
+  "Accelerometer1RMS__std",
+  "Accelerometer1RMS__min",
+  "Accelerometer1RMS__max",
+  "Accelerometer1RMS__slope",
+  "Accelerometer1RMS__mad",
+  "Accelerometer2RMS__mean",
+  "Accelerometer2RMS__std",
+  "Accelerometer2RMS__min",
+  "Accelerometer2RMS__max",
+  "Accelerometer2RMS__slope",
+  "Accelerometer2RMS__mad",
+  "Current__mean",
+  "Current__std",
+  "Current__min",
+  "Current__max",
+  "Current__slope",
+  "Current__mad",
+  "Pressure__mean",
+  "Pressure__std",
+  "Pressure__min",
+  "Pressure__max",
+  "Pressure__slope",
+  "Pressure__mad",
+  "Temperature__mean",
+  "Temperature__std",
+  "Temperature__min",
+  "Temperature__max",
+  "Temperature__slope",
+  "Temperature__mad",
+  "Thermocouple__mean",
+  "Thermocouple__std",
+  "Thermocouple__min",
+  "Thermocouple__max",
+  "Thermocouple__slope",
+  "Thermocouple__mad",
+  "Voltage__mean",
+  "Voltage__std",
+  "Voltage__min",
+  "Voltage__max",
+  "Voltage__slope",
+  "Voltage__mad",
+  "Volume_Flow_RateRMS__mean",
+  "Volume_Flow_RateRMS__std",
+  "Volume_Flow_RateRMS__min",
+  "Volume_Flow_RateRMS__max",
+  "Volume_Flow_RateRMS__slope",
+  "Volume_Flow_RateRMS__mad"
+ ],
+ "input_dim": 48,
+ "architecture": "autoencoder 48-32-8-32-48 (ReLU, linear bottleneck), 3,704 parameters",
+ "score": "reconstruction error / median + latent z-distance / median, calibrated locally on the company's own normal training rows (model.calibrate / model.anomaly_scores)",
+ "config": {
+  "hidden": [
+   32
+  ],
+  "latent": 8,
+  "noise": 0.0,
+  "lr": 0.0003,
+  "wd": 0.0001
+ },
+ "config_source": "models/search (selection-set AUC)",
+ "recommended_local": {
+  "epochs": 3,
+  "lr": 0.0003,
+  "mu": 0.0,
+  "noise": 0.0,
+  "weight_decay": 0.0001
+ },
+ "trained_on": {
+  "entities": [
+   "anomaly-free/anomaly-free",
+   "valve1/0",
+   "valve1/1",
+   "other/1",
+   "other/5"
+  ],
+  "train_rows": 1968,
+  "val_rows": 86,
+  "selection_rows": 179,
+  "selection_anomalies": 70,
+  "split": "per run: first 85% of the pre-fault normal stretch train, rest val (by time)",
+  "selection": "platform runs after their training stretch, incl. faults"
+ },
+ "training": {
+  "optimizer": "AdamW lr 0.0003, weight decay 0.0001, batch 256, input noise 0.0",
+  "early_stopping": "patience 8 on validation loss",
+  "seeds_tried": 3,
+  "seed_chosen": 1,
+  "seed_selection_aucs": [
+   0.862,
+   0.8731,
+   0.8565
+  ],
+  "epochs_run": 100,
+  "best_epoch": 100,
+  "train_loss_curve": [
+   1.00572,
+   0.99473,
+   0.99074,
+   0.98171,
+   0.97368,
+   0.96275,
+   0.95577,
+   0.94001,
+   0.92773,
+   0.90784,
+   0.88656,
+   0.86215,
+   0.8348,
+   0.8091,
+   0.78133,
+   0.75647,
+   0.73098,
+   0.71141,
+   0.69437,
+   0.68438,
+   0.66984,
+   0.6634,
+   0.65388,
+   0.64339,
+   0.63855,
+   0.62672,
+   0.62039,
+   0.61526,
+   0.60662,
+   0.59984,
+   0.59019,
+   0.58383,
+   0.57578,
+   0.56999,
+   0.56158,
+   0.5589,
+   0.55062,
+   0.54451,
+   0.53781,
+   0.53644,
+   0.52795,
+   0.52321,
+   0.5176,
+   0.51147,
+   0.50838,
+   0.50332,
+   0.49729,
+   0.49218,
+   0.48853,
+   0.48558,
+   0.48396,
+   0.47803,
+   0.47347,
+   0.47195,
+   0.47031,
+   0.4645,
+   0.4611,
+   0.46026,
+   0.45441,
+   0.45441,
+   0.44905,
+   0.44852,
+   0.44409,
+   0.44183,
+   0.43992,
+   0.43736,
+   0.4368,
+   0.43301,
+   0.43189,
+   0.43083,
+   0.42819,
+   0.42675,
+   0.42273,
+   0.42015,
+   0.42093,
+   0.41554,
+   0.41501,
+   0.41463,
+   0.41097,
+   0.41132,
+   0.40944,
+   0.40583,
+   0.40508,
+   0.40357,
+   0.40185,
+   0.39999,
+   0.3984,
+   0.39724,
+   0.39569,
+   0.39456,
+   0.39276,
+   0.39177,
+   0.39123,
+   0.39118,
+   0.38871,
+   0.38673,
+   0.38659,
+   0.38489,
+   0.38528,
+   0.38247
+  ],
+  "val_loss_curve": [
+   1.47484,
+   1.46382,
+   1.45348,
+   1.44327,
+   1.43248,
+   1.42022,
+   1.40681,
+   1.39095,
+   1.37228,
+   1.35075,
+   1.32574,
+   1.29772,
+   1.2672,
+   1.23558,
+   1.20452,
+   1.1757,
+   1.15041,
+   1.12831,
+   1.10966,
+   1.09285,
+   1.07745,
+   1.0635,
+   1.05054,
+   1.03864,
+   1.02724,
+   1.01615,
+   1.00576,
+   0.99583,
+   0.98607,
+   0.97688,
+   0.96779,
+   0.95916,
+   0.95022,
+   0.94225,
+   0.93413,
+   0.92576,
+   0.91859,
+   0.91148,
+   0.90463,
+   0.89815,
+   0.89118,
+   0.88507,
+   0.87851,
+   0.87278,
+   0.86747,
+   0.86174,
+   0.85667,
+   0.85172,
+   0.84641,
+   0.84199,
+   0.83815,
+   0.83425,
+   0.82965,
+   0.82557,
+   0.82287,
+   0.81812,
+   0.81454,
+   0.81133,
+   0.80794,
+   0.80518,
+   0.80162,
+   0.79841,
+   0.7953,
+   0.79237,
+   0.78981,
+   0.78694,
+   0.78413,
+   0.7815,
+   0.77995,
+   0.77749,
+   0.77417,
+   0.77181,
+   0.76845,
+   0.76649,
+   0.76468,
+   0.7616,
+   0.75972,
+   0.75784,
+   0.75526,
+   0.75317,
+   0.75148,
+   0.74859,
+   0.74736,
+   0.746,
+   0.7434,
+   0.74043,
+   0.74018,
+   0.73736,
+   0.73565,
+   0.73483,
+   0.73282,
+   0.73061,
+   0.72937,
+   0.7278,
+   0.72611,
+   0.72409,
+   0.72236,
+   0.72121,
+   0.72094,
+   0.71637
+  ],
+  "selection_auc_curve": [
+   0.8224,
+   0.8183,
+   0.8147,
+   0.8152,
+   0.8169,
+   0.8178,
+   0.8207,
+   0.825,
+   0.8273,
+   0.8301,
+   0.8338,
+   0.837,
+   0.8397,
+   0.8465,
+   0.8495,
+   0.854,
+   0.857,
+   0.8591,
+   0.8611,
+   0.8617,
+   0.8624,
+   0.8623,
+   0.8632,
+   0.8636,
+   0.8634,
+   0.8633,
+   0.8632,
+   0.8645,
+   0.8646,
+   0.8663,
+   0.8678,
+   0.8684,
+   0.8687,
+   0.8691,
+   0.8687,
+   0.8683,
+   0.8685,
+   0.8689,
+   0.8692,
+   0.8699,
+   0.8702,
+   0.8705,
+   0.8706,
+   0.8702,
+   0.87,
+   0.87,
+   0.8704,
+   0.8706,
+   0.8712,
+   0.8712,
+   0.8712,
+   0.8714,
+   0.8713,
+   0.8717,
+   0.8712,
+   0.8713,
+   0.8713,
+   0.8718,
+   0.8717,
+   0.8727,
+   0.8727,
+   0.8734,
+   0.8734,
+   0.8734,
+   0.8731,
+   0.8733,
+   0.8738,
+   0.8734,
+   0.8735,
+   0.8735,
+   0.8737,
+   0.8735,
+   0.8723,
+   0.872,
+   0.8723,
+   0.8722,
+   0.8712,
+   0.8717,
+   0.8721,
+   0.8718,
+   0.872,
+   0.872,
+   0.8717,
+   0.8722,
+   0.8726,
+   0.8725,
+   0.8723,
+   0.8729,
+   0.8729,
+   0.8726,
+   0.8729,
+   0.873,
+   0.873,
+   0.873,
+   0.8729,
+   0.8727,
+   0.873,
+   0.873,
+   0.8729,
+   0.8731
+  ],
+  "seconds": 3.5
+ },
+ "overfitting_check": {
+  "train_error": 0.3821711340442118,
+  "val_error": 0.7163699503208316,
+  "val_over_train": 1.8744742512079882,
+  "selection_auc": 0.8731323722149411,
+  "selection_auc_recon_only": 0.7664482306684143,
+  "selection_auc_max_over_epochs": 0.8737876802096984,
+  "selection_auc_at_last_epoch": 0.8731323722149411
+ },
+ "usage": "Each company standardises its data with a scaler fitted on its own normal training rows, calibrates the score on the same rows (never shared) and alerts above the 99th percentile of its own validation scores.",
+ "anomaly_definition": "majority of the window's rows carry SKAB's own 'anomaly' = 1 label (set by the experimenters when they induced the fault).",
+ "window": "20 seconds of 1 Hz readings, minus the run's first-minute (warm-up) baseline",
+ "created": "2026-12-08 07:50:50",
+ "company_evaluation": {
+  "aquaflow-plant1": {
+   "name": "AquaFlow Plant 1",
+   "test_rows": 108,
+   "test_anomalies": 40,
+   "train_rows": 567,
+   "random init": {
+    "auc": [
+     0.9730392156862745,
+     0.02239598002285588
+    ],
+    "pr_auc": [
+     0.9699475448489961,
+     0.02753560545419906
+    ],
+    "recall": [
+     0.7833333333333332,
+     0.2357022603955158
+    ],
+    "fpr": [
+     0.004901960784313725,
+     0.006932419423397525
+    ],
+    "auc_recon_only": [
+     0.9751225490196078,
+     0.0016532766621607836
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9783088235294116,
+     0.0
+    ],
+    "pr_auc": [
+     0.9790422992103094,
+     0.0
+    ],
+    "recall": [
+     0.725,
+     0.0
+    ],
+    "fpr": [
+     0.0,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9665441176470587,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.9756127450980392,
+     0.0026226635489010565
+    ],
+    "pr_auc": [
+     0.977046315648554,
+     0.003829403870697664
+    ],
+    "recall": [
+     0.75,
+     0.10606601717798211
+    ],
+    "fpr": [
+     0.0,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9751225490196078,
+     0.0012497596847041458
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.9783088235294116,
+     0.00030018256651754524
+    ],
+    "pr_auc": [
+     0.9798425116203059,
+     0.00037049742293421875
+    ],
+    "recall": [
+     0.725,
+     0.0
+    ],
+    "fpr": [
+     0.0,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9669117647058822,
+     0.00030018256651754524
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.9772058823529411,
+     0.0
+    ],
+    "pr_auc": [
+     0.9779070500781029,
+     0.0
+    ],
+    "recall": [
+     0.7,
+     0.0
+    ],
+    "fpr": [
+     0.0,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9691176470588235,
+     0.0
+    ]
+   }
+  },
+  "aquaflow-plant2": {
+   "name": "AquaFlow Plant 2",
+   "test_rows": 111,
+   "test_anomalies": 40,
+   "train_rows": 566,
+   "random init": {
+    "auc": [
+     0.9553990610328639,
+     0.013926144130980823
+    ],
+    "pr_auc": [
+     0.9533480689933157,
+     0.012756990509112774
+    ],
+    "recall": [
+     0.8333333333333334,
+     0.011785113019775802
+    ],
+    "fpr": [
+     0.03286384976525822,
+     0.006639500292831431
+    ],
+    "auc_recon_only": [
+     0.96537558685446,
+     0.0008783233302286632
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.9609154929577465,
+     0.0
+    ],
+    "pr_auc": [
+     0.9535415465562526,
+     0.0
+    ],
+    "recall": [
+     0.825,
+     0.0
+    ],
+    "fpr": [
+     0.014084507042253521,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9630281690140845,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.951056338028169,
+     0.003670538913406517
+    ],
+    "pr_auc": [
+     0.9495924345323036,
+     0.0022711245049948513
+    ],
+    "recall": [
+     0.8583333333333334,
+     0.011785113019775802
+    ],
+    "fpr": [
+     0.04225352112676056,
+     0.011499951844052479
+    ],
+    "auc_recon_only": [
+     0.9625586854460094,
+     0.002039688638143527
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.9602112676056338,
+     0.0
+    ],
+    "pr_auc": [
+     0.9524471125349893,
+     0.0
+    ],
+    "recall": [
+     0.8249999999999998,
+     1.1102230246251565e-16
+    ],
+    "fpr": [
+     0.014084507042253521,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9632629107981221,
+     0.0003319750146416235
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.9577464788732394,
+     0.0
+    ],
+    "pr_auc": [
+     0.9506501108610176,
+     0.0
+    ],
+    "recall": [
+     0.825,
+     0.0
+    ],
+    "fpr": [
+     0.014084507042253521,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.9640845070422536,
+     0.0
+    ]
+   }
+  },
+  "hydrotech": {
+   "name": "HydroTech Systems",
+   "test_rows": 247,
+   "test_anomalies": 86,
+   "train_rows": 1072,
+   "random init": {
+    "auc": [
+     0.7681640907121191,
+     0.019874415170834287
+    ],
+    "pr_auc": [
+     0.6248145105690527,
+     0.05017073112777644
+    ],
+    "recall": [
+     0.5658914728682171,
+     0.13996488438192084
+    ],
+    "fpr": [
+     0.21118012422360247,
+     0.02823640102895622
+    ],
+    "auc_recon_only": [
+     0.7621936540035629,
+     0.0020225312706060707
+    ]
+   },
+   "base zero-shot": {
+    "auc": [
+     0.7943088256536184,
+     0.0
+    ],
+    "pr_auc": [
+     0.6977885599652561,
+     0.0
+    ],
+    "recall": [
+     0.6627906976744186,
+     0.0
+    ],
+    "fpr": [
+     0.3105590062111801,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.7376137512639029,
+     0.0
+    ]
+   },
+   "local only": {
+    "auc": [
+     0.7709085656507294,
+     0.019997910851459466
+    ],
+    "pr_auc": [
+     0.6309930003889429,
+     0.04217803317059921
+    ],
+    "recall": [
+     0.6937984496124031,
+     0.029005096021503425
+    ],
+    "fpr": [
+     0.24223602484472048,
+     0.05146916312486979
+    ],
+    "auc_recon_only": [
+     0.745967547787568,
+     0.003579393959446626
+    ]
+   },
+   "base + 1 round": {
+    "auc": [
+     0.7935625210650489,
+     9.00779379549565e-05
+    ],
+    "pr_auc": [
+     0.6973428640557441,
+     0.00023774615350384836
+    ],
+    "recall": [
+     0.6627906976744186,
+     0.0
+    ],
+    "fpr": [
+     0.3105590062111801,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.7314025711396793,
+     0.0003586996106156022
+    ]
+   },
+   "federated": {
+    "auc": [
+     0.7972699696663296,
+     0.0
+    ],
+    "pr_auc": [
+     0.7012736645647835,
+     0.0
+    ],
+    "recall": [
+     0.6976744186046512,
+     0.0
+    ],
+    "fpr": [
+     0.32298136645962733,
+     0.0
+    ],
+    "auc_recon_only": [
+     0.7280080889787665,
+     0.0
+    ]
+   }
+  }
+ },
+ "federated_simulation": {
+  "rounds": 10,
+  "local": {
+   "epochs": 3,
+   "lr": 0.0003,
+   "noise": 0.0,
+   "weight_decay": 0.0001
+  },
+  "auc_by_round": [
+   {
+    "aquaflow-plant1": 0.9783088235294116,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.7943088256536184
+   },
+   {
+    "aquaflow-plant1": 0.9779411764705881,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7945254947277192
+   },
+   {
+    "aquaflow-plant1": 0.9779411764705881,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.7940199335548173
+   },
+   {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7940199335548173
+   },
+   {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.793947710530117
+   },
+   {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7950310559006211
+   },
+   {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9595070422535211,
+    "hydrotech": 0.7953199479994223
+   },
+   {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9588028169014085,
+    "hydrotech": 0.7956810631229236
+   },
+   {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9577464788732394,
+    "hydrotech": 0.7969088545428282
+   },
+   {
+    "aquaflow-plant1": 0.9772058823529411,
+    "aquaflow-plant2": 0.9577464788732394,
+    "hydrotech": 0.7974144157157302
+   },
+   {
+    "aquaflow-plant1": 0.9772058823529411,
+    "aquaflow-plant2": 0.9577464788732394,
+    "hydrotech": 0.7972699696663296
+   }
+  ]
+ },
+ "recommended_local_source": "scripts/tune_local.py: 5 simulated FedAvg rounds per setting, ranked by platform validation AUC (0.8801 vs base 0.8731)"
+}

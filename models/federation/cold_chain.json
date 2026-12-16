@@ -1,0 +1,258 @@
+{
+ "domain": "cold_chain",
+ "rounds": 10,
+ "tolerance": 0.005,
+ "local": {
+  "epochs": 1,
+  "lr": 0.001,
+  "mu": 1.0,
+  "noise": 0.1,
+  "weight_decay": 0.0
+ },
+ "arms": {
+  "no gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.9744440299700987,
+    "accepted": true,
+    "company_auc": {
+     "biovault-north": 0.8403566450510803,
+     "pharmacold-east": 0.9469513406238611,
+     "labfreeze-west": 0.9618301655587259
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.9754645113234914,
+    "accepted": true,
+    "validation_auc": 0.9754645113234914,
+    "company_auc": {
+     "biovault-north": 0.840145408556242,
+     "pharmacold-east": 0.9479682312985754,
+     "labfreeze-west": 0.9625854528918792
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.9749809908565192,
+    "accepted": true,
+    "validation_auc": 0.9749809908565192,
+    "company_auc": {
+     "biovault-north": 0.8414779377641164,
+     "pharmacold-east": 0.9501704298204148,
+     "labfreeze-west": 0.964009913592104
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.9742164843879636,
+    "accepted": true,
+    "validation_auc": 0.9742164843879636,
+    "company_auc": {
+     "biovault-north": 0.8404502369783159,
+     "pharmacold-east": 0.9517884732281763,
+     "labfreeze-west": 0.9648999903346392
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.9738526837998189,
+    "accepted": true,
+    "validation_auc": 0.9738526837998189,
+    "company_auc": {
+     "biovault-north": 0.8423731873838083,
+     "pharmacold-east": 0.9528306113216398,
+     "labfreeze-west": 0.9654011462624392
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.9740186464544978,
+    "accepted": true,
+    "validation_auc": 0.9740186464544978,
+    "company_auc": {
+     "biovault-north": 0.8428984660137646,
+     "pharmacold-east": 0.953821929782338,
+     "labfreeze-west": 0.9661577745168956
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.9736152727216338,
+    "accepted": true,
+    "validation_auc": 0.9736152727216338,
+    "company_auc": {
+     "biovault-north": 0.8421189858902492,
+     "pharmacold-east": 0.9547103747554916,
+     "labfreeze-west": 0.966508023161251
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.9732554183319091,
+    "accepted": true,
+    "validation_auc": 0.9732554183319091,
+    "company_auc": {
+     "biovault-north": 0.8428005743537752,
+     "pharmacold-east": 0.9548682685612537,
+     "labfreeze-west": 0.9671004153745101
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.9734838254080656,
+    "accepted": true,
+    "validation_auc": 0.9734838254080656,
+    "company_auc": {
+     "biovault-north": 0.8420615375811998,
+     "pharmacold-east": 0.9555603423160228,
+     "labfreeze-west": 0.9675387625484756
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.9730266221939367,
+    "accepted": true,
+    "validation_auc": 0.9730266221939367,
+    "company_auc": {
+     "biovault-north": 0.8430152053744722,
+     "pharmacold-east": 0.955865714825988,
+     "labfreeze-west": 0.9677978553626501
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.9731176626588945,
+    "accepted": true,
+    "validation_auc": 0.9731176626588945,
+    "company_auc": {
+     "biovault-north": 0.843543102638662,
+     "pharmacold-east": 0.9564790582080538,
+     "labfreeze-west": 0.9673615195706392
+    }
+   }
+  ],
+  "gate": [
+   {
+    "round": 0,
+    "validation_auc": 0.9744440299700987,
+    "accepted": true,
+    "company_auc": {
+     "biovault-north": 0.8403566450510803,
+     "pharmacold-east": 0.9469513406238611,
+     "labfreeze-west": 0.9618301655587259
+    }
+   },
+   {
+    "round": 1,
+    "candidate_validation_auc": 0.9754645113234914,
+    "accepted": true,
+    "validation_auc": 0.9754645113234914,
+    "company_auc": {
+     "biovault-north": 0.840145408556242,
+     "pharmacold-east": 0.9479682312985754,
+     "labfreeze-west": 0.9625854528918792
+    }
+   },
+   {
+    "round": 2,
+    "candidate_validation_auc": 0.9749809908565192,
+    "accepted": true,
+    "validation_auc": 0.9749809908565192,
+    "company_auc": {
+     "biovault-north": 0.8414779377641164,
+     "pharmacold-east": 0.9501704298204148,
+     "labfreeze-west": 0.964009913592104
+    }
+   },
+   {
+    "round": 3,
+    "candidate_validation_auc": 0.9742164843879636,
+    "accepted": true,
+    "validation_auc": 0.9742164843879636,
+    "company_auc": {
+     "biovault-north": 0.8404502369783159,
+     "pharmacold-east": 0.9517884732281763,
+     "labfreeze-west": 0.9648999903346392
+    }
+   },
+   {
+    "round": 4,
+    "candidate_validation_auc": 0.9738526837998189,
+    "accepted": true,
+    "validation_auc": 0.9738526837998189,
+    "company_auc": {
+     "biovault-north": 0.8423731873838083,
+     "pharmacold-east": 0.9528306113216398,
+     "labfreeze-west": 0.9654011462624392
+    }
+   },
+   {
+    "round": 5,
+    "candidate_validation_auc": 0.9740186464544978,
+    "accepted": true,
+    "validation_auc": 0.9740186464544978,
+    "company_auc": {
+     "biovault-north": 0.8428984660137646,
+     "pharmacold-east": 0.953821929782338,
+     "labfreeze-west": 0.9661577745168956
+    }
+   },
+   {
+    "round": 6,
+    "candidate_validation_auc": 0.9736152727216338,
+    "accepted": true,
+    "validation_auc": 0.9736152727216338,
+    "company_auc": {
+     "biovault-north": 0.8421189858902492,
+     "pharmacold-east": 0.9547103747554916,
+     "labfreeze-west": 0.966508023161251
+    }
+   },
+   {
+    "round": 7,
+    "candidate_validation_auc": 0.9732554183319091,
+    "accepted": true,
+    "validation_auc": 0.9732554183319091,
+    "company_auc": {
+     "biovault-north": 0.8428005743537752,
+     "pharmacold-east": 0.9548682685612537,
+     "labfreeze-west": 0.9671004153745101
+    }
+   },
+   {
+    "round": 8,
+    "candidate_validation_auc": 0.9734838254080656,
+    "accepted": true,
+    "validation_auc": 0.9734838254080656,
+    "company_auc": {
+     "biovault-north": 0.8420615375811998,
+     "pharmacold-east": 0.9555603423160228,
+     "labfreeze-west": 0.9675387625484756
+    }
+   },
+   {
+    "round": 9,
+    "candidate_validation_auc": 0.9730266221939367,
+    "accepted": true,
+    "validation_auc": 0.9730266221939367,
+    "company_auc": {
+     "biovault-north": 0.8430152053744722,
+     "pharmacold-east": 0.955865714825988,
+     "labfreeze-west": 0.9677978553626501
+    }
+   },
+   {
+    "round": 10,
+    "candidate_validation_auc": 0.9731176626588945,
+    "accepted": true,
+    "validation_auc": 0.9731176626588945,
+    "company_auc": {
+     "biovault-north": 0.843543102638662,
+     "pharmacold-east": 0.9564790582080538,
+     "labfreeze-west": 0.9673615195706392
+    }
+   }
+  ]
+ }
+}

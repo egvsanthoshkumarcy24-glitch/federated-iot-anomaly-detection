@@ -1,0 +1,17 @@
+[iot_security] seed 0: selection AUC 1.0000, best epoch 97/100
+[iot_security] seed 1: selection AUC 1.0000, best epoch 68/76
+[iot_security] seed 2: selection AUC 1.0000, best epoch 84/92
+[iot_security] shipped 115-64-8-64-115 cfg {'hidden': [64], 'latent': 8, 'noise': 0.0, 'lr': 0.001, 'wd': 0.0001}: selection AUC 1.0000, val/train 1.92
+   smarthome-co: random init 0.998  base zero-shot 0.998  local only 1.000  base + 1 round 1.000
+   securecam-inc: random init 0.999  base zero-shot 0.999  local only 1.000  base + 1 round 1.000
+   homeguard: random init 0.998  base zero-shot 0.999  local only 1.000  base + 1 round 1.000
+   fed round 1: mean AUC 0.999
+   fed round 2: mean AUC 0.999
+   fed round 3: mean AUC 0.999
+   fed round 4: mean AUC 0.999
+   fed round 5: mean AUC 0.999
+   fed round 6: mean AUC 0.999
+   fed round 7: mean AUC 0.999
+   fed round 8: mean AUC 0.999
+   fed round 9: mean AUC 0.999
+   fed round 10: mean AUC 0.999

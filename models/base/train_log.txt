@@ -1,0 +1,51 @@
+[cold_chain] seed 0: selection AUC 0.9690, best epoch 12/20
+[cold_chain] seed 1: selection AUC 0.9748, best epoch 24/32
+[cold_chain] seed 2: selection AUC 0.9646, best epoch 25/33
+[cold_chain] shipped 63-64-16-64-63 cfg {'hidden': [64], 'latent': 16, 'noise': 0.1, 'lr': 0.001, 'wd': 0.0}: selection AUC 0.9748, val/train 2.35
+   biovault-north: random init 0.758  base zero-shot 0.840  local only 0.833  base + 1 round 0.844
+   pharmacold-east: random init 0.856  base zero-shot 0.947  local only 0.952  base + 1 round 0.952
+   labfreeze-west: random init 0.902  base zero-shot 0.962  local only 0.918  base + 1 round 0.941
+   fed round 1: mean AUC 0.910
+   fed round 2: mean AUC 0.905
+   fed round 3: mean AUC 0.901
+   fed round 4: mean AUC 0.900
+   fed round 5: mean AUC 0.897
+   fed round 6: mean AUC 0.900
+   fed round 7: mean AUC 0.899
+   fed round 8: mean AUC 0.900
+   fed round 9: mean AUC 0.899
+   fed round 10: mean AUC 0.900
+[healthcare_ecg] seed 0: selection AUC 0.8394, best epoch 43/51
+[healthcare_ecg] seed 1: selection AUC 0.8820, best epoch 25/33
+[healthcare_ecg] seed 2: selection AUC 0.9014, best epoch 66/74
+[healthcare_ecg] shipped 82-64-16-64-82 cfg {'hidden': [64], 'latent': 16, 'noise': 0.1, 'lr': 0.001, 'wd': 0.0}: selection AUC 0.9014, val/train 2.02
+   st-marys: random init 0.608  base zero-shot 0.615  local only 0.629  base + 1 round 0.650
+   cityheart: random init 0.829  base zero-shot 0.832  local only 0.897  base + 1 round 0.830
+   riverside: random init 0.902  base zero-shot 0.930  local only 0.884  base + 1 round 0.934
+   fed round 1: mean AUC 0.784
+   fed round 2: mean AUC 0.782
+   fed round 3: mean AUC 0.778
+   fed round 4: mean AUC 0.771
+   fed round 5: mean AUC 0.769
+   fed round 6: mean AUC 0.764
+   fed round 7: mean AUC 0.763
+   fed round 8: mean AUC 0.763
+   fed round 9: mean AUC 0.764
+   fed round 10: mean AUC 0.764
+[industrial_pumps] seed 0: selection AUC 0.8620, best epoch 100/100
+[industrial_pumps] seed 1: selection AUC 0.8731, best epoch 100/100
+[industrial_pumps] seed 2: selection AUC 0.8565, best epoch 100/100
+[industrial_pumps] shipped 48-32-8-32-48 cfg {'hidden': [32], 'latent': 8, 'noise': 0.0, 'lr': 0.0003, 'wd': 0.0001}: selection AUC 0.8731, val/train 1.87
+   aquaflow-plant1: random init 0.973  base zero-shot 0.978  local only 0.976  base + 1 round 0.978
+   aquaflow-plant2: random init 0.955  base zero-shot 0.961  local only 0.951  base + 1 round 0.960
+   hydrotech: random init 0.768  base zero-shot 0.794  local only 0.771  base + 1 round 0.794
+   fed round 1: mean AUC 0.911
+   fed round 2: mean AUC 0.911
+   fed round 3: mean AUC 0.911
+   fed round 4: mean AUC 0.911
+   fed round 5: mean AUC 0.911
+   fed round 6: mean AUC 0.911
+   fed round 7: mean AUC 0.911
+   fed round 8: mean AUC 0.911
+   fed round 9: mean AUC 0.911
+   fed round 10: mean AUC 0.911

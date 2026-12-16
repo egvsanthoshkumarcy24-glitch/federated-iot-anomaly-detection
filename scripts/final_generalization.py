@@ -6,9 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
@@ -19,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from ae_core import (Autoencoder, StandardScaler, TrainingConfig,
                      calibrate_threshold, classification_metrics,
                      reconstruction_scores, set_seed, train_autoencoder)
+import plot_style  # noqa: E402  (demo-styled charts)
 
 OUT = ROOT / "experiments" / "final_generalization"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -184,43 +182,16 @@ def eval_binary(model, scaler, test_x, test_y, threshold):
 
 def confusion_plot(metrics: dict, title: str, path: Path):
     cm = metrics["confusion_matrix"]
-    arr = np.array([[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]])
-    fig, ax = plt.subplots(figsize=(5, 4))
-    im = ax.imshow(arr, cmap="Blues")
-    ax.set_xticks([0, 1], ["Benign", "Attack"])
-    ax.set_yticks([0, 1], ["Benign", "Attack"])
-    for i in range(2):
-        for j in range(2):
-            ax.text(j, i, arr[i, j], ha="center", va="center")
-    ax.set_title(title)
-    fig.colorbar(im, ax=ax)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+    plot_style.confusion_chart([[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]], path, title)
 
 
 def roc_pr_plot(metrics: dict, title: str, prefix: Path):
     if "roc_curve" in metrics:
         roc = metrics["roc_curve"]
-        fig, ax = plt.subplots(figsize=(5, 4))
-        ax.plot(roc["fpr"], roc["tpr"])
-        ax.plot([0, 1], [0, 1], "k--", alpha=.4)
-        ax.set_xlabel("FPR")
-        ax.set_ylabel("TPR")
-        ax.set_title(title + " / ROC")
-        fig.tight_layout()
-        fig.savefig(Path(str(prefix) + "_roc.png"), dpi=150)
-        plt.close(fig)
+        plot_style.roc_chart(roc["fpr"], roc["tpr"], Path(str(prefix) + "_roc.png"), title, metrics.get("roc_auc"))
     if "pr_curve" in metrics:
         pr = metrics["pr_curve"]
-        fig, ax = plt.subplots(figsize=(5, 4))
-        ax.plot(pr["recall"], pr["precision"])
-        ax.set_xlabel("Recall")
-        ax.set_ylabel("Precision")
-        ax.set_title(title + " / PR")
-        fig.tight_layout()
-        fig.savefig(Path(str(prefix) + "_pr.png"), dpi=150)
-        plt.close(fig)
+        plot_style.pr_chart(pr["recall"], pr["precision"], Path(str(prefix) + "_pr.png"), title, metrics.get("pr_auc"))
 
 
 def run_leave_one_device(features: list[str]) -> list[dict]:

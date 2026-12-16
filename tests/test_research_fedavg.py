@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -16,6 +17,8 @@ def test_research_client_inventory():
     assert len(CATEGORIES) == 10
 
 
+@pytest.mark.skipif(not (ROOT / "data" / "extracted" / "1.benign.csv").exists(),
+                    reason="needs the extracted N-BaIoT CSVs in data/extracted")
 def test_research_source_splits_are_disjoint(tmp_path):
     manifest = prepare_splits(ROOT / "data" / "extracted", tmp_path, 42)
     for company in DEVICES:
