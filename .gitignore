@@ -27,3 +27,8 @@ Thumbs.db
 # Node/frontend caches
 node_modules/
 dist/
+
+# one-laptop showcase scratch data
+/showcase_data/
+!mcp_server/artifacts/*.npz
+!mcp_server/artifacts/*.pt

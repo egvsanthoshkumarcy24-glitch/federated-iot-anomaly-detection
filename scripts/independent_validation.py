@@ -6,9 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
@@ -24,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from ae_core import (Autoencoder, StandardScaler, TrainingConfig,
                      calibrate_threshold, load_split, reconstruction_scores,
                      set_seed, train_autoencoder)
+import plot_style  # noqa: E402  (demo-styled charts)
 
 OUT = ROOT / "experiments" / "independent_validation"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -262,43 +260,17 @@ def save_independent_plots(models, scalers, clients):
             test_scores = reconstruction_scores(model, scaler.transform(data["test_x"]))
             pred = (test_scores >= threshold).astype(np.int64)
             cm = confusion_matrix(data["test_y"], pred, labels=[0, 1])
+            plot_style.confusion_chart(cm, OUT / f"{company}_{method}_confusion.png",
+                                       f"{company} · {method} · frozen test")
 
-            fig, ax = plt.subplots(figsize=(5, 4))
-            im = ax.imshow(cm, cmap="Blues")
-            ax.set_xticks([0, 1], ["Benign", "Attack"])
-            ax.set_yticks([0, 1], ["Benign", "Attack"])
-            for i in range(2):
-                for j in range(2):
-                    ax.text(j, i, cm[i, j], ha="center", va="center")
-            ax.set_title(f"{company} / {method} / frozen test")
-            fig.colorbar(im, ax=ax)
-            fig.tight_layout()
-            fig.savefig(OUT / f"{company}_{method}_confusion.png", dpi=150)
-            plt.close(fig)
-
+            if len(np.unique(data["test_y"])) < 2:
+                continue  # ROC/PR are undefined without both classes in the test set
             fpr, tpr, _ = roc_curve(data["test_y"], test_scores)
             precision, recall, _ = precision_recall_curve(data["test_y"], test_scores)
-            fig, ax = plt.subplots(figsize=(5, 4))
-            ax.plot(fpr, tpr, label=f"AUC={roc_auc_score(data['test_y'], test_scores):.4f}")
-            ax.plot([0, 1], [0, 1], "k--", alpha=.4)
-            ax.set_xlabel("False-positive rate")
-            ax.set_ylabel("True-positive rate")
-            ax.set_title(f"{company} / {method} / ROC")
-            ax.legend()
-            fig.tight_layout()
-            fig.savefig(OUT / f"{company}_{method}_roc.png", dpi=150)
-            plt.close(fig)
-
-            fig, ax = plt.subplots(figsize=(5, 4))
-            ap = average_precision_score(data["test_y"], test_scores)
-            ax.plot(recall, precision, label=f"AP={ap:.4f}")
-            ax.set_xlabel("Recall")
-            ax.set_ylabel("Precision")
-            ax.set_title(f"{company} / {method} / Precision-Recall")
-            ax.legend()
-            fig.tight_layout()
-            fig.savefig(OUT / f"{company}_{method}_pr.png", dpi=150)
-            plt.close(fig)
+            plot_style.roc_chart(fpr, tpr, OUT / f"{company}_{method}_roc.png", f"{company} · {method}",
+                                 roc_auc_score(data["test_y"], test_scores))
+            plot_style.pr_chart(recall, precision, OUT / f"{company}_{method}_pr.png", f"{company} · {method}",
+                                average_precision_score(data["test_y"], test_scores))
 
 
 def main():

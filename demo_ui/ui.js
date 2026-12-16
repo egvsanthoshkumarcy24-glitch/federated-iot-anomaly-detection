@@ -474,15 +474,19 @@
       edgeIndex++;
       paths += `<circle cx="${x1}" cy="${y1}" r="2.6" fill="#fff" stroke="${color}" stroke-width="1.3"/>`;
       paths += `<circle cx="${x2}" cy="${y2}" r="2.6" fill="${color}"/>`;
-      if (e.label && x2 - x1 >= e.label.length * 7.5 + 44) {
-        // Midpoint of the cubic (t = 0.5).
+      if (e.label) {
+        // Midpoint of the cubic (t = 0.5). Whether the pill fits is decided below by its measured width.
         const mx = (x1 + 3 * (x1 + dx) + 3 * (x2 - dx) + x2) / 8;
         const my = (y1 + 3 * y1 + 3 * y2 + y2) / 8;
-        labels.push(`<span class="flow-pill${accent ? '' : ' muted'}" style="left:${mx}px;top:${my}px">${esc(e.label)}</span>`);
+        labels.push(`<span class="flow-pill${accent ? '' : ' muted'}" data-gap="${x2 - x1}" style="left:${mx}px;top:${my}px">${esc(e.label)}</span>`);
       }
     });
     svg.innerHTML = paths;
     labelLayer.innerHTML = labels.join('');
+    // Keep a pill only if it fits between the two columns (measured, so short labels show on narrower layouts).
+    labelLayer.querySelectorAll('.flow-pill').forEach((pill) => {
+      if (pill.offsetWidth > Number(pill.dataset.gap) - 8) pill.remove();
+    });
   }
 
   /* Labelled progress bar used for precision / recall / error rates. */

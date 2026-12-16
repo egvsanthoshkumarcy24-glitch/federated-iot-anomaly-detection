@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Company Federated Node</title>
+  <link rel="icon" href="/demo-ui/assets/logo.svg" type="image/svg+xml" />
+  <link rel="icon" href="/demo-ui/assets/icon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/demo-ui/assets/icon-180.png" />
+  <link rel="preload" href="/demo-ui/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/demo-ui/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/demo-ui/styles.css" />
+  <link rel="stylesheet" href="/platform-ui/platform.css" />
+</head>
+<body class="company-page">
+  <header class="company-bar">
+    <div class="brand">
+      <img class="brand-mark" src="/demo-ui/assets/logo.svg" alt="" width="34" height="34" />
+      <div><strong>Federated IoT</strong><small>Company local node</small></div>
+    </div>
+    <a class="btn btn-ghost btn-sm" id="coordLink" href="#" target="_blank" rel="noopener" hidden>
+      Coordinator dashboard
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+    </a>
+  </header>
+
+  <div class="company-shell">
+    <div class="company-head">
+      <div>
+        <div class="eyebrow">Company local node</div>
+        <h1 id="cohortName">Not connected</h1>
+      </div>
+      <div id="fedBadge" class="badge idle">Not connected</div>
+    </div>
+
+    <div class="privacy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div><b>Runs on your machine.</b> Your CSV is read by this local process only. The coordinator receives only a
+      weight update and a row count, never your data, scaler or alert threshold.</div>
+    </div>
+
+    <div class="company-grid">
+      <aside class="company-side">
+        <section class="card" id="cardConnect">
+          <div class="card-head"><div><h3><span class="step-num">1</span>Connect</h3><p class="sub">Coordinator URL and your company's API key</p></div></div>
+          <form id="connectForm" novalidate>
+            <div class="stack">
+              <label class="field">Coordinator URL<input id="srv" value="http://127.0.0.1:8100" autocomplete="off" /></label>
+              <label class="field">API key<input id="key" type="password" autocomplete="off" placeholder="Issued by the coordinator admin" /></label>
+            </div>
+            <div class="btn-row"><button class="btn btn-dark" id="connectBtn" type="submit">Connect</button></div>
+          </form>
+          <p class="hint" id="connectMsg" style="margin-top:10px"></p>
+        </section>
+
+        <section class="card locked" id="cardData">
+          <div class="card-head"><div><h3><span class="step-num">2</span>Local data</h3><p class="sub" id="dataSub">Raw CSV, one row per sample</p></div></div>
+          <label class="drop-zone">
+            <input id="file" type="file" accept=".csv,text/csv" />
+            <span class="drop-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span>
+            <strong id="fileLabel">Choose CSV file</strong>
+            <small>Read locally · never uploaded to the coordinator</small>
+          </label>
+          <div id="mapping"></div>
+          <p class="hint" id="dataMsg" style="margin-top:10px"></p>
+          <div id="dataSummary"></div>
+        </section>
+
+        <section class="card locked" id="cardTrain">
+          <div class="card-head"><div><h3><span class="step-num">3</span>Train with the federation</h3><p class="sub">Download global model → train locally → upload delta</p></div></div>
+          <div class="controls">
+            <label class="field">Local epochs<input id="ep" type="number" value="5" min="1" max="50" /></label>
+            <label class="field">Learning rate<input id="lr" type="number" value="0.003" min="0.0001" max="0.1" step="0.0005" /></label>
+            <label class="field">Clip norm<small>optional</small><input id="clip" placeholder="off" /></label>
+            <label class="field">Noise multiplier<small>needs clip</small><input id="noise" type="number" value="0" min="0" max="10" step="0.1" /></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-dark" id="roundBtn">Run one round</button>
+            <button class="btn btn-ghost" id="evalBtn">Evaluate global model</button>
+          </div>
+          <p class="hint" id="trainMsg" style="margin-top:10px"></p>
+        </section>
+      </aside>
+
+      <main class="company-main">
+        <section class="card kpi-card">
+          <div class="kpis">
+            <div class="kpi"><div class="kpi-value" id="kRound">—</div><div class="kpi-label">Global round</div></div>
+            <div class="kpi"><div class="kpi-value" id="kRounds">0</div><div class="kpi-label">Rounds you joined</div></div>
+            <div class="kpi"><div class="kpi-value" id="kAuc">—</div><div class="kpi-label">Latest ROC-AUC</div></div>
+            <div class="kpi"><div class="kpi-value" id="kFpr">—</div><div class="kpi-label">Latest false-alarm rate</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div><h3>Federation link</h3><p class="sub" id="topoSub">Connect to see your node's place in the round</p></div></div>
+          <div class="flow-diagram" id="flow"><div class="empty-card">Not connected</div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div><h3>Latest evaluation</h3><p class="sub" id="evalSub">Global model scored on your held-out windows</p></div></div>
+          <div id="evalBody"><div class="empty-card">Run a round or press “Evaluate global model”.</div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h3>Global model on your data</h3><p class="sub">Received model, scored before local training, per round</p></div>
+            <div class="legend"><span><i class="lg-c0"></i>ROC-AUC</span><span><i class="lg-c2"></i>Recall</span><span><i class="lg-c1"></i>False-alarm rate</span></div>
+          </div>
+          <canvas id="qualityChart" height="220"></canvas>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h3>Local training</h3><p class="sub">What your node sent each round</p></div>
+            <div class="legend"><span><i class="lg-benign"></i>Training loss</span><span><i class="lg-attack"></i>Update norm</span></div>
+          </div>
+          <canvas id="trainChart" height="220"></canvas>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div><h3>Round log</h3><p class="sub">Most recent first</p></div></div>
+          <div id="log"><div class="empty-card">No rounds yet.</div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/demo-ui/ui.js"></script>
+  <script src="/platform-ui/company.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Federation Coordinator</title>
+  <link rel="icon" href="/demo-ui/assets/logo.svg" type="image/svg+xml" />
+  <link rel="icon" href="/demo-ui/assets/icon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/demo-ui/assets/icon-180.png" />
+  <link rel="preload" href="/demo-ui/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/demo-ui/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/demo-ui/styles.css" />
+  <link rel="stylesheet" href="/platform-ui/platform.css" />
+</head>
+<body class="company-page">
+  <header class="company-bar">
+    <div class="brand">
+      <img class="brand-mark" src="/demo-ui/assets/logo.svg" alt="" width="34" height="34" />
+      <div><strong>Federated IoT</strong><small>Federation coordinator</small></div>
+    </div>
+    <div class="status" id="liveStatus"><span></span><span>Connecting…</span></div>
+  </header>
+
+  <div class="company-shell">
+    <div class="company-head">
+      <div>
+        <div class="eyebrow">Coordinator</div>
+        <h1>Cohorts &amp; federated rounds</h1>
+      </div>
+      <span class="badge live">Weights only · no company data</span>
+    </div>
+
+    <div class="privacy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div><b>What this server sees.</b> Each company uploads a clipped weight <i>delta</i> and a sample count. Raw sensor data,
+      local scalers and alert thresholds stay on the company's machine. There is no secure aggregation, so this server
+      can see each company's individual update.</div>
+    </div>
+
+    <section class="card kpi-card" style="margin-top:20px">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-value" id="kCohorts">—</div><div class="kpi-label">Active cohorts</div></div>
+        <div class="kpi"><div class="kpi-value" id="kCompanies">—</div><div class="kpi-label">Registered companies</div></div>
+        <div class="kpi"><div class="kpi-value" id="kRounds">—</div><div class="kpi-label">Rounds aggregated</div></div>
+        <div class="kpi"><div class="kpi-value" id="kUpdates">—</div><div class="kpi-label">Updates waiting this round</div></div>
+      </div>
+    </section>
+
+    <div id="cohorts" style="margin-top:20px"><div class="empty-card">No cohorts yet. Register a company with <code>POST /admin/register</code>.</div></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/demo-ui/ui.js"></script>
+  <script src="/platform-ui/coordinator.js"></script>
+</body>
+</html>

@@ -155,7 +155,7 @@ function render(data) {
 
 async function refresh() {
   try {
-    const response = await fetch(`/api/company/${company}/status`);
+    const response = await fetch(`/api/company/${company}/status?compact=true`);
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || 'Unknown company');
     const json = JSON.stringify(data);

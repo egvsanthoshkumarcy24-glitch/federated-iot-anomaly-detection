@@ -33,7 +33,7 @@ for (const company of COMPANIES) {
 
 async function refresh(withHistory = true) {
   try {
-    const r = await fetch('/api/status');
+    const r = await fetch('/api/status?include_runs=false');
     const d = await r.json();
     $('#serverDot').parentElement.classList.add('online');
     $('#serverText').textContent = 'Server ready';
@@ -369,7 +369,7 @@ function setTrainLoading(on) {
 }
 
 $('#trainBtn').addEventListener('click', async () => {
-  const problem = [['#seed', 'Seed'], ['#rounds', 'Rounds'], ['#localEpochs', 'Local epochs'], ['#hidden', 'Hidden size']]
+  const problem = [['#seed', 'Seed'], ['#roundsInput', 'Rounds'], ['#localEpochs', 'Local epochs'], ['#hidden', 'Hidden size']]
     .map(([sel, label]) => { const el = $(sel); const msg = checkInput(el, label); el.classList.toggle('invalid', !!msg); return msg; })
     .find(Boolean);
   if (problem) { toast(problem, 'error'); return; }
@@ -379,7 +379,7 @@ $('#trainBtn').addEventListener('click', async () => {
   toast('Starting FedAvg rounds…');
   const body = {
     seed: +$('#seed').value,
-    rounds: +$('#rounds').value,
+    rounds: +$('#roundsInput').value,
     local_epochs: +$('#localEpochs').value,
     hidden_dim: +$('#hidden').value,
     latent_dim: 16,

@@ -84,8 +84,32 @@ def index():
     return (ROOT / "demo_ui" / "index.html").read_text(encoding="utf-8")
 
 
+def _slim_metrics(metrics: dict) -> dict:
+    return {k: v for k, v in (metrics or {}).items() if k not in ("roc_curve", "pr_curve")}
+
+
+def slim_result(result):
+    """A company result without curve arrays, for frequently polled views."""
+    if not result:
+        return result
+    return {**result, "metrics": _slim_metrics(result.get("metrics")),
+            "per_attack_category": {k: _slim_metrics(v) for k, v in result.get("per_attack_category", {}).items()}}
+
+
+def slim_run(run):
+    """A run record without per-row provenance and curve arrays (still served in full by /api/history)."""
+    if not run:
+        return run
+    provenance = {c: {k: v for k, v in p.items() if k not in ("source_rows_by_file", "feature_names")}
+                  for c, p in run.get("data_provenance", {}).items()}
+    return {**run, "data_provenance": provenance,
+            "company_results": [slim_result(r) for r in run.get("company_results", [])]}
+
+
 @app.get("/api/status")
-def status():
+def status(include_runs: bool = True):
+    """Server state. The dashboard polls with include_runs=false: full run records are large
+    (per-row provenance) and are served by /api/history instead."""
     companies = {}
     for company, item in STATE["companies"].items():
         companies[company] = {
@@ -101,8 +125,10 @@ def status():
             "sample_cap": item["sample_cap"],
         }
     ordered_runs = sorted(STATE["runs"], key=lambda run: run.get("timestamp", ""))
-    return {"companies": companies, "runs": ordered_runs[-50:],
-            "active_run": STATE["active_run"], "sample_cap": STATE["sample_cap"],
+    return {"companies": companies, "runs": ordered_runs[-50:] if include_runs else [],
+            "run_count": len(ordered_runs),
+            "active_run": STATE["active_run"] if include_runs else slim_run(STATE["active_run"]),
+            "sample_cap": STATE["sample_cap"],
             "sample_cap_limits": {"min": SAMPLE_CAP_MIN, "max": SAMPLE_CAP_MAX}}
 
 
@@ -117,7 +143,7 @@ def set_sample_cap(req: SampleCapRequest):
         changed = changed or item["df"].shape[0] != before
     if changed:
         STATE["active_run"] = None
-    return {**status(), "resampled": changed}
+    return {**status(include_runs=False), "resampled": changed}
 
 
 @app.post("/api/upload/{company}")
@@ -186,7 +212,7 @@ async def upload_company(company: str, file: UploadFile = File(...), sample_cap:
     apply_sample_cap(item, sample_cap)
     STATE["companies"][company] = item
     STATE["active_run"] = None
-    return status()["companies"][company]
+    return status(include_runs=False)["companies"][company]
 
 
 def split_company(df: pd.DataFrame, features: list[str], seed: int):
@@ -439,7 +465,8 @@ def company_page(company: str):
 
 
 @app.get("/api/company/{company}/status")
-def company_status(company: str):
+def company_status(company: str, compact: bool = False):
+    """Per-company view. compact=true omits the full latest-run record, which the company page does not use."""
     company = company.upper()
     if company not in {"A", "B", "C"}:
         raise HTTPException(404, "Unknown company")
@@ -483,7 +510,7 @@ def company_status(company: str):
         ]
         run_history.append({"run_id": run["run_id"], "timestamp": run["timestamp"],
                             "seed": run["seed"], "rounds": rounds_for_run,
-                            "result": result_for_run})
+                            "result": slim_result(result_for_run) if compact else result_for_run})
         round_data.extend(rounds_for_run)
     # Prefer the active run so this page agrees with the server dashboard; otherwise fall
     # back to the newest archived run and label it as such.
@@ -501,8 +528,9 @@ def company_status(company: str):
                 result_source, result_run_id = "archived", run["run_id"]
                 break
 
-    return {"company": company, "data": company_data, "run": latest_run,
-            "rounds": round_data, "result": result, "result_source": result_source,
+    return {"company": company, "data": company_data, "run": None if compact else latest_run,
+            "rounds": round_data, "result": slim_result(result) if compact else result,
+            "result_source": result_source,
             "result_run_id": result_run_id,
             "active_run_id": active_run["run_id"] if active_run else None,
             "sample_cap": STATE["sample_cap"], "run_history": run_history}

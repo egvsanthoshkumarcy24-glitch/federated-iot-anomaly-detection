@@ -1,0 +1,80 @@
+/* Platform-specific additions on top of the shared live-demo design system (/demo-ui/styles.css). */
+
+.field select {
+  height: 40px; width: 100%;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7268' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  appearance: none; -webkit-appearance: none;
+  font: 500 14px var(--font); color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+.field select:focus { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 3px var(--green-100); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn-row .btn { flex: 1 1 auto; }
+
+.step-num {
+  display: inline-grid; place-items: center;
+  width: 22px; height: 22px; margin-right: 8px;
+  border-radius: 7px; background: var(--surface-3); color: var(--muted);
+  font: 700 11.5px/1 var(--mono); vertical-align: 1px;
+}
+.card.done .step-num { background: var(--green); color: #fff; }
+.card.locked { opacity: .55; pointer-events: none; }
+
+.map-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.map-table td { padding: 5px 0; vertical-align: middle; }
+.map-table td:first-child { width: 42%; padding-right: 10px; }
+.map-table .mono { color: var(--ink-2); }
+.map-table .field { gap: 0; }
+
+.privacy {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-top: 18px; padding: 14px 16px;
+  border: 1px solid var(--green-100); border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--green-50), var(--surface));
+  font-size: 13px; color: var(--ink-2);
+}
+.privacy svg { color: var(--green-700); margin-top: 1px; }
+.privacy b { color: var(--ink); }
+
+.kpi-card .kpis { margin-top: 0; }
+.kpi-value.small { font-size: 22px; }
+
+.members { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.member { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 12px 0 6px;
+  border: 1px solid var(--line); border-radius: 99px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); background: var(--surface); }
+.member.sent { border-color: var(--green-100); background: var(--green-50); color: var(--green-700); }
+.member small { color: var(--faint); font-weight: 500; margin-left: 6px; }
+
+.cohort + .cohort { margin-top: 20px; }
+.cohort-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.badge.warn { background: var(--orange-50); color: var(--orange-600); }
+
+.round-clients { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.round-clients .chip { height: 24px; font-size: 11.5px; }
+.round-clients .chip.clipped { border-color: var(--orange); color: var(--orange-600); }
+
+.legend .lg-c0 { background: #6ea72e; }
+.legend .lg-c1 { background: #e5833a; }
+.legend .lg-c2 { background: #3d7ea6; }
+.legend .lg-c3 { background: #8a5cc2; }
+.legend .lg-c4 { background: #c49a00; }
+.legend .lg-c5 { background: #2f8f83; }
+
+@media (max-width: 960px) {
+  .cohort-badges { justify-content: flex-start; }
+  .card-head.wrap { flex-direction: column; }
+}
+
+/* Busy state: v1 spinner, dark on ghost buttons. */
+.btn .spinner { width: 14px; height: 14px; }
+.btn-ghost .spinner { border-color: rgba(20, 24, 19, .15); border-top-color: var(--ink); }
+.topo { margin-bottom: 18px; }
+.topo .flow-diagram { column-gap: clamp(48px, 10%, 120px); }
+.member { transition: transform .2s var(--ease), border-color .2s ease, background-color .2s ease; }
+.member:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+.member.sent .node-dot.on { animation: dot-pulse 2.2s ease-out infinite; }
+@keyframes dot-pulse { 0% { box-shadow: 0 0 0 0 rgba(140, 196, 68, .55); } 70%, 100% { box-shadow: 0 0 0 6px rgba(140, 196, 68, 0); } }
+#flow.flow-diagram { column-gap: clamp(100px, 15%, 170px); }

@@ -11,9 +11,6 @@ import json
 import time
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
@@ -21,6 +18,7 @@ import torch
 from ae_core import (Autoencoder, StandardScaler, TrainingConfig,
                      calibrate_threshold, classification_metrics,
                      reconstruction_scores, set_seed, train_autoencoder)
+import plot_style  # noqa: E402  (demo-styled charts)
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
@@ -235,14 +233,8 @@ def evaluate_model(model, scaler, data, threshold, out_dir, prefix):
         if mask.sum():
             categories[category] = classification_metrics(test_y[mask], pred[mask], scores[mask])
 
-    fig, ax = plt.subplots(figsize=(5, 4))
-    ax.hist(scores[test_y == 0], bins=50, alpha=.55, density=True, label="benign")
-    ax.hist(scores[test_y == 1], bins=50, alpha=.55, density=True, label="attack")
-    ax.set_title(prefix)
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(out_dir / f"{prefix}_errors.png", dpi=150)
-    plt.close(fig)
+    plot_style.score_histogram(scores[test_y == 0], scores[test_y == 1], out_dir / f"{prefix}_errors.png",
+                               prefix, threshold=float(threshold), bins=50)
 
     return result | {"per_attack_category": categories, "threshold": threshold}
 
