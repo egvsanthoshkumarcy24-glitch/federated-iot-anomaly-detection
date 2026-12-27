@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="/demo-ui/assets/icon-180.png">
 <link rel="preload" href="/demo-ui/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/demo-ui/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/styles.css?v=16">
+<link rel="stylesheet" href="/static/styles.css?v=18">
 <script src="/static/chart.umd.min.js"></script>
-<script src="/demo-ui/ui.js?v=16"></script>
-<script src="/static/theme.js?v=16"></script>
+<script src="/demo-ui/ui.js?v=18"></script>
+<script src="/static/theme.js?v=18"></script>
 </head>
 <body>
 <div id="login" class="auth" style="display:none">
@@ -55,6 +55,15 @@
     <ol class="ap-steps" id="apSteps"></ol><div id="apMsg"></div>
   </section>
 
+  <section class="card mb" id="priv">
+    <div class="ap-main"><div class="ap-text"><h2>Privacy protection</h2><div class="sub" id="privText"></div></div>
+      <div class="row ap-actions" id="privCtl">
+        <div class="field"><label for="eps">Strength</label><select id="eps"><option value="1">Strong (ε 1)</option><option value="4" selected>Balanced (ε 4)</option><option value="8">Light (ε 8)</option></select></div>
+        <div class="field"><label for="privRounds">Rounds to plan for</label><input id="privRounds" type="number" min="1" max="500" value="20" style="width:110px"></div>
+        <button id="privBtn" class="ghost" disabled>Turn on</button></div></div>
+    <div id="privMeter"></div><div id="privMsg"></div>
+  </section>
+
   <div class="layout">
     <aside class="card stepper" id="stepper"></aside>
 
@@ -88,8 +97,6 @@
             <div class="row"><div class="field"><label for="ep">Local epochs</label><input id="ep" type="number" value="3" min="1" max="50" style="width:110px"></div>
               <div class="field"><label for="lr">Learning rate</label><input id="lr" value="0.001" style="width:120px"></div>
               <div class="field"><label for="mu">FedProx μ (0 = FedAvg)</label><input id="mu" value="0" style="width:160px"></div>
-              <div class="field"><label for="clip">DP clip norm (blank = off)</label><input id="clip" placeholder="off" style="width:170px"></div>
-              <div class="field"><label for="noise">DP noise multiplier</label><input id="noise" value="0" style="width:140px"></div>
               <button id="trainBtn" class="ghost" disabled>Train with these settings</button></div></details>
           <div id="m4"></div>
           <div id="cmp" class="mt"></div>
@@ -123,8 +130,8 @@
   </div>
 </div>
 </div>
-<script src="/static/motion.js?v=16"></script>
-<script src="/static/tour.js?v=16"></script>
-<script src="/static/company.js?v=16"></script>
+<script src="/static/motion.js?v=18"></script>
+<script src="/static/tour.js?v=18"></script>
+<script src="/static/company.js?v=18"></script>
 </body>
 </html>

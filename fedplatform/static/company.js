@@ -81,7 +81,24 @@ $("dlBtn").onclick = () => job("/api/model/download", "m2");
 $("prepBtn").onclick = () => job("/api/data/prepare", "m3");
 $("prepForce").onclick = () => job("/api/data/prepare?force=true", "m3");
 $("lr").oninput = $("ep").oninput = $("mu").oninput = e => { e.target.dataset.touched = "1"; };
-$("trainBtn").onclick = () => job("/api/train", "m4", {epochs: +$("ep").value, lr: +$("lr").value, mu: +$("mu").value, dp_clip: $("clip").value ? +$("clip").value : null, dp_noise: +$("noise").value});
+$("trainBtn").onclick = () => job("/api/train", "m4", {epochs: +$("ep").value, lr: +$("lr").value, mu: +$("mu").value});
+$("privBtn").onclick = async () => {
+  const on = S.privacy && S.privacy.enabled; $("privBtn").disabled = true; msg("privMsg", "");
+  try { await api("/api/privacy", {enabled: !on, epsilon: +$("eps").value, rounds: +$("privRounds").value}); } catch (e) { msg("privMsg", esc(e.message), "err"); }
+  refresh();
+};
+function renderPrivacy(s, busy) {
+  const p = s.privacy, used = p.rounds_done > 0 || p.spent > 0, pct = p.epsilon ? Math.min(100, 100 * p.spent / p.epsilon) : 0;
+  $("privBtn").textContent = p.enabled ? "Turn off" : "Turn on"; $("privBtn").disabled = busy || (!p.enabled && !(p.ready && p.available));
+  document.querySelectorAll("#privCtl .field").forEach(f => f.style.display = p.enabled ? "none" : "");
+  setHTML("privText", p.enabled ? "Noise is added while training. This limits how much anyone can learn about a single row of your data from what is sent. Scores and loss are not sent."
+    : !p.ready ? "Limits what the model you send can reveal about any single row of your data. Get the model and prepare your data first."
+    : !p.available ? "Not available: the host has no public reference values for this domain."
+    : "Limits what the model you send can reveal about any single row of your data, at some cost in what the others learn from you.");
+  setHTML("privMeter", p.enabled || used ? `<div class="bar mt"><div style="width:${pct}%"></div></div><div class="row small mt" style="justify-content:space-between"><span>Budget used: <b>ε ${f3(p.spent)}</b> of ${p.epsilon} (δ ${p.delta})</span><span class="muted">${p.rounds_done} protected round${p.rounds_done === 1 ? "" : "s"}${p.enabled && p.rounds_left != null ? ` · ${p.rounds_left} left` : ""}</span></div>
+    ${p.enabled && p.rounds_left === 0 ? '<div class="msg warn">The budget is used up. Protected training is blocked. A higher limit would weaken the protection you had chosen.</div>' : ""}
+    ${p.unprotected ? `<div class="msg warn">${p.unprotected} update${p.unprotected === 1 ? " was" : "s were"} sent without protection. The budget does not cover ${p.unprotected === 1 ? "it" : "them"}.</div>` : ""}` : "");
+}
 $("upBtn").onclick = async () => {
   try {
     const fl = $("flight"); fl.classList.remove("go", "landed"); void fl.offsetWidth; fl.classList.add("go");
@@ -158,7 +175,9 @@ function render() {
   $("dlBtn").disabled = !s.logged_in || busy;
   $("prepBtn").disabled = $("prepForce").disabled = busy;
   $("trainBtn").disabled = $("trainAuto").disabled = !(s.global && s.data) || busy;
-  renderAuto(s);
+  renderAuto(s); renderPrivacy(s, busy);
+  $("adv").style.display = s.privacy.enabled ? "none" : ""; $("trainAuto").textContent = s.privacy.enabled ? "Train with privacy protection" : "Train with automatic settings";
+  $("trainAuto").nextElementSibling.textContent = s.privacy.enabled ? "Uses the platform's settings: comparing settings on your data would use up budget." : "Settings are chosen on this machine, from your normal data only.";
   $("upBtn").disabled = !(s.trained && !s.trained.uploaded && s.logged_in) || busy;
   setHTML("folder", info.synthetic ? `<span class="pill warn">synthetic demo site</span> Data is generated on this machine in the domain's feature space: normal operation with this site's own sensor behaviour, plus injected faults (spike, drift, stuck sensor, noise burst) in the test set. Batch ${info.synthetic.batch}.` : `Entities in this company's folder: ${(info.entities || []).length} (${esc((info.entities || []).slice(0, 8).join(", "))}${(info.entities || []).length > 8 ? ", …" : ""})`);
 
@@ -199,7 +218,7 @@ function render() {
     lastJobKey = key;
     if (training && j.progress.length) mkChart("cLoss", {type: "line", data: {labels: j.progress.map(p => p.epoch), datasets: [{label: "reconstruction loss", data: j.progress.map(p => p.loss), borderColor: Theme.C.green, backgroundColor: Theme.C.green + "1f", fill: true, tension: .35}]}});
   }
-  const tu = s.tuned;
+  const tu = s.privacy.enabled ? null : s.tuned;
   setHTML("tuned", tu ? `<div class="chosen"><b>Chosen for your site: ${setting(tu)}</b><div class="small muted">${esc(tu.reason.charAt(0).toUpperCase() + tu.reason.slice(1))}.</div>
     ${tu.tried.length ? `<details class="small"><summary>See the ${tu.tried.length} settings compared</summary><table class="mt"><tr><th>setting</th><th class="num">own fault test (AUC)</th></tr>${tu.tried.map(c => `<tr><td>${setting(c)}${c.recommended ? ' <span class="pill">platform default</span>' : ""}${c.epochs === tu.epochs && c.lr === tu.lr && c.mu === tu.mu ? ' <span class="pill ok">chosen</span>' : ""}</td><td class="num">${f3(c.score)}</td></tr>`).join("")}</table>
     <p class="muted">Each setting is tried briefly, then judged on spotting faults added to copies of your own normal data. Your real test labels are not used for this choice.</p></details>` : ""}</div>` : "");
@@ -222,7 +241,7 @@ function render() {
       options: {scales: {x: {title: {display: true, text: "log10 anomaly score (" + (a ? "after training" : "global model") + ")"}, ticks: {maxTicksLimit: 8}}, y: {type: "logarithmic", title: {display: true, text: "rows"}, ticks: {callback: v => Number.isInteger(Math.log10(v)) ? v.toLocaleString() : ""}}}}});
   }
   const t = s.trained;
-  setHTML("send", t ? `<div class="kv"><div>what is sent</div><div>weight delta (${f3(t.delta_norm)} L2 norm${t.params.dp_clip ? `, DP clip ${t.params.dp_clip}, noise ×${t.params.dp_noise}` : ""}), training row count ${fint(s.data && s.data.train_rows)}, ${s.global && s.global.secure ? "AUC before and after, all masked" : "AUC / PR-AUC / recall / FPR before and after"}</div>
+  setHTML("send", t ? `<div class="kv"><div>what is sent</div><div>weight delta (${f3(t.delta_norm)} L2 norm${t.params.dp_clip ? `, DP clip ${t.params.dp_clip}, noise ×${t.params.dp_noise}` : ""}), training row count ${fint(s.data && s.data.train_rows)}, ${t.private ? `privacy budget used (ε ${f3(t.params.privacy.spent)}). <b>No scores</b>` : s.global && s.global.secure ? "AUC before and after, all masked" : "AUC / PR-AUC / recall / FPR before and after"}</div>
       ${s.global && s.global.secure ? "<div>readable by the host</div><div>only the total of all companies</div>" : ""}<div>never sent</div><div>${s.global && s.global.personal ? "<b>your own layers (the decoder)</b>, " : ""}raw files, features, labels, scaler, threshold, individual scores</div><div>trained on</div><div>global round ${t.round} · ${t.params.epochs} epochs · lr ${t.params.lr}${t.params.mu ? " · FedProx μ " + t.params.mu : ""}</div>
       <div>status</div><div>${t.uploaded ? '<span class="pill ok">uploaded</span>' : '<span class="pill warn">not uploaded yet</span>'}</div></div>` : "Train first.");
   const q = s.secure, sec = s.global && s.global.secure;
