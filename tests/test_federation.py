@@ -273,7 +273,7 @@ def test_company_portal_end_to_end(tmp_path):
                 return
             time.sleep(0.05)
         raise TimeoutError
-    assert portal.post("/api/train", json={}).status_code == 401                     # must sign in first
+    assert portal.post("/api/train", json={}).status_code == 409                     # must log in / download first
     assert portal.post("/api/login", json={"server": "x", "company_id": "aquaflow-plant1", "password": "bad"}).status_code == 401
     me = portal.post("/api/login", json={"server": "x", "company_id": "aquaflow-plant1", "password": pw}).json()
     assert me["domain"] == DOM and me["round"] == 0

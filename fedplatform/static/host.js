@@ -21,7 +21,7 @@ const errText = (j, fallback) => { const d = j && j.detail; if (!d) return fallb
   return fallback; };
 async function api(path, opts = {}) {
   const r = await fetch(path, {...opts, headers: {"content-type": "application/json", "Authorization": "Bearer " + TOKEN, ...(opts.headers || {})}});
-  if (r.status === 401) { logout(); throw new Error("Your session ended. Please sign in again."); }
+  if (r.status === 401) { logout(); throw new Error("Your host session ended (the host restarted?). Please sign in again."); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(errText(j, r.statusText || "request failed"));
   return j;
@@ -30,32 +30,23 @@ function logout() {
   Tour.end(); sessionStorage.removeItem("hostToken"); TOKEN = null; clearInterval(timer);
   $("app").style.display = "none"; $("login").style.display = ""; loginPage();
 }
+let ambientOn = false;
 async function loginPage() {
+  if (!ambientOn) { ambientOn = true; requestAnimationFrame(() => Motion.ambient($("loginNet"))); }
   try {
     const p = await (await fetch("/api/public/ping")).json();
     $("loginDoms").innerHTML = Object.values(p.titles || {}).map(t => `<span>${esc(t.split("/")[0].trim())}</span>`).join("") +
       (p.companies != null ? `<span>${p.companies} companies registered</span>` : "");
   } catch (e) { /* host unreachable: leave the list empty */ }
 }
-$("loginForm").onsubmit = async ev => {
-  ev.preventDefault();
-  const say = (t, k = "err") => { $("loginMsg").innerHTML = t ? `<div class="msg ${k}">${t}</div>` : ""; };
-  $("loginBtn").disabled = true; say("");
+$("loginBtn").onclick = async () => {
   try {
-    const r = await fetch("/api/auth/login", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({account: $("acc").value, password: $("pw").value})});
-    const j = await r.json(); if (!r.ok) throw new Error(errText(j, "sign-in failed"));
-    $("pw").value = "";
-    if (j.role === "admin") { TOKEN = j.token; sessionStorage.setItem("hostToken", TOKEN); start(); }
-    else if (j.redirect) {
-      say(`Opening the portal of <b>${esc(j.name)}</b>…`, "info");
-      const up = await fetch(j.redirect.split("#")[0], {mode: "no-cors", signal: AbortSignal.timeout(4000)}).then(() => true, () => false);
-      if (up) location.href = j.redirect;
-      else say(`The portal of <b>${esc(j.name)}</b> is not running. Start it on the company's machine, then sign in again:<br><code>python run.py company ${esc(j.company_id)}</code>`, "warn");
-    }
-    else say(`Hello <b>${esc(j.name)}</b>. Your data stays on your own machine, so your dashboard runs there too. Start your company app and sign in on the address it prints.`, "info");
-  } catch (e) { say(esc(e.message)); }
-  $("loginBtn").disabled = false;
+    const r = await fetch("/api/admin/login", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({password: $("pw").value})});
+    const j = await r.json(); if (!r.ok) throw new Error(j.detail || "sign-in failed");
+    TOKEN = j.token; sessionStorage.setItem("hostToken", TOKEN); $("loginMsg").innerHTML = ""; $("pw").value = ""; start();
+  } catch (e) { $("loginMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 };
+$("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
 
 function destroyCharts() { charts.forEach(c => c.destroy()); charts = []; }
 function chart(id, cfg) {
@@ -97,13 +88,14 @@ function trainResults(list) {
       <div class="ab"><div class="small muted">received ${f3(u.before)}</div>${bar(u.before)}<div class="small">after local training <b>${f3(u.after)}</b></div>${bar(u.after)}</div>
       <div class="gain ${g == null ? "" : g >= 0 ? "up" : "down"}">${g == null ? "–" : (g >= 0 ? "+" : "") + g.toFixed(3)}<div class="small muted">${esc(u.status)}</div></div></div>`; }).join("")}</div>`;
 }
+const portalLink = c => c.portal_url ? `<a href="${esc(c.portal_url)}" target="_blank" rel="noopener">open portal ↗</a>` : '<span class="muted small">on company machine</span>';
 function companyTable(rows, withDomain) {
   if (!rows.length) return `<div class="empty">No companies registered yet. Go to <a href="#/companies">Companies</a>.</div>`;
-  return `<table><tr><th>company</th>${withDomain ? "<th>domain</th>" : ""}<th>status</th><th class="num">updates</th><th class="num">rows</th><th class="num">last local AUC</th><th>last seen</th></tr>
+  return `<table><tr><th>company</th>${withDomain ? "<th>domain</th>" : ""}<th>status</th><th class="num">updates</th><th class="num">rows</th><th class="num">last local AUC</th><th>last seen</th><th>training</th></tr>
   ${rows.map(c => `<tr><td><a href="#/company/${encodeURIComponent(c.company_id)}"><b>${esc(plain(c.name))}</b></a>${synPill(c)}<div class="muted mono">${esc(c.company_id)}</div></td>
    ${withDomain ? `<td><a href="#/domain/${c.domain}">${esc(OV && OV.domains[c.domain] ? short(OV.domains[c.domain].title) : c.domain)}</a></td>` : ""}
    <td>${statusPill(c)} ${c.flags ? `<span class="pill bad">${c.flags} flagged</span>` : ""}</td>
-   <td class="num">${c.updates}</td><td class="num">${fint(c.rows_contributed)}</td><td class="num">${f3(c.last_auc_after)}</td><td class="muted small">${esc(c.last_seen || "–")}</td></tr>`).join("")}</table>`;
+   <td class="num">${c.updates}</td><td class="num">${fint(c.rows_contributed)}</td><td class="num">${f3(c.last_auc_after)}</td><td class="muted small">${esc(c.last_seen || "–")}</td><td>${portalLink(c)}</td></tr>`).join("")}</table>`;
 }
 function gatePill(g) {
   if (!g) return '<span class="muted">–</span>';
@@ -119,7 +111,7 @@ function sidebar() {
   const h = location.hash || "#/";
   const a = (href, ic, txt, extra = "", match = null) => `<a href="${href}" class="${(match ? h.startsWith(match) : h === href) ? "active" : ""}"><span class="ic">${ic}</span><span class="nav-t">${txt}</span>${extra}</a>`;
   const dot = x => x.last_gate && !x.last_gate.accepted ? "bad" : x.pending ? "wait" : x.round ? "ok" : "";
-  $("side").innerHTML = `<div class="brand"><img class="logo" src="/demo-ui/assets/logo.svg" alt=""><div>Federated Host<small>platform owner</small></div></div>
+  $("side").innerHTML = `<div class="brand"><img class="logo" src="/demo-ui/assets/logo.svg" alt=""><div>Federated Host<small>anomaly detection platform</small></div></div>
     ${a("#/", "▦", "Overview")}${a("#/companies", "◎", "Companies", `<span class="badge">${OV.totals.companies}</span>`)}${a("#/activity", "≡", "Activity log")}
     <div class="sec">Domains</div>
     ${Object.entries(OV.domains).map(([d, x]) => a("#/domain/" + d, `<span class="dot ${dot(x)}"></span>`, short(x.title), `<span class="badge">r${x.round}</span>`, "#/domain/" + d)).join("")}
@@ -292,7 +284,7 @@ function renderDomain(d, tab, D) {
       ${card(`Round ${D.round} in progress`, `<div class="row small" style="justify-content:space-between;margin-bottom:6px"><span class="muted">${D.pending.length} of ${D.cfg.min_clients} updates received — merged automatically at ${D.cfg.min_clients}</span></div>
         <div class="bar mb"><div style="width:${Math.min(100, 100 * D.pending.length / Math.max(1, D.cfg.min_clients))}%"></div></div>
         ${D.members.length ? D.members.map(m => { const p = D.pending.find(x => x.company_id === m.company_id);
-          return `<div class="member"><div class="nm"><a href="#/company/${encodeURIComponent(m.company_id)}"><b>${esc(plain(m.name))}</b></a>${synPill(m)}<div class="small muted">${p ? `${fint(p.n_samples)} rows · update norm ${f3(p.update_norm)} · local AUC ${f3((p.metrics_after || {}).auc)} · ${esc(p.time)}` : m.last_login ? "has not submitted this round" : "has not signed in yet"}</div></div>${submitted.has(m.company_id) ? '<span class="pill info">submitted</span>' : m.disabled ? '<span class="pill bad">disabled</span>' : '<span class="pill">waiting</span>'}</div>`; }).join("") : '<div class="empty">no companies in this domain</div>'}`,
+          return `<div class="member"><div class="nm"><a href="#/company/${encodeURIComponent(m.company_id)}"><b>${esc(plain(m.name))}</b></a>${synPill(m)}<div class="small muted">${p ? `${fint(p.n_samples)} rows · update norm ${f3(p.update_norm)} · local AUC ${f3((p.metrics_after || {}).auc)} · ${esc(p.time)}` : m.last_login ? "has not submitted this round" : "has not signed in yet"}</div></div>${submitted.has(m.company_id) ? '<span class="pill info">submitted</span>' : m.disabled ? '<span class="pill bad">disabled</span>' : '<span class="pill">waiting</span>'}<span class="small">${portalLink(m)}</span></div>`; }).join("") : '<div class="empty">no companies in this domain</div>'}`,
         "Training happens in each company's own portal; the host only sees the update when it arrives.")}
       ${card("Validation gate", D.validation_available ? `${chartBox("cGate", "short")}<div class="small muted mt">Best published ${f3(D.validation_best)} · acceptance floor ${D.validation_best != null ? f3(D.validation_best - D.cfg.gate_tolerance) : "–"} · gate ${D.cfg.gate ? "ON" : "OFF"} · <a href="#/domain/${d}/gate">details</a></div>` : '<div class="empty">no platform validation data for this domain</div>',
         "AUC of each published model on the platform's labelled validation set")}
@@ -390,9 +382,9 @@ function renderCompany(cid, C) {
   const U = C.updates_detail;
   $("main").innerHTML = `<div class="crumbs"><a href="#/">Overview</a> / <a href="#/domain/${C.domain}">${short(C.domain_title)}</a> / Companies</div>
    <div class="top"><div><h1>${esc(plain(C.name))} ${synPill(C)} ${statusPill(C)}</h1><div class="sub"><span class="mono">${esc(C.company_id)}</span> · domain <a href="#/domain/${C.domain}">${esc(C.domain_title)}</a> · registered ${esc(C.registered)}</div></div>
-   <div class="row" style="flex-wrap:nowrap"><button class="ghost" id="rpw">Reset password</button><button class="danger" id="tog">${C.disabled ? "Enable" : "Disable"} account</button></div></div>
+   <div class="row" style="flex-wrap:nowrap">${C.portal_url ? `<a class="btn" href="${esc(C.portal_url)}" target="_blank" rel="noopener">Open company portal ↗</a>` : ""}<button class="ghost" id="rpw">Reset password</button><button class="danger" id="tog">${C.disabled ? "Enable" : "Disable"} account</button></div></div>
    <div id="cMsg"></div>
-   <div class="note mb">Training happens <b>on the company's own machine</b>, in its company portal: sign in → download model → prepare data → train → upload. The host only receives the weight update and summary metrics.</div>
+   <div class="note mb">Training happens <b>on the company's own machine</b>, in its company portal: sign in → download model → prepare data → train → upload. The host only receives the weight update and summary metrics.${C.portal_url ? ` In this demo the portal runs at <a href="${esc(C.portal_url)}" target="_blank" rel="noopener">${esc(C.portal_url)}</a>; the password is in data/demo_credentials.json.` : ""}</div>
    ${kpis([["updates", C.updates], ["rows contributed", fint(C.rows_contributed)], ["domain rounds", C.domain_rounds], ["participation", C.domain_rounds ? Math.round(100 * C.updates / C.domain_rounds) + "%" : "–"], ["last local AUC", f3(C.last_auc_after)], ["flagged updates", C.flags]])}
    <div class="grid g2 mb">${card("AUC on own held-out data", U.length ? chartBox("k1") : '<div class="empty">no merged updates yet</div>', "Reported by the company: the global model as received vs after its local training")}
     ${card("Update norm and agreement", U.length ? chartBox("k2") : '<div class="empty">no merged updates yet</div>', "Size of each update and its cosine similarity with the merged update")}</div>
@@ -408,7 +400,7 @@ function renderCompany(cid, C) {
 
 // ---------- companies ----------
 function renderCompanies() {
-  $("main").innerHTML = `<div class="top"><div><h1>Companies</h1><div class="sub">Register a company into a domain. It signs in with these credentials, gets its own dashboard and receives that domain's model.</div></div></div>
+  $("main").innerHTML = `<div class="top"><div><h1>Companies</h1><div class="sub">Register a company into a domain. It signs in from its own portal with these credentials and receives that domain's model.</div></div></div>
   ${card("Register a company", `<div class="row"><div class="field"><label>Company name</label><input id="regName" placeholder="e.g. Nordic Labs" style="width:220px"></div>
    <div class="field"><label>Domain</label><select id="regDom">${Object.entries(OV.domains).map(([d, x]) => `<option value="${d}">${esc(x.title)}</option>`).join("")}</select></div>
    <div class="field"><label>Company id (optional)</label><input id="regId" placeholder="auto from name"></div><button id="regBtn">Register</button></div><div id="regMsg"></div>`, "", "mb")}
@@ -429,7 +421,7 @@ const GUIDE = [
   {title: "Welcome to the host console", text: "You run the federation from here. Companies train on their own machines; you see their weight updates and scores, never their data."},
   {sel: "#netCard", title: "The whole federation at a glance", text: "Companies on the left send updates to the host, which publishes one shared model per domain on the right. Dots move along the lines as things happen."},
   {sel: ".domgrid", title: "One card per domain", text: "See the current round, how many updates are in and how good the published model is. Open a card for the details."},
-  {sel: '.side a[href="#/companies"]', title: "Add companies here", text: "Register a company and hand over the id and password it shows you. That account opens the company's own dashboard, never this one."},
+  {sel: '.side a[href="#/companies"]', title: "Add companies here", text: "Register a company and hand over the id and password it shows you. In this demo, \"open portal\" in the company list takes you to that company's own page."},
   {sel: '.side a[href="#/activity"]', title: "Everything is logged", text: "Sign-ins, updates, merges and rejected models are all listed here. You can replay this guide from the menu."},
 ];
 async function guide(force) {

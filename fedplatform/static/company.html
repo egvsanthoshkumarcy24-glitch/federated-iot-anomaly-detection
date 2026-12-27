@@ -9,37 +9,13 @@
 <link rel="apple-touch-icon" href="/demo-ui/assets/icon-180.png">
 <link rel="preload" href="/demo-ui/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/demo-ui/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/styles.css?v=11">
+<link rel="stylesheet" href="/static/styles.css?v=12">
 <script src="/static/chart.umd.min.js"></script>
-<script src="/demo-ui/ui.js?v=11"></script>
-<script src="/static/theme.js?v=11"></script>
+<script src="/demo-ui/ui.js?v=12"></script>
+<script src="/static/theme.js?v=12"></script>
 </head>
 <body>
-<div id="login" class="auth" style="display:none">
-  <section class="pitch">
-    <div class="pitch-brand"><img src="/demo-ui/assets/logo.svg" alt="" width="40" height="40"><span>Federated IoT<small>Company portal</small></span></div>
-    <h1 id="loginName">Company portal</h1>
-    <p>This portal runs on your own machine. Your data, labels and alert threshold never leave it.</p>
-    <ul>
-      <li><span class="k">1</span><div><b>Get the shared model</b><br><span class="small">already trained for your field</span></div></li>
-      <li><span class="k">2</span><div><b>Train it on your data</b><br><span class="small">here, with settings picked for you</span></div></li>
-      <li><span class="k">3</span><div><b>Send only the update</b><br><span class="small">everyone's model gets better</span></div></li>
-    </ul>
-  </section>
-  <section class="form">
-    <form class="card" id="loginForm">
-      <h2>Sign in</h2>
-      <p class="sub small">Use the account the platform owner gave you.</p>
-      <div class="field mt"><label for="cid">Company id</label><input id="cid" name="username" autocomplete="username" required></div>
-      <div class="field mt"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required></div>
-      <details class="mt"><summary>Connection</summary><div class="field mt"><label for="srv">Host address</label><input id="srv" required></div></details>
-      <button id="loginBtn" class="big mt">Sign in</button>
-      <div id="m1"></div>
-    </form>
-  </section>
-</div>
-<div id="app" style="display:none">
-<header class="company-bar"><div class="brand"><img class="brand-mark" src="/demo-ui/assets/logo.svg" alt="" width="34" height="34"><div><strong>Federated IoT</strong><small>Company portal</small></div></div><div class="row bar-actions"><span class="small muted">Runs on this machine</span><button class="ghost" id="guideBtn">Guide</button><button class="ghost" id="logoutBtn">Sign out</button></div></header>
+<header class="company-bar"><div class="brand"><img class="brand-mark" src="/demo-ui/assets/logo.svg" alt="" width="34" height="34"><div><strong>Federated IoT</strong><small>Company portal</small></div></div><div class="row bar-actions"><span class="small muted">Runs on this machine</span><button class="ghost" id="guideBtn">Guide</button></div></header>
 <div class="portal">
   <header class="portal-head">
     <div class="who"><div class="avatar" id="avatar">·</div><div><h1 id="cname" style="margin:0">Company portal</h1><div class="sub small" id="cdomain"></div></div></div>
@@ -59,17 +35,28 @@
     <aside class="card stepper" id="stepper"></aside>
 
     <div>
-      <section class="card stepcard mb" id="s2">
-        <div class="sh"><h2><span class="num">1</span>Get the domain model</h2><div class="summary" id="sum2"></div></div>
+      <section class="card stepcard mb" id="s1">
+        <div class="sh"><h2><span class="num">1</span>Sign in to the federation host</h2><div class="summary" id="sum1"></div></div>
         <div class="body">
-          <div id="fed" class="sub">Loading…</div>
+          <div class="row"><div class="field"><label for="srv">Host URL</label><input id="srv" value="http://127.0.0.1:8100" size="26"></div>
+            <div class="field"><label for="cid">Company id</label><input id="cid" size="18"></div>
+            <div class="field"><label for="pw">Password</label><input id="pw" type="password" size="16"></div>
+            <button id="loginBtn">Sign in</button></div>
+          <div id="m1"></div>
+        </div>
+      </section>
+
+      <section class="card stepcard mb" id="s2">
+        <div class="sh"><h2><span class="num">2</span>Get the domain model</h2><div class="summary" id="sum2"></div></div>
+        <div class="body">
+          <div id="fed" class="sub">Sign in first.</div>
           <div class="mt"><button id="dlBtn" disabled>Download current global model</button></div>
           <div id="m2"></div><div id="card" class="mt"></div>
         </div>
       </section>
 
       <section class="card stepcard mb" id="s3">
-        <div class="sh"><h2><span class="num">2</span>Prepare your local data</h2><div class="summary" id="sum3"></div></div>
+        <div class="sh"><h2><span class="num">3</span>Prepare your local data</h2><div class="summary" id="sum3"></div></div>
         <div class="body">
           <div class="sub" id="folder"></div>
           <div class="mt row"><button id="prepBtn">Prepare data locally</button><button class="ghost" id="prepForce">Re-featurize raw files</button></div>
@@ -78,7 +65,7 @@
       </section>
 
       <section class="card stepcard mb" id="s4">
-        <div class="sh"><h2><span class="num">3</span>Train on your machine</h2><div class="summary" id="sum4"></div></div>
+        <div class="sh"><h2><span class="num">4</span>Train on your machine</h2><div class="summary" id="sum4"></div></div>
         <div class="body">
           <div class="row"><button id="trainAuto" class="big" disabled>Train with automatic settings</button>
             <span class="sub small">Settings are chosen on this machine, from your normal data only.</span></div>
@@ -102,7 +89,7 @@
       </section>
 
       <section class="card stepcard mb" id="s5">
-        <div class="sh"><h2><span class="num">4</span>Send the update to the host</h2><div class="summary" id="sum5"></div></div>
+        <div class="sh"><h2><span class="num">5</span>Send the update to the host</h2><div class="summary" id="sum5"></div></div>
         <div class="body">
           <div id="send" class="sub">Train first.</div>
           <div class="flight" id="flight"><div class="end me"><div class="ico">🏭</div>this machine</div><div class="lane"></div><div class="pkt">Δ</div><div class="ring"></div><div class="end host"><div class="ico">◆</div>federation host</div></div>
@@ -111,8 +98,8 @@
         </div>
       </section>
 
-      <section class="card mb" id="linkCard"><h2>Federation link</h2><div class="desc" id="topoSub">Your place in the current round</div>
-        <div class="flow-diagram" id="flow"></div></section>
+      <section class="card mb" id="linkCard"><h2>Federation link</h2><div class="desc" id="topoSub">Sign in to see your place in the current round</div>
+        <div class="flow-diagram" id="flow"><div class="empty">not signed in</div></div></section>
 
       <div class="grid g2">
         <div class="card" id="roundsCard"><h2>My rounds</h2><div class="desc">Quality of each global model I received, after my training, and my weight in the merge</div><div class="chart"><canvas id="cHist2"></canvas></div><div id="noRounds" class="empty">no merged rounds yet</div></div>
@@ -121,9 +108,8 @@
     </div>
   </div>
 </div>
-</div>
-<script src="/static/motion.js?v=11"></script>
-<script src="/static/tour.js?v=11"></script>
-<script src="/static/company.js?v=11"></script>
+<script src="/static/motion.js?v=12"></script>
+<script src="/static/tour.js?v=12"></script>
+<script src="/static/company.js?v=12"></script>
 </body>
 </html>

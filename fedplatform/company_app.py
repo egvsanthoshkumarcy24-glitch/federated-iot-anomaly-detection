@@ -9,15 +9,13 @@ Autopilot (/api/autopilot) does all of that by itself, with settings chosen on t
 from __future__ import annotations
 
 import argparse
-import os
-import secrets
 import threading
 import time
 import traceback
 from pathlib import Path
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -39,10 +37,6 @@ class LoginReq(BaseModel):
     password: str = Field(..., min_length=1)
 
 
-class HandoffReq(BaseModel):
-    code: str = Field(..., min_length=1)
-
-
 class AutopilotReq(BaseModel):
     enabled: bool
     rounds: int | None = Field(None, ge=1, le=1000)   # None = every round until switched off
@@ -57,14 +51,8 @@ class TrainReq(BaseModel):
     dp_noise: float = Field(0.0, ge=0, le=10)
 
 
-OPEN_API = ("/api/login", "/api/handoff", "/api/session")      # usable before signing in
-
-
-def create_company_app(company_dir: str | Path, http=None, server: str | None = None,
-                       portal_url: str | None = None) -> FastAPI:
-    """server: the host this portal belongs to. portal_url: this portal's own address (told to the host at sign-in).
-    `http` lets tests inject an httpx-compatible client bound to an in-process host."""
-    server = server or os.environ.get("FED_HOST_URL") or "http://127.0.0.1:8100"
+def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
+    """`http` lets tests inject an httpx-compatible client bound to an in-process host."""
     ws = Workspace(company_dir)
     S: dict = {"host": None, "server": None, "login": None, "me": None, "global": None, "before": None,
                "trained": None, "data_summary": None, "log": [], "job": None, "tuned": None,
@@ -73,16 +61,6 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     app = FastAPI(title=f"Company portal - {ws.info['name']}", default_response_class=SafeJSONResponse)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     mount_shared_ui(app)
-    # Browser sessions of this portal. Browsers share cookies between ports, so the name carries the company id.
-    sessions: set[str] = set()
-    cookie = f"portal_{ws.info['company_id']}"
-
-    @app.middleware("http")
-    async def signed_in_only(request: Request, call_next):
-        p = request.url.path
-        if p.startswith("/api/") and p not in OPEN_API and request.cookies.get(cookie) not in sessions:
-            return SafeJSONResponse({"detail": "please sign in"}, status_code=401)
-        return await call_next(request)
 
     def host_call(fn):
         try:
@@ -119,51 +97,20 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             threading.Thread(target=target, daemon=True).start()
         return {"started": kind}
 
-    def enter(host: HostClient, j: dict, address: str, response: Response) -> dict:
-        """Common end of both sign-in ways: only this company's own account may open this portal."""
-        if j["company_id"] != ws.info["company_id"]:
-            raise HTTPException(403, f"this is the portal of {ws.info['name']}; the account {j['company_id']} belongs to "
-                                     "another company")
+    @app.post("/api/login")
+    def login(req: LoginReq):
+        host = HostClient(req.server, http=http)
+        j = host_call(lambda: host.login(req.company_id, req.password))
         if j["domain"] != ws.domain:
             raise HTTPException(400, f"this company folder holds {ws.domain} data but the account is in {j['domain']}")
-        same = S["host"] is not None and S["server"] == address
-        if not same:                # first sign-in or another host: nothing from before applies
-            if S["server"] and S["server"] != address:
-                S["log"] = []
-            S["auto"].update(enabled=False, stage="off", message="", error=None)
-            S["global"] = S["trained"] = S["before"] = S["tuned"] = None
-        S.update(host=host, server=address, login=j)
+        prev = S["login"]
+        if prev and (prev.get("company_id") != j.get("company_id") or S["server"] != req.server):
+            S["log"] = []   # another account or host: the earlier upload log no longer applies
+        S.update(host=host, server=req.server, login=j)
+        S["auto"].update(enabled=False, stage="off", message="", error=None)
+        S["global"] = S["trained"] = S["before"] = S["tuned"] = None
         S["me"] = host_call(host.me)
-        tok = secrets.token_urlsafe(24)
-        sessions.add(tok)
-        response.set_cookie(cookie, tok, httponly=True, samesite="strict", path="/")
         return S["me"]
-
-    @app.post("/api/login")
-    def login(req: LoginReq, response: Response):
-        host = HostClient(req.server, http=http)
-        j = host_call(lambda: host.login(req.company_id.strip(), req.password, portal_url))
-        return enter(host, j, req.server, response)
-
-    @app.post("/api/handoff")
-    def handoff(req: HandoffReq, response: Response):
-        """Sign-in that started on the host's page. The code is only ever sent to this portal's configured host."""
-        host = HostClient(server, http=http)
-        return enter(host, host_call(lambda: host.handoff(req.code)), server, response)
-
-    @app.post("/api/logout")
-    def logout(request: Request, response: Response):
-        sessions.discard(request.cookies.get(cookie))
-        response.delete_cookie(cookie, path="/")
-        if not sessions:                                   # nobody left: stop working on the company's behalf
-            S["auto"].update(enabled=False, stage="off", message="", error=None)
-            S["host"] = S["me"] = None
-        return {"signed_in": False}
-
-    @app.get("/api/session")
-    def session(request: Request):
-        return {"signed_in": request.cookies.get(cookie) in sessions, "server": server,
-                "company": {k: ws.info.get(k) for k in ("company_id", "name", "domain")}}
 
     @app.post("/api/refresh")
     def refresh():
@@ -373,21 +320,19 @@ def main():
     ap = argparse.ArgumentParser(description="Company portal (local)")
     ap.add_argument("--company-dir", help="this company's folder (company.json + raw/)")
     ap.add_argument("--port", type=int, default=8200)
-    ap.add_argument("--server", help="address of the federation host (default: FED_HOST_URL or http://127.0.0.1:8100)")
     ap.add_argument("--multi", nargs="*", metavar="DIR=PORT",
                     help="one-laptop demo: serve several company portals from one process (separate state per company)")
     a = ap.parse_args()
     if not a.multi:
         if not a.company_dir:
             ap.error("--company-dir is required")
-        uvicorn.run(create_company_app(a.company_dir, server=a.server, portal_url=f"http://127.0.0.1:{a.port}"), host="127.0.0.1", port=a.port, log_level="warning")
+        uvicorn.run(create_company_app(a.company_dir), host="127.0.0.1", port=a.port, log_level="warning")
         return
     servers = []
     for spec in a.multi:
         folder, _, port = spec.rpartition("=")
-        srv = uvicorn.Server(uvicorn.Config(
-            create_company_app(folder, server=a.server, portal_url=f"http://127.0.0.1:{int(port)}"),
-            host="127.0.0.1", port=int(port), log_level="warning"))
+        srv = uvicorn.Server(uvicorn.Config(create_company_app(folder), host="127.0.0.1", port=int(port),
+                                            log_level="warning"))
         srv.install_signal_handlers = lambda: None
         t = threading.Thread(target=srv.run, daemon=True)
         t.start()

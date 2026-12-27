@@ -142,15 +142,8 @@ class HostClient:
             raise HostError(r.status_code, str(msg))
         return r.json()
 
-    def login(self, company_id: str, password: str, portal_url: str | None = None) -> dict:
-        j = self._check(self.http.post("/api/v1/login", json={"company_id": company_id, "password": password,
-                                                              "portal_url": portal_url}))
-        self.token = j["token"]
-        return j
-
-    def handoff(self, code: str) -> dict:
-        """Finish a sign-in that started on the host's sign-in page (one-time code)."""
-        j = self._check(self.http.post("/api/v1/handoff", json={"code": code}))
+    def login(self, company_id: str, password: str) -> dict:
+        j = self._check(self.http.post("/api/v1/login", json={"company_id": company_id, "password": password}))
         self.token = j["token"]
         return j
 

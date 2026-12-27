@@ -348,8 +348,11 @@ label{color:var(--muted);font-size:12.5px}
 .toast .tt{color:#a9b0a5}
 
 /* sign-in page and live network: ink background with green light (live-demo palette) */
-.pitch-brand{display:flex;align-items:center;gap:12px;margin-bottom:34px;color:var(--ink);font-weight:800;font-size:17px;letter-spacing:-.02em}
-.pitch-brand img{border-radius:11px}.pitch-brand small{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.auth .pitch{background:linear-gradient(120deg,#0f130e,#1b2a12,#142010,#0f130e);background-size:300% 300%}
+.auth .pitch li .k{background:#ffffff12;color:var(--green)}
+.auth .doms span{background:#ffffff10;border-color:#ffffff1c}
+.pitch-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.pitch-brand img{border-radius:11px}.pitch-brand small{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#9fb08f;margin-top:2px}
 
 /* company portal */
 .company-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -537,12 +540,6 @@ td{vertical-align:middle}td .pill+.pill{margin-left:4px}td .muted.mono{margin-to
 .chosen{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-2)}.chosen details{margin-top:8px}.chosen table{background:#fff}
 summary{cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:13px}.adv{border-top:1px solid var(--line);padding-top:12px}
 
-/* ---------- sign-in page (host and company portal) ---------- */
-.auth .pitch{background:#fff;color:var(--ink2);border-right:1px solid var(--line);animation:none}
-.auth .pitch h1{color:var(--ink);font-size:32px;line-height:1.2;max-width:15em}.auth .pitch p{color:var(--muted);font-size:15px;max-width:44ch}
-.auth .pitch li{color:var(--ink2)}.auth .pitch li .k{background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:13px}.auth .pitch li .small{color:var(--muted)}
-.auth .doms span{background:var(--surface-2);border-color:var(--line);color:var(--muted)}
-.auth .form h2{font-size:20px;margin-bottom:4px}.auth .form p{margin:0}.auth .form button.big{width:100%;justify-content:center;margin-top:20px}.auth .form input{width:100%}
 .bar-actions{align-items:center;gap:10px 16px}.bar-actions button{padding:7px 14px;font-size:13px}
 
 /* ---------- first-visit guide ---------- */
