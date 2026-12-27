@@ -36,7 +36,7 @@ function mkChart(id, cfg) {
 // ---------- sign-in: here, or handed over from the host's sign-in page (#handoff=one-time code) ----------
 let timer = null;
 function showLogin(note = "", kind = "info") {
-  clearInterval(timer); timer = null; S = null;
+  Tour.end(); clearInterval(timer); timer = null; S = null;
   $("app").style.display = "none"; $("login").style.display = ""; msg("m1", note, kind);
 }
 function showApp() {
@@ -44,7 +44,7 @@ function showApp() {
   document.querySelector(".portal").classList.add("enter");
   document.querySelectorAll(".portal .card").forEach((el, i) => el.style.setProperty("--i", i));
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) refresh(); }, 1500);
-  return refresh();
+  return refresh().then(() => { setTimeout(() => guide(false), 900); });
 }
 $("loginForm").onsubmit = async ev => {
   ev.preventDefault(); $("loginBtn").disabled = true;
@@ -53,6 +53,19 @@ $("loginForm").onsubmit = async ev => {
   $("loginBtn").disabled = false;
 };
 $("logoutBtn").onclick = async () => { try { await api("/api/logout", {}); } catch (e) { /* already signed out */ } showLogin("You are signed out."); };
+// ---------- first-visit guide ----------
+function guide(force) {
+  if (!S) return;
+  const name = esc(plain(S.company.name)), steps = [
+    {title: `Welcome, ${name}`, text: "This portal trains a shared fault-detection model on your data. It runs on your machine, so your data stays here."},
+    {sel: "#auto", title: "Easiest way: Autopilot", text: "One click runs a whole round: it prepares your data, picks the training settings, trains and sends the update. Switch on \"Join every new round\" to stop thinking about it."},
+    {sel: "#stepper", title: "Or go step by step", text: "The same round in four steps, in case you want to look at each one. The highlighted step is what comes next."},
+    {sel: "#linkCard", title: "What leaves your machine", text: "Only the weight update, your row count and summary scores. This picture shows where your update is in the current round."},
+    {sel: "#roundsCard", title: "See what you gain", text: "After each round you can compare the shared model with your own training here.", action: S.auto && !S.auto.enabled && !(S.me && S.me.submitted_this_round) ? ["Run my first round", () => { scrollTo({top: 0, behavior: "smooth"}); autopilot(true, 1); }] : null}];
+  Tour[force ? "start" : "first"](steps, "tour:" + S.company.company_id);
+}
+$("guideBtn").onclick = () => guide(true);
+
 async function boot() {
   const code = (location.hash.match(/^#handoff=(.+)$/) || [])[1];
   if (code) history.replaceState(null, "", location.pathname);          // one-time code: keep it out of the history
@@ -205,7 +218,7 @@ function render() {
     if (ds.length) mkChart("cRoc", {type: "scatter", data: {datasets: ds}, options: {scales: {x: {min: 0, max: 1, title: {display: true, text: "false positive rate"}}, y: {min: 0, max: 1, title: {display: true, text: "true positive rate"}}}}});
     const h = (a || b).hist;
     if (h) mkChart("cHist", {type: "bar", data: {labels: h.edges.slice(0, -1).map(e => e.toFixed(1)), datasets: [{label: "normal", data: h.normal, backgroundColor: Theme.C.greenLight + "cc"}, {label: "anomaly", data: h.anomaly, backgroundColor: Theme.C.orange + "bb"}]},
-      options: {scales: {x: {title: {display: true, text: "log10 anomaly score (" + (a ? "after training" : "global model") + ")"}, ticks: {maxTicksLimit: 8}}, y: {type: "logarithmic"}}}});
+      options: {scales: {x: {title: {display: true, text: "log10 anomaly score (" + (a ? "after training" : "global model") + ")"}, ticks: {maxTicksLimit: 8}}, y: {type: "logarithmic", title: {display: true, text: "rows"}, ticks: {callback: v => Number.isInteger(Math.log10(v)) ? v.toLocaleString() : ""}}}}});
   }
   const t = s.trained;
   setHTML("send", t ? `<div class="kv"><div>what is sent</div><div>weight delta (${f3(t.delta_norm)} L2 norm${t.params.dp_clip ? `, DP clip ${t.params.dp_clip}, noise ×${t.params.dp_noise}` : ""}), training row count ${fint(s.data && s.data.train_rows)}, AUC / PR-AUC / recall / FPR before and after</div>
@@ -219,7 +232,7 @@ function render() {
     mkChart("cHist2", {type: "line", data: {labels: U.map(u => "r" + u.round), datasets: [
       {label: "global model AUC (received)", data: U.map(u => (u.metrics_before || {}).auc ?? null), borderColor: Theme.C.grey, tension: .35},
       {label: "after my local training", data: U.map(u => (u.metrics_after || {}).auc ?? null), borderColor: Theme.C.green, tension: .35},
-      {label: "my FedAvg weight", data: U.map(u => u.weight), borderColor: Theme.C.blue, borderDash: [5, 4], tension: .35}]}, options: {scales: {y: {suggestedMin: 0, suggestedMax: 1}}}});
+      {label: "my FedAvg weight", data: U.map(u => u.weight), borderColor: Theme.C.blue, borderDash: [5, 4], tension: .35}]}, options: {scales: {x: {offset: U.length === 1}, y: {suggestedMin: 0, suggestedMax: 1}}}});
   }
 }
 

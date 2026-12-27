@@ -27,7 +27,7 @@ async function api(path, opts = {}) {
   return j;
 }
 function logout() {
-  sessionStorage.removeItem("hostToken"); TOKEN = null; clearInterval(timer);
+  Tour.end(); sessionStorage.removeItem("hostToken"); TOKEN = null; clearInterval(timer);
   $("app").style.display = "none"; $("login").style.display = ""; loginPage();
 }
 async function loginPage() {
@@ -46,7 +46,12 @@ $("loginForm").onsubmit = async ev => {
     const j = await r.json(); if (!r.ok) throw new Error(errText(j, "sign-in failed"));
     $("pw").value = "";
     if (j.role === "admin") { TOKEN = j.token; sessionStorage.setItem("hostToken", TOKEN); start(); }
-    else if (j.redirect) { say(`Opening the portal of <b>${esc(j.name)}</b>…`, "info"); location.href = j.redirect; }
+    else if (j.redirect) {
+      say(`Opening the portal of <b>${esc(j.name)}</b>…`, "info");
+      const up = await fetch(j.redirect.split("#")[0], {mode: "no-cors", signal: AbortSignal.timeout(4000)}).then(() => true, () => false);
+      if (up) location.href = j.redirect;
+      else say(`The portal of <b>${esc(j.name)}</b> is not running. Start it on the company's machine, then sign in again:<br><code>python run.py company ${esc(j.company_id)}</code>`, "warn");
+    }
     else say(`Hello <b>${esc(j.name)}</b>. Your data stays on your own machine, so your dashboard runs there too. Start your company app and sign in on the address it prints.`, "info");
   } catch (e) { say(esc(e.message)); }
   $("loginBtn").disabled = false;
@@ -118,7 +123,7 @@ function sidebar() {
     ${a("#/", "▦", "Overview")}${a("#/companies", "◎", "Companies", `<span class="badge">${OV.totals.companies}</span>`)}${a("#/activity", "≡", "Activity log")}
     <div class="sec">Domains</div>
     ${Object.entries(OV.domains).map(([d, x]) => a("#/domain/" + d, `<span class="dot ${dot(x)}"></span>`, short(x.title), `<span class="badge">r${x.round}</span>`, "#/domain/" + d)).join("")}
-    <div class="sec">Session</div><a href="#" onclick="logout();return false"><span class="ic">⎋</span>Sign out</a>
+    <div class="sec">Session</div><a href="#" onclick="guide(true);return false"><span class="ic">?</span><span class="nav-t">Guide</span></a><a href="#" onclick="logout();return false"><span class="ic">⎋</span>Sign out</a>
     <div class="foot"><span class="dotlive"></span> live · refreshes every 3 s<br>host stores weights and update metadata only</div>`;
 }
 function route() {
@@ -215,7 +220,7 @@ function renderOverview() {
   <div class="card mb" id="netCard"><div class="cardhead"><div><h2>Live federation network</h2><div class="desc">Every company trains locally; only weight updates travel to the host</div></div>
     <div class="legend"><span><i style="background:#e5833a"></i>weight update</span><span><i style="background:#3d7ea6"></i>model download</span><span><i style="background:#6ea72e"></i>published</span><span><i style="background:#d9503c"></i>gate rejected</span></div></div>
     <div class="flow-diagram fedmap" id="netSlot"></div></div>
-  <div class="grid g4 mb">${Object.entries(D).map(([d, x]) => {
+  <div class="grid g4 mb domgrid">${Object.entries(D).map(([d, x]) => {
     const v = x.validation_trend || [], vNow = [...v].reverse().find(a => a != null);
     return `<div class="card domcard lift" onclick="location.hash='#/domain/${d}'">
      <div><div class="t">${short(x.title)}</div><div class="ds">${esc(x.dataset)}</div></div>
@@ -419,10 +424,23 @@ function renderCompanies() {
   };
 }
 
+// ---------- first-visit guide ----------
+const GUIDE = [
+  {title: "Welcome to the host console", text: "You run the federation from here. Companies train on their own machines; you see their weight updates and scores, never their data."},
+  {sel: "#netCard", title: "The whole federation at a glance", text: "Companies on the left send updates to the host, which publishes one shared model per domain on the right. Dots move along the lines as things happen."},
+  {sel: ".domgrid", title: "One card per domain", text: "See the current round, how many updates are in and how good the published model is. Open a card for the details."},
+  {sel: '.side a[href="#/companies"]', title: "Add companies here", text: "Register a company and hand over the id and password it shows you. That account opens the company's own dashboard, never this one."},
+  {sel: '.side a[href="#/activity"]', title: "Everything is logged", text: "Sign-ins, updates, merges and rejected models are all listed here. You can replay this guide from the menu."},
+];
+async function guide(force) {
+  if (force) { if ((location.hash || "#/") !== "#/") location.hash = "#/"; await render(true); Tour.start(GUIDE, "tour:admin"); }
+  else if (route().page === "overview") Tour.first(GUIDE, "tour:admin");
+}
+
 // ---------- start ----------
 function start() {
   $("login").style.display = "none"; $("app").style.display = "";
-  lastSig = null; render(true); clearInterval(timer);
+  lastSig = null; render(true).then(() => { if (TOKEN) setTimeout(guide, 900); }); clearInterval(timer);
   timer = setInterval(() => { if (!document.hidden && lastSig !== "hold") render(); }, 3000);
 }
 window.addEventListener("hashchange", () => { lastSig = null; window.scrollTo(0, 0); render(true); });

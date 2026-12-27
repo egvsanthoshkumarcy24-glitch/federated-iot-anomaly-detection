@@ -544,3 +544,12 @@ summary{cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:13px}.a
 .auth .doms span{background:var(--surface-2);border-color:var(--line);color:var(--muted)}
 .auth .form h2{font-size:20px;margin-bottom:4px}.auth .form p{margin:0}.auth .form button.big{width:100%;justify-content:center;margin-top:20px}.auth .form input{width:100%}
 .bar-actions{align-items:center;gap:10px 16px}.bar-actions button{padding:7px 14px;font-size:13px}
+
+/* ---------- first-visit guide ---------- */
+.tour-box{position:fixed;z-index:70;border-radius:22px;box-shadow:0 0 0 9999px rgba(20,24,19,.5);outline:2px solid var(--green);pointer-events:none;transition:left .25s var(--ease),top .25s var(--ease),width .25s var(--ease),height .25s var(--ease)}
+.tour-card{position:fixed;z-index:71;width:min(380px,calc(100vw - 24px));background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 20px 50px rgba(20,24,19,.3)}
+.tour-card h2{margin:4px 0 6px;font-size:17px}.tour-card p{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
+.tour-n{font:600 11px var(--mono);color:var(--muted)}.tour-b{display:flex;gap:8px;margin-top:18px}.tour-b span{flex:1}
+.msg code{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.flow-diagram .fd-head>strong{-webkit-line-clamp:3}#log table{min-width:0}#log th,#log td{padding:8px 6px}
+.stepper .st:not(:has(+ .st))::after{display:none}.stepcard .body>.row{align-items:center}.stepcard .adv .row{align-items:flex-end}

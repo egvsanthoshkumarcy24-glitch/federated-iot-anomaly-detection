@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="/demo-ui/assets/icon-180.png">
 <link rel="preload" href="/demo-ui/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/demo-ui/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/styles.css?v=10">
+<link rel="stylesheet" href="/static/styles.css?v=11">
 <script src="/static/chart.umd.min.js"></script>
-<script src="/demo-ui/ui.js?v=10"></script>
-<script src="/static/theme.js?v=10"></script>
+<script src="/demo-ui/ui.js?v=11"></script>
+<script src="/static/theme.js?v=11"></script>
 </head>
 <body>
 <div id="login" class="auth" style="display:none">
@@ -39,7 +39,7 @@
   </section>
 </div>
 <div id="app" style="display:none">
-<header class="company-bar"><div class="brand"><img class="brand-mark" src="/demo-ui/assets/logo.svg" alt="" width="34" height="34"><div><strong>Federated IoT</strong><small>Company portal</small></div></div><div class="row bar-actions"><span class="small muted">Runs on this machine</span><button class="ghost" id="logoutBtn">Sign out</button></div></header>
+<header class="company-bar"><div class="brand"><img class="brand-mark" src="/demo-ui/assets/logo.svg" alt="" width="34" height="34"><div><strong>Federated IoT</strong><small>Company portal</small></div></div><div class="row bar-actions"><span class="small muted">Runs on this machine</span><button class="ghost" id="guideBtn">Guide</button><button class="ghost" id="logoutBtn">Sign out</button></div></header>
 <div class="portal">
   <header class="portal-head">
     <div class="who"><div class="avatar" id="avatar">·</div><div><h1 id="cname" style="margin:0">Company portal</h1><div class="sub small" id="cdomain"></div></div></div>
@@ -111,18 +111,19 @@
         </div>
       </section>
 
-      <section class="card mb"><h2>Federation link</h2><div class="desc" id="topoSub">Your place in the current round</div>
+      <section class="card mb" id="linkCard"><h2>Federation link</h2><div class="desc" id="topoSub">Your place in the current round</div>
         <div class="flow-diagram" id="flow"></div></section>
 
       <div class="grid g2">
-        <div class="card"><h2>My rounds</h2><div class="desc">Quality of each global model I received, after my training, and my weight in the merge</div><div class="chart"><canvas id="cHist2"></canvas></div><div id="noRounds" class="empty">no merged rounds yet</div></div>
+        <div class="card" id="roundsCard"><h2>My rounds</h2><div class="desc">Quality of each global model I received, after my training, and my weight in the merge</div><div class="chart"><canvas id="cHist2"></canvas></div><div id="noRounds" class="empty">no merged rounds yet</div></div>
         <div class="card"><h2>Upload log</h2><div class="tablewrap" id="log"></div></div>
       </div>
     </div>
   </div>
 </div>
 </div>
-<script src="/static/motion.js?v=10"></script>
-<script src="/static/company.js?v=10"></script>
+<script src="/static/motion.js?v=11"></script>
+<script src="/static/tour.js?v=11"></script>
+<script src="/static/company.js?v=11"></script>
 </body>
 </html>
