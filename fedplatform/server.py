@@ -584,6 +584,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             save()
             lg = dom["history"][-1].get("gate") if dom["history"] else None
             return {"domain": d, "round": dom["round"], "init": dom["init"], "card": card(d),
+                    "public_scale": validator.scale(d) if hasattr(validator, "scale") else None,
                     "federation": dom["created"], "personal": personal_of(d, dom["cfg"]),
                     "last_round_gate": {"accepted": lg["accepted"], "reason": lg["reason"]} if lg else None,
                     "weights_b64": M.pack(load_w(d, dom["round"])), "secure": is_secure(d),

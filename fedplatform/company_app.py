@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import autotune
 from . import model as M
+from . import privacy as P
 from .client import HostClient, HostError, Workspace, privatize, recommended_local, send_securely, update_of
 from .server import SafeJSONResponse, mount_shared_ui
 
@@ -46,6 +47,12 @@ class HandoffReq(BaseModel):
 class AutopilotReq(BaseModel):
     enabled: bool
     rounds: int | None = Field(None, ge=1, le=1000)   # None = every round until switched off
+
+
+class PrivacyReq(BaseModel):
+    enabled: bool
+    epsilon: float = Field(4.0, ge=0.1, le=50)
+    rounds: int = Field(20, ge=1, le=500)
 
 
 class TrainReq(BaseModel):
@@ -214,10 +221,31 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     def g_domain() -> str:
         return S["global"].get("domain") or ws.domain
 
+    def do_train_private(j, g: dict, rec: dict) -> dict:
+        j.update(stage="training", epochs=rec["epochs"])
+        t = time.time()
+        new, params = ws.train_private(S["start"], g, lambda e: j["progress"].append({"epoch": e, "loss": None}))
+        delta = update_of(new, g)
+        S["trained"] = {"round": g["round"], "weights": new, "delta": delta, "losses": [None], "after": ws.evaluate(new, detail=True),
+                        "params": {**params, "dp_clip": None, "dp_noise": 0.0}, "seconds": round(time.time() - t, 2),
+                        "uploaded": False, "delta_norm": M.norm(delta), "tuning": None, "private": True}
+        return {"delta_norm": M.norm(delta)}
+
+    def privacy_state() -> dict:
+        led, n = ws.ledger, len(ws.data.x_train) if ws.data is not None else None
+        ep = recommended_local(S["global"].get("card"), S["global"].get("personal"))["epochs"] if S["global"] else None
+        return {"enabled": led.enabled, "epsilon": led.d["epsilon"], "delta": led.d["delta"], "rounds": led.d["rounds"],
+                "spent": led.spent, "rounds_done": sum(e["what"] == "training" for e in led.d["spent"]),
+                "unprotected": led.d["unprotected"], "ready": bool(n and ep),
+                "available": bool(S["global"] and S["global"].get("public_scale")),
+                "rounds_left": led.rounds_left(n, ep) if led.enabled and n and ep else None}
+
     def do_train(j, req: TrainReq) -> dict:
         g = S["global"]
         rec = recommended_local(g.get("card"), g.get("personal"))
         chosen = None
+        if ws.ledger.enabled:
+            return do_train_private(j, g, rec)
         if req.auto:
             chosen = do_tune(j)
             req = req.model_copy(update={k: chosen[k] for k in ("epochs", "lr", "mu")})
@@ -260,7 +288,8 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
 
         def work():
             try:
-                merged = send_securely(ws, host, g, tr["delta"], before.get("auc"), tr["after"].get("auc"), tell,
+                merged = send_securely(ws, host, g, tr["delta"], before.get("auc"),
+                                       None if tr.get("private") else tr["after"].get("auc"), tell,
                                        alive=alive, poll=min(1.0, AUTO_POLL))
                 info["stage"] = "merged" if merged else "missed"
                 if not merged and not alive() and not info.get("submitted"):
@@ -285,16 +314,19 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
 
     def do_upload() -> dict:
         tr = S["trained"]
-        before = S["before"] or {}
+        before = {} if tr.get("private") else S["before"] or {}      # exact scores would leak past the budget
+        if not tr.get("private") and ws.ledger.d["spent"]:
+            ws.ledger.d["unprotected"] += 1
+            ws.ledger.save()
         p = tr["params"]
         if S["global"].get("secure"):
             return do_secure_upload(tr, before)
         res = host_call(lambda: S["host"].upload(
             tr["round"], int(len(ws.data.x_train)), tr["delta"], train_loss=tr["losses"][-1], epochs=p["epochs"],
-            lr=p["lr"], mu=p["mu"], train_seconds=tr["seconds"],
-            dp={"clip": p["dp_clip"], "noise": p["dp_noise"]} if p["dp_clip"] else None,
+            lr=p["lr"], mu=p["mu"], train_seconds=None if tr.get("private") else tr["seconds"],
+            dp=p["privacy"] if tr.get("private") else{"clip": p["dp_clip"], "noise": p["dp_noise"]} if p["dp_clip"] else None,
             metrics_before={k: before[k] for k in KEEP if k in before},
-            metrics_after={k: tr["after"][k] for k in KEEP if k in tr["after"]},
+            metrics_after={k: tr["after"][k] for k in KEEP if k in tr["after"] and not tr.get("private")},
             data_source="synthetic" if ws.info.get("synthetic") else "real"))
         tr["uploaded"] = True
         ws.keep_own_layers(tr["weights"], S["global"])
@@ -320,6 +352,31 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
         if req.dp_noise > 0 and not req.dp_clip:
             raise HTTPException(400, "DP noise needs a clip norm (the noise is scaled by it)")
         return run_job("train", lambda j: do_train(j, req))
+
+    @app.post("/api/privacy")
+    def privacy(req: PrivacyReq):
+        """Switch protected training on or off. What was spent stays spent."""
+        if S["secure"] and S["secure"]["stage"] in ("waiting", "sent"):
+            raise HTTPException(409, "wait until this round is merged")
+        if S["job"] and S["job"]["status"] == "running":
+            raise HTTPException(409, "wait until the current step is finished")
+        if not req.enabled:
+            ws.ledger.off()
+        else:
+            need("global", "download the model first")
+            need("data_summary", "prepare the local data first")
+            if not S["global"].get("public_scale"):
+                raise HTTPException(409, "the host has no public mean/std for this domain, so protected training is not possible")
+            ep = recommended_local(S["global"].get("card"), S["global"].get("personal"))["epochs"]
+            try:
+                ws.ledger.plan(req.epsilon, req.rounds, len(ws.data.x_train), ep)
+            except ValueError as e:
+                raise HTTPException(400, str(e))
+        if S["global"] and ws.data is not None:
+            look()                                      # protected rounds use their own private layers
+        if S["trained"] and not S["trained"]["uploaded"]:
+            S["trained"] = None
+        return privacy_state()
 
     @app.post("/api/upload")
     def upload():
@@ -377,6 +434,9 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
                 elif not busy:
                     A.update(stage="waiting", message=f"Round {me['round']} starts in a few seconds")
             except Exception as e:
+                if "privacy budget" in str(e):
+                    A.update(enabled=False, stage="stopped", message="Autopilot stopped", error=str(e).removeprefix("BudgetError: "))
+                    return
                 failures += 1
                 status = getattr(e, "status_code", None)
                 if status in (401, 403) or failures >= 5:       # signed out, disabled, or it keeps failing: ask a person
@@ -411,10 +471,10 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
                 pass
         g, tr = S["global"], S["trained"]
         return {"company": ws.info, "server": S["server"], "logged_in": S["host"] is not None, "me": S["me"],
-                "global": {k: v for k, v in g.items() if k != "weights"} if g else None,
+                "global": {k: v for k, v in g.items() if k not in ("weights", "public_scale")} if g else None,
                 "before": S["before"], "shared": S["shared"], "data": S["data_summary"],
                 "trained": {k: v for k, v in tr.items() if k not in ("weights", "delta")} if tr else None,
-                "log": S["log"], "auto": S["auto"], "tuned": S["tuned"], "secure": S["secure"], "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
+                "log": S["log"], "auto": S["auto"], "tuned": S["tuned"], "secure": S["secure"], "privacy": privacy_state(), "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
 
     @app.get("/", response_class=HTMLResponse)
     def page():

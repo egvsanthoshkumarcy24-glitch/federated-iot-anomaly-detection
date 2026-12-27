@@ -18,6 +18,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
 from . import model as M
+from . import privacy as P
 from . import secure as SEC
 from .datasets import Prepared, module
 
@@ -32,6 +33,7 @@ class Workspace:
         self.data: Prepared | None = None
         self.scaler: M.Scaler | None = None
         (self.dir / "models").mkdir(exist_ok=True)
+        self.ledger = P.Ledger(self.dir)              # differential privacy: settings and spent budget
 
     @property
     def domain(self) -> str:
@@ -115,7 +117,32 @@ class Workspace:
     # ---- personalised model: some layers belong to this company and never leave its folder ----
     @property
     def _own_file(self) -> Path:
-        return self.dir / "models" / "personal.npz"
+        """Layers trained without protection must not flow into protected rounds, so the two are kept apart."""
+        return self.dir / "models" / ("personal_private.npz" if self.ledger.enabled else "personal.npz")
+
+    def train_private(self, start: M.Weights, g: dict, progress: Callable[[int], None] | None = None) -> tuple[M.Weights, dict]:
+        """One round of local training with differential privacy. Uses the platform's recommended settings: choosing them by
+        looking at the company's data would itself reveal something. The budget is charged first."""
+        self._need()
+        if not g.get("public_scale"):
+            raise RuntimeError("the host has no public mean/std for this domain, so protected training is not possible")
+        rec, x, led = recommended_local(g.get("card"), g.get("personal")), self.data.x_train, self.ledger
+        f = self.dir / "models" / "private_scaler.npz"
+        batch = hashlib.sha256(x.tobytes()).hexdigest()
+        known = f.exists() and str(np.load(f)["batch"]) == batch
+        cost = led.round_cost(len(x), rec["epochs"])
+        if not known:                                  # once per data batch
+            P_mu, P_sd = (np.array(g["public_scale"][k]) for k in ("mu", "sd"))
+            sc = P.private_scaler(x, P_mu, P_sd, np.random.default_rng(led.charge(led.scale_cost())))
+            np.savez_compressed(f, batch=batch, mu=sc.mu, sd=sc.sd)
+        sc = M.Scaler(np.zeros((2, x.shape[1])))
+        with np.load(f) as z:
+            sc.mu, sc.sd = z["mu"], z["sd"]
+        seed = led.charge(cost)
+        new = P.train(start, sc(x), cost["q"], cost["steps"], cost["sigma"], rec["lr"], seed, rec["noise"], progress,
+                      max(1, cost["steps"] // rec["epochs"]))
+        return new, {"epochs": rec["epochs"], "lr": rec["lr"], "mu": 0.0, "privacy": {
+            "epsilon": led.d["epsilon"], "delta": led.d["delta"], "spent": led.spent, "sigma": cost["sigma"]}}
 
     def with_own_layers(self, g: dict) -> M.Weights:
         """The model this company uses: the downloaded shared layers + its own private layers from earlier rounds.
@@ -146,7 +173,8 @@ def update_of(new: M.Weights, g: dict) -> M.Weights:
 
 
 def privatize(delta: M.Weights, clip: float | None, noise: float, seed: int) -> M.Weights:
-    """Optional client-side clipping + Gaussian noise (no formal epsilon accounting)."""
+    """Clipping + Gaussian noise on the finished update, WITHOUT any guarantee. Kept for scripts that use it; the portal offers
+    protected training with a measured budget instead (privacy.py)."""
     if not clip:
         return delta
     n = M.norm(delta)
@@ -273,6 +301,14 @@ def participate(ws: Workspace, host: HostClient, epochs: int | None = None, lr: 
     start = ws.with_own_layers(g)
     epochs, lr = epochs or rec["epochs"], lr or rec["lr"]
     mu = rec["mu"] if mu is None else mu
+    if ws.ledger.enabled:
+        new, p = ws.train_private(start, g)
+        if g.get("secure"):
+            res = {"accepted": send_securely(ws, host, g, update_of(new, g), None, None), "secure": True}
+        else:
+            res = host.upload(g["round"], int(len(ws.data.x_train)), update_of(new, g), epochs=p["epochs"], lr=p["lr"], dp=p["privacy"])
+        ws.keep_own_layers(new, g)
+        return {"round": g["round"], "before": ws.evaluate(start), "after": ws.evaluate(new), "losses": [], "server": res}
     before = ws.evaluate(start)
     t = time.time()
     new, losses = ws.train(start, epochs, lr, mu, seed=seed + g["round"], noise=rec["noise"],

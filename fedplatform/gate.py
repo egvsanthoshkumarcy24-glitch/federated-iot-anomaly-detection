@@ -33,6 +33,7 @@ class PlatformValidator:
             from .datasets import platform_dir
         self.platform_dir, self.max_rows, self.seed = platform_dir, max_rows, seed
         self._cache: dict[str, tuple | None] = {}
+        self._scales: dict[str, dict] = {}
         self._lock = threading.Lock()
 
     def _data(self, domain: str):
@@ -62,6 +63,16 @@ class PlatformValidator:
         if len(xtr) > 50000:
             xtr = xtr[rng.choice(len(xtr), 50000, replace=False)]
         return xtr, sc(x), y
+
+    def scale(self, domain: str) -> dict | None:
+        """Mean and std of the PLATFORM's own rows. Companies that train with differential privacy use them as a public
+        starting point, because their own exact mean and std would reveal something about their data."""
+        f = self.platform_dir(domain) / "prepared.npz"
+        if domain not in self._scales and f.exists():
+            from .datasets import Prepared
+            sc = M.Scaler(Prepared.load(f).x_train)
+            self._scales[domain] = {"mu": sc.mu.tolist(), "sd": sc.sd.tolist()}
+        return self._scales.get(domain)
 
     def __call__(self, domain: str, w: M.Weights) -> dict | None:
         d = self._data(domain)
