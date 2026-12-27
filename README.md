@@ -121,7 +121,7 @@ This project compares a centralized anomaly detector against a federated one, us
 - **Two files decided the pooled result.** `gafgyt_tcp` and `gafgyt_udp` are near-duplicates (17 to 27 distinct rows per 20,000). Plain FedAvg scores 0.66 to 0.75 AUC on them, versus 0.98 for FedProx and 0.97 for FedAvg with local scalers. This drops plain FedAvg's pooled AUC to about 0.95.
 - **Federation did not beat local-only training here.** Local-only (0.991 AUC) is within noise of the best federated methods. Each client is a different device type with plenty of data, which is the case where federation helps least.
 - **Cause not isolated.** The shared-scaler explanation is weakened and poor fit on normal traffic explains only part of the failure. See the diagnostics section.
-- **MCP server included.** The trained detector can be queried by an LLM (Claude Desktop). Each verdict comes with the window's percentile among normal traffic and the model's known blind spots, so the LLM cannot present a missed attack as clearly normal. 44 tests, NumPy-only inference.
+- **MCP server included.** The trained detector can be queried by an LLM. Each verdict comes with the window's percentile among normal traffic and the model's known blind spots, so the LLM cannot present a missed attack as clearly normal. 44 tests, NumPy-only inference.
 
 Results are means over 3 seeds. Details, caveats and limitations are below.
 ## Motivation
@@ -324,21 +324,17 @@ Federated, extension: see "Notes on the setup" above.
 
 ## MCP server: querying the trained model from an LLM
 
-`mcp_server/` wraps the exported FedAvg + local-scalers autoencoder in a [Model Context Protocol](https://modelcontextprotocol.io) server, so an LLM client such as Claude Desktop can score IoT traffic windows and explain why they were flagged. The weights, per-device scalers and thresholds are produced by the last cells of notebook 04.
+`mcp_server/` wraps the exported FedAvg + local-scalers autoencoder in a [Model Context Protocol](https://modelcontextprotocol.io) server, so an LLM client can score IoT traffic windows and explain why they were flagged. The weights, per-device scalers and thresholds are produced by the last cells of notebook 04.
 
 - **Tools:** `list_devices`, `get_model_card`, `score_window`, `explain_window`, `list_features`.
 - **Context with every verdict:** each score reports where it falls among that device's normal training windows (benign percentile), a band (normal, elevated, flagged) and the model's known blind spots on that device. The experiments above showed that `gafgyt_tcp`/`udp` can sit in the top 10% of normal traffic and still stay under the alert threshold, which a plain flagged/not-flagged answer would hide.
 - **Explanations:** per-feature reconstruction-error attribution (observed vs expected value, deviation from the device's normal, share of the error), with feature names decoded to plain language. It is attribution, not a causal diagnosis.
 - **Engineering:** NumPy-only inference, checked against PyTorch (worst relative difference 7.1e-07 on 16 windows), 44 tests, and thresholds taken from benign training error so no attack labels are needed.
-- **Checked against the LLM's answers:** I compared Claude Desktop's answers with the tool output. Scores, thresholds, percentiles and blind-spot rates matched. In some follow-up explanations Claude added claims the tool output does not support (for example, naming an attack subtype), so the server's output tells the LLM to report only the returned numbers. That reduces the problem but does not remove it.
+- **Checked against the LLM's answers:** I compared an LLM client's answers with the tool output. Scores, thresholds, percentiles and blind-spot rates matched. In some follow-up explanations the LLM added claims the tool output does not support (for example, naming an attack subtype), so the server's output tells the LLM to report only the returned numbers. That reduces the problem but does not remove it.
 
-Example from Claude Desktop (Camera, `gafgyt_tcp` demo window): Claude reports the window as not flagged at the 90.3rd benign percentile, and warns that only about 0.1% of real `gafgyt_tcp` windows exceed the alert threshold on this device.
-
-![Claude Desktop scoring the Camera gafgyt_tcp window](images/mcp_demo.png)
+Example (Camera, `gafgyt_tcp` demo window): the LLM reports the window as not flagged at the 90.3rd benign percentile, and warns that only about 0.1% of real `gafgyt_tcp` windows exceed the alert threshold on this device.
 
 For contrast, the `mirai_syn` demo window on the Thermostat is flagged at about 1.5 million times the alert threshold.
-
-![Claude Desktop scoring the Thermostat mirai_syn window](images/mcp_demo_flagged.png)
 
 See [`mcp_server/README.md`](mcp_server/README.md) for setup, design decisions and demo output.
 

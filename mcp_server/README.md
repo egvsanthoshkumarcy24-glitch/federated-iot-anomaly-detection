@@ -48,11 +48,11 @@ python demo.py --explain    # replay the demo windows without any MCP client
 
 The weights ship as `artifacts/model.npz`. The last cells of notebook 04 produce the artifacts (`model.pt`, `model.npz`, `config.json`, `model_card.json`, `demo_windows.json`) and check that the NumPy forward pass matches PyTorch on every demo window, so serving needs no PyTorch.
 
-Developed against `mcp` 1.30.0 (the 1.x `FastMCP` API; the 2.x SDK renamed it, hence the `<2` pin), NumPy 2.4 and Python 3.12. Tested with Claude Desktop on Windows.
+Developed against `mcp` 1.30.0 (the 1.x `FastMCP` API; the 2.x SDK renamed it, hence the `<2` pin), NumPy 2.4 and Python 3.12. Tested with a desktop MCP client on Windows.
 
-## Connect it to Claude Desktop
+## Connect it to an MCP client
 
-Open Settings, Developer, Edit Config in Claude Desktop and add the server, using the Python from the virtual environment and absolute paths:
+Open the MCP server configuration of your client and add the server. Many clients use this JSON format, using the Python from the virtual environment and absolute paths:
 
 ```json
 {
@@ -65,7 +65,7 @@ Open Settings, Developer, Edit Config in Claude Desktop and add the server, usin
 }
 ```
 
-On macOS/Linux the interpreter is `/path/to/mcp_server/.venv/bin/python`. If the config file already has other settings, add `mcpServers` alongside them. Fully quit and reopen Claude Desktop, then check Settings, Developer for the running server. If your app version's menus differ, check the current Claude Desktop documentation.
+On macOS/Linux the interpreter is `/path/to/mcp_server/.venv/bin/python`. If the config file already has other settings, add `mcpServers` alongside them. Restart the client afterwards and check that it lists the server as running. Where the configuration is found, and its exact format, depends on the client; see its documentation.
 
 ## Demo output
 
@@ -94,17 +94,11 @@ The same `gafgyt_tcp` window is flagged on the Doorbell, elevated but under the 
 
 An observation from `explain_window` on the `gafgyt_tcp` window: on the Doorbell, Thermostat and Camera, the largest error contributions are 1-minute-window values with packet count 1, mean packet size 60 and variance 0, which looks like a window summarizing a single small packet. On the Baby Monitor the top features are 10-second-window packet counts of 1. This fits the finding that these attack files have only about 20 distinct rows, but I have not tested why the model scores these windows so close to normal.
 
-In Claude Desktop, scoring the Camera's `gafgyt_tcp` window (a missed attack, with the blind spot reported):
-
-![Claude Desktop scoring the Camera gafgyt_tcp window](../images/mcp_demo.png)
-
-And the Thermostat's `mirai_syn` window (flagged by a large margin):
-
-![Claude Desktop scoring the Thermostat mirai_syn window](../images/mcp_demo_flagged.png)
+Through an LLM client, the Camera's `gafgyt_tcp` window was reported as not flagged, together with the known blind spot. The Thermostat's `mirai_syn` window was reported as flagged by a large margin.
 
 ## Checked against the LLM's answers
 
-I compared Claude Desktop's answers with the tool output. Scores, thresholds, percentiles and blind-spot rates matched. In some follow-up explanations Claude added claims the tool output does not support (for example, naming an attack subtype, or explaining device differences with a threshold comparison that the numbers contradict). The server's instructions and its explanation output now tell the LLM to report only the returned numbers and to label any reasoning as an untested guess. That reduces the problem but does not remove it, since these are requests to the model, not enforcement.
+I compared an LLM client's answers with the tool output. Scores, thresholds, percentiles and blind-spot rates matched. In some follow-up explanations the LLM added claims the tool output does not support (for example, naming an attack subtype, or explaining device differences with a threshold comparison that the numbers contradict). The server's instructions and its explanation output now tell the LLM to report only the returned numbers and to label any reasoning as an untested guess. That reduces the problem but does not remove it, since these are requests to the model, not enforcement.
 
 ## Limitations
 

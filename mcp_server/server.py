@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))  # lets Claude Desktop run this file from any directory
+sys.path.insert(0, str(Path(__file__).parent))  # lets an MCP client run this file from any directory
 
 from mcp.server.fastmcp import FastMCP
 

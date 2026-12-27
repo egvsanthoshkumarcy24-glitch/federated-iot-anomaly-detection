@@ -154,7 +154,7 @@ All models learn from normal data only and flag what they cannot reconstruct, so
 
 - **Live demo** (port 8000): upload up to three CSV files and watch a complete federated training run in the browser. It runs in
   one process, so it explains the method but is not private. → [LIVE_DEMO_README.md](../LIVE_DEMO_README.md)
-- **MCP server:** lets an AI assistant such as Claude Desktop score IoT traffic and explain the result, including the model's
+- **MCP server:** lets an AI assistant that supports MCP score IoT traffic and explain the result, including the model's
   known blind spots. → [mcp_server/README.md](../mcp_server/README.md)
 - **Research notebooks:** four notebooks comparing central and federated training on IoT traffic. Results are in the
   [README](../README.md#research-study-federated-anomaly-detection-on-iot-traffic).

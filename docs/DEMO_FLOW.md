@@ -246,7 +246,7 @@ program here, so this page explains the method but keeps nothing private. The fe
 
 ### Step 15. Ask an AI assistant (optional)
 
-The MCP server lets Claude Desktop score IoT traffic and explain the result. Setup: [mcp_server/README.md](../mcp_server/README.md).
+The MCP server lets an AI assistant that supports MCP score IoT traffic and explain the result. Setup: [mcp_server/README.md](../mcp_server/README.md).
 
 ---
 
