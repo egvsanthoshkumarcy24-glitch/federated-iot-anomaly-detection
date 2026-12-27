@@ -83,9 +83,24 @@ def _cos(a: dict, b: dict) -> float:
     return float(va @ vb / d) if d > 0 else 0.0
 
 
+ADMIN_ID = "admin"                                  # account id of the platform owner on the shared sign-in page
+HANDOFF_SECONDS = 60
+LOCAL_URL = re.compile(r"^http://(127\.0\.0\.1|localhost):\d{2,5}$")   # portals run on the company's own machine
+
+
 class LoginReq(BaseModel):
     company_id: str
     password: str
+    portal_url: str | None = None      # where this company's portal runs, so the shared sign-in page can open it
+
+
+class AccountLoginReq(BaseModel):
+    account: str
+    password: str
+
+
+class HandoffReq(BaseModel):
+    code: str
 
 
 class AdminLoginReq(BaseModel):
@@ -167,6 +182,8 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                                                       "delta": {k: z[k].astype(np.float32) for k in z.files}}
     load_pending()
     tokens: dict[str, str] = {}                     # token hash -> company_id or "__admin__"
+    handoffs: dict[str, tuple[str, float]] = {}     # one-time code hash -> (company_id, expiry)
+    demo_portals = json.loads(os.environ.get("FED_DEMO_PORTALS", "{}"))   # {company_id: url}, set by the demo scripts
 
     def save():
         tmp = state_file.with_suffix(".tmp")
@@ -340,23 +357,76 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     mount_shared_ui(app)
 
+    def admin_session() -> dict:
+        tok = secrets.token_urlsafe(24)
+        tokens[hashlib.sha256(tok.encode()).hexdigest()] = "__admin__"
+        return {"token": tok}
+
     # ---------------- company API ----------------
+    def digest(t: str) -> str:
+        return hashlib.sha256(t.encode()).hexdigest()
+
+    def check_company(cid: str, password: str) -> dict:
+        c = state["companies"].get(cid)
+        if not c or not secrets.compare_digest(c["pw_hash"], _pw_hash(password, c["salt"])):
+            raise HTTPException(401, "wrong account id or password")
+        if c.get("disabled"):
+            raise HTTPException(403, "company account disabled by the host")
+        return c
+
+    def portal_of(cid: str) -> str | None:
+        return demo_portals.get(cid) or state["companies"][cid].get("portal_url")
+
+    def open_session(cid: str, portal_url: str | None = None) -> dict:
+        c = state["companies"][cid]
+        tok = secrets.token_urlsafe(24)
+        tokens[digest(tok)] = cid
+        c["last_login"] = c["last_seen"] = _now()
+        if portal_url and LOCAL_URL.match(portal_url):
+            c["portal_url"] = portal_url
+        event("login", f"{c['name']} logged in", c["domain"], cid)
+        save()
+        dom = state["domains"][c["domain"]]
+        return {"token": tok, "company_id": cid, "name": c["name"], "domain": c["domain"],
+                "domain_title": DOMAINS[c["domain"]]["title"], "round": dom["round"]}
+
+    # One sign-in page for everybody. The account decides what opens: the platform owner gets the host console, a
+    # company is sent to its own portal with a one-time code (never its password, never a host token in the URL).
+    @app.post("/api/auth/login")
+    def account_login(req: AccountLoginReq):
+        account = req.account.strip()
+        if account.lower() == ADMIN_ID:
+            if not secrets.compare_digest(req.password.encode(), admin_password.encode()):
+                raise HTTPException(401, "wrong account id or password")
+            return {"role": "admin", **admin_session()}
+        with lock:
+            c = check_company(account, req.password)
+            url = portal_of(account)
+            out = {"role": "company", "company_id": account, "name": c["name"], "redirect": None}
+            if url:
+                code, now = secrets.token_urlsafe(24), time.time()
+                for k in [k for k, (_, exp) in handoffs.items() if exp < now]:
+                    del handoffs[k]
+                handoffs[digest(code)] = (account, now + HANDOFF_SECONDS)
+                out["redirect"] = f"{url}/#handoff={code}"
+            return out
+
+    @app.post("/api/v1/handoff")
+    def handoff(req: HandoffReq):
+        with lock:
+            cid, exp = handoffs.pop(digest(req.code), (None, 0.0))      # single use, whatever happens next
+            c = state["companies"].get(cid) if cid else None
+            if not c or exp < time.time():
+                raise HTTPException(401, "this sign-in link has expired, please sign in again")
+            if c.get("disabled"):
+                raise HTTPException(403, "company account disabled by the host")
+            return open_session(cid)
+
     @app.post("/api/v1/login")
     def login(req: LoginReq):
         with lock:
-            c = state["companies"].get(req.company_id)
-            if not c or not secrets.compare_digest(c["pw_hash"], _pw_hash(req.password, c["salt"])):
-                raise HTTPException(401, "wrong company id or password")
-            if c.get("disabled"):
-                raise HTTPException(403, "company account disabled by the host")
-            tok = secrets.token_urlsafe(24)
-            tokens[hashlib.sha256(tok.encode()).hexdigest()] = req.company_id
-            c["last_login"] = c["last_seen"] = _now()
-            event("login", f"{c['name']} logged in", c["domain"], req.company_id)
-            save()
-            dom = state["domains"][c["domain"]]
-            return {"token": tok, "company_id": req.company_id, "name": c["name"], "domain": c["domain"],
-                    "domain_title": DOMAINS[c["domain"]]["title"], "round": dom["round"]}
+            check_company(req.company_id, req.password)
+            return open_session(req.company_id, req.portal_url)
 
     @app.get("/api/v1/me")
     def me(c: dict = Depends(company_auth)):
@@ -439,15 +509,15 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
     # ---------------- host API ----------------
     @app.post("/api/admin/login")
     def admin_login(req: AdminLoginReq):
-        if not secrets.compare_digest(req.password, admin_password):
+        if not secrets.compare_digest(req.password.encode(), admin_password.encode()):
             raise HTTPException(401, "wrong host password")
-        tok = secrets.token_urlsafe(24)
-        tokens[hashlib.sha256(tok.encode()).hexdigest()] = "__admin__"
-        return {"token": tok}
+        return admin_session()
 
     @app.post("/api/admin/companies", dependencies=[Depends(admin_auth)])
     def register(req: RegisterReq):
         name = req.name.strip()
+        if (req.company_id or "").lower() == ADMIN_ID:
+            raise HTTPException(400, f"'{ADMIN_ID}' is reserved for the platform owner")
         if not name or len(name) > 80:
             raise HTTPException(400, "company name must be 1-80 characters")
         if req.company_id is not None and not COMPANY_ID.match(req.company_id):
@@ -459,7 +529,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             slug = re.sub(r"-+", "-", "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in name.lower())).strip("-")[:48]
             base = req.company_id or slug or "company"
             cid, k = base, 2
-            while cid in state["companies"]:
+            while cid in state["companies"] or cid.lower() == ADMIN_ID:
                 if req.company_id:
                     raise HTTPException(409, f"company id {cid} already exists")
                 cid, k = f"{base}-{k}", k + 1
@@ -524,8 +594,6 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             save()
             return dom["cfg"]
 
-    demo_portals = json.loads(os.environ.get("FED_DEMO_PORTALS", "{}"))   # {company_id: url}, set by run_demo.py
-
     def company_row(cid: str, c: dict) -> dict:
         dom = state["domains"][c["domain"]]
         ups = [x for r in dom["history"] for x in r["clients"] if x["company_id"] == cid]
@@ -535,7 +603,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 "updates": len(ups), "rows_contributed": int(sum(x["n_samples"] for x in ups)),
                 "pending": cid in pending.get(c["domain"], {}),
                 "last_auc_after": (last.get("metrics_after") or {}).get("auc") if last else None,
-                "flags": int(sum(bool(x["flags"]) for x in ups)), "portal_url": demo_portals.get(cid),
+                "flags": int(sum(bool(x["flags"]) for x in ups)), "portal_url": portal_of(cid),
                 "synthetic": c.get("synthetic", False) or any(x.get("data_source") == "synthetic" for x in ups) or
                              (pending.get(c["domain"], {}).get(cid, {}).get("meta", {}).get("data_source") == "synthetic")}
 

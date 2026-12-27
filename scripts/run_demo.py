@@ -100,7 +100,7 @@ def main():
     cfg = {d: {"min_clients": sum(1 for _, dd in companies if dd == d)} for d in a.domains}
     ports = {cid: a.first_company_port + i for i, (cid, _) in enumerate(companies)}
     env = {**os.environ, "PYTHONPATH": str(ROOT), "FED_ADMIN_PASSWORD": host_pw, "FED_PORT": str(a.host_port),
-           "FED_DATA_DIR": str(HOST_DIR), "FED_DOMAIN_CFG": json.dumps(cfg),
+           "FED_DATA_DIR": str(HOST_DIR), "FED_HOST_URL": f"http://127.0.0.1:{a.host_port}", "FED_DOMAIN_CFG": json.dumps(cfg),
            "FED_DEMO_PORTALS": json.dumps({cid: f"http://127.0.0.1:{p}" for cid, p in ports.items()})}
     procs = []
     try:

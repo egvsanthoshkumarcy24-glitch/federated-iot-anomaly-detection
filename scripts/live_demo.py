@@ -53,9 +53,12 @@ def company_round(cid: str, url: str, host: str, pw: str, pace: float) -> str:
     c = httpx.Client(base_url=url, timeout=120)
     raw_post = c.post
 
-    def post(path, **kw):        # a portal answers 409 while a job runs or before sign-in: wait / sign in, then retry
+    def post(path, **kw):        # a portal answers 409 while a job runs: wait, then retry
         for _ in range(5):
             r = raw_post(path, **kw)
+            if r.status_code == 401 and path != "/api/login":
+                raw_post("/api/login", json={"server": host, "company_id": cid, "password": pw}).raise_for_status()
+                continue
             if r.status_code != 409 or path == "/api/upload":
                 return r
             detail = r.json().get("detail", "")
@@ -66,11 +69,10 @@ def company_round(cid: str, url: str, host: str, pw: str, pace: float) -> str:
                 wait_job(c)
         return r
     c.post = post
+    c.post("/api/login", json={"server": host, "company_id": cid, "password": pw}).raise_for_status()   # keeps the portal's work
     st = c.get("/api/state").json()
-    if not st["logged_in"]:
-        c.post("/api/login", json={"server": host, "company_id": cid, "password": pw}).raise_for_status()
-        time.sleep(pace / 2)
-        st = c.get("/api/state").json()
+    if st["auto"]["enabled"]:
+        return "on autopilot: the portal takes part by itself"
     if st["me"] and st["me"]["submitted_this_round"]:
         return "already submitted"
     syn = bool(st["company"].get("synthetic"))

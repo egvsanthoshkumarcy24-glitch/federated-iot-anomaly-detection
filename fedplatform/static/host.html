@@ -3,46 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Federated Host</title>
+<title>Federated IoT</title>
 <link rel="icon" href="/demo-ui/assets/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/demo-ui/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/demo-ui/assets/icon-180.png">
 <link rel="preload" href="/demo-ui/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/demo-ui/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/styles.css?v=9">
+<link rel="stylesheet" href="/static/styles.css?v=10">
 <script src="/static/chart.umd.min.js"></script>
-<script src="/demo-ui/ui.js?v=9"></script>
-<script src="/static/theme.js?v=9"></script>
+<script src="/demo-ui/ui.js?v=10"></script>
+<script src="/static/theme.js?v=10"></script>
 </head>
 <body>
 <div id="login" class="auth" style="display:none">
-  <section class="pitch"><canvas class="net" id="loginNet"></canvas>
-    <div class="pitch-brand"><img src="/demo-ui/assets/logo.svg" alt="" width="40" height="40"><span>Federated IoT<small>Federated anomaly detection</small></span></div>
-    <h1>Host console</h1>
-    <p>Companies train the shared model of their domain on their own machines and send back only weight updates.
-      This console coordinates the rounds, checks every new model before it is published, and shows what each company contributed.</p>
+  <section class="pitch">
+    <div class="pitch-brand"><img src="/demo-ui/assets/logo.svg" alt="" width="40" height="40"><span>Federated IoT<small>Anomaly detection platform</small></span></div>
+    <h1>Learn together without sharing data</h1>
+    <p>Each company trains the shared model on its own machine. Only weight updates come here, never the data.</p>
     <ul>
-      <li><span class="k">◆</span><div><b>One base model per domain</b><br><span class="small">pre-trained by the platform on its own data, shipped to every company of that domain</span></div></li>
-      <li><span class="k">⬆</span><div><b>Updates, not data</b><br><span class="small">the host stores weights and update metadata only; raw data never leaves a company</span></div></li>
-      <li><span class="k">✓</span><div><b>Validation gate</b><br><span class="small">a merged model is published only if it does not lower detection on the platform's labelled data</span></div></li>
+      <li><span class="k">1</span><div><b>Platform owner</b><br><span class="small">runs the federation: companies, rounds, model checks</span></div></li>
+      <li><span class="k">2</span><div><b>Company</b><br><span class="small">trains in its own portal and sees only its own results</span></div></li>
     </ul>
     <div class="doms" id="loginDoms"></div>
   </section>
   <section class="form">
-    <div class="card">
-      <h2 style="font-size:18px">Sign in</h2>
-      <p class="sub small" style="margin-top:-4px">Host administrators only. Companies sign in from their own portal.</p>
-      <div class="field mt"><label for="pw">Host password</label><input id="pw" type="password" autofocus></div>
-      <div class="mt"><button id="loginBtn" class="big" style="width:100%;justify-content:center">Sign in</button></div>
+    <form class="card" id="loginForm">
+      <h2>Sign in</h2>
+      <p class="sub small">Your account opens the right dashboard.</p>
+      <div class="field mt"><label for="acc">Account id</label><input id="acc" name="username" autocomplete="username" placeholder="admin, or your company id" required autofocus></div>
+      <div class="field mt"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <button id="loginBtn" class="big mt">Sign in</button>
       <div id="loginMsg"></div>
-    </div>
+    </form>
   </section>
 </div>
 <div id="app" class="app" style="display:none">
   <nav class="side" id="side"></nav>
   <main class="main" id="main"></main>
 </div>
-<script src="/static/motion.js?v=9"></script>
-<script src="/static/host.js?v=9"></script>
+<script src="/static/motion.js?v=10"></script>
+<script src="/static/host.js?v=10"></script>
 </body>
 </html>

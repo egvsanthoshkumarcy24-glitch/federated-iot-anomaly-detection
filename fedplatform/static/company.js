@@ -8,7 +8,8 @@ let S = null, lastJobKey = null, prevDone = null, prevRound = null, prevTiles = 
 // only touch the DOM when the markup really changed, so running animations and hover states are not restarted every poll
 const setHTML = (id, html) => { const el = typeof id === "string" ? $(id) : id; if (el && el._h !== html) { el._h = html; el.innerHTML = html; return true; } return false; };
 const OPEN = {};                     // steps the user expanded / collapsed by hand
-const STEPS = [["s1", "Sign in", "connect to the host"], ["s2", "Get the model", "download the domain model"], ["s3", "Prepare data", "featurize your files"],
+const plain = n => String(n).replace(/\s*\(synthetic\)\s*$/i, "");
+const STEPS = [["s2", "Get the model", "download the domain model"], ["s3", "Prepare data", "featurize your files"],
                ["s4", "Train locally", "on this machine"], ["s5", "Upload update", "weights only"]];
 document.querySelectorAll(".stepcard .sh").forEach(h => h.onclick = () => { const id = h.parentElement.id; OPEN[id] = h.parentElement.classList.contains("collapsed"); render(); });
 function goStep(id) { OPEN[id] = true; render(); $(id).scrollIntoView({behavior: "smooth", block: "start"}); }
@@ -20,6 +21,7 @@ const errText = (j, fallback) => { const d = j && j.detail; if (!d) return fallb
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && S) showLogin("Your session ended. Please sign in again.", "err");
   if (!r.ok) throw new Error(errText(j, r.statusText || "request failed"));
   return j;
 }
@@ -31,13 +33,37 @@ function mkChart(id, cfg) {
   C[id] = new Chart($(id), cfg);
 }
 
-$("loginBtn").onclick = async () => {
-  try {
-    const me = await api("/api/login", {server: $("srv").value, company_id: $("cid").value, password: $("pw").value});
-    msg("m1", `Signed in as <b>${esc(me.name)}</b> · domain <b>${esc(me.domain_info.title)}</b> · global model at round ${me.round}`); refresh();
-  } catch (e) { msg("m1", esc(e.message), "err"); }
+// ---------- sign-in: here, or handed over from the host's sign-in page (#handoff=one-time code) ----------
+let timer = null;
+function showLogin(note = "", kind = "info") {
+  clearInterval(timer); timer = null; S = null;
+  $("app").style.display = "none"; $("login").style.display = ""; msg("m1", note, kind);
+}
+function showApp() {
+  $("login").style.display = "none"; $("app").style.display = ""; msg("m1", ""); $("pw").value = "";
+  document.querySelector(".portal").classList.add("enter");
+  document.querySelectorAll(".portal .card").forEach((el, i) => el.style.setProperty("--i", i));
+  clearInterval(timer); timer = setInterval(() => { if (!document.hidden) refresh(); }, 1500);
+  return refresh();
+}
+$("loginForm").onsubmit = async ev => {
+  ev.preventDefault(); $("loginBtn").disabled = true;
+  try { await api("/api/login", {server: $("srv").value, company_id: $("cid").value, password: $("pw").value}); await showApp(); }
+  catch (e) { msg("m1", esc(e.message), "err"); }
+  $("loginBtn").disabled = false;
 };
-$("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = async () => { try { await api("/api/logout", {}); } catch (e) { /* already signed out */ } showLogin("You are signed out."); };
+async function boot() {
+  const code = (location.hash.match(/^#handoff=(.+)$/) || [])[1];
+  if (code) history.replaceState(null, "", location.pathname);          // one-time code: keep it out of the history
+  let note = "", s;
+  try { s = await api("/api/session"); } catch (e) { return showLogin("This portal is not answering. Is the company app running?", "err"); }
+  $("loginName").textContent = plain(s.company.name); $("cid").value = s.company.company_id; $("srv").value = s.server;
+  document.title = plain(s.company.name) + " · company portal";
+  if (code) { try { await api("/api/handoff", {code}); return showApp(); } catch (e) { note = e.message; } }
+  if (s.signed_in) return showApp();
+  showLogin(esc(note), "err");
+}
 $("dlBtn").onclick = () => job("/api/model/download", "m2");
 $("prepBtn").onclick = () => job("/api/data/prepare", "m3");
 $("prepForce").onclick = () => job("/api/data/prepare?force=true", "m3");
@@ -71,7 +97,7 @@ function renderAuto(s) {
   $("apOn").disabled = !s.logged_in; if (document.activeElement !== $("apOn") || !a.enabled) $("apOn").checked = every;
   $("auto").classList.toggle("on", !!a.enabled);
   const tune = s.job && s.job.status === "running" && s.job.stage === "tuning" && s.job.tuning;
-  setHTML("apText", !s.logged_in ? "Sign in, then let it run every step of a round for you."
+  setHTML("apText", !s.logged_in ? "Not connected to the host."
     : tune ? `Comparing settings on your data: ${tune.at} of ${tune.of}` : a.message ? esc(a.message) + (every && a.done ? ` · ${a.done} round${a.done === 1 ? "" : "s"} done` : "")
     : s.me && s.me.submitted_this_round ? "Your update for this round is already in." : "Prepares your data, gets the model, picks the training settings, trains and sends the update.");
   const finished = a.stage === "finished" || (a.enabled && a.stage === "waiting" && s.me && s.me.submitted_this_round);
@@ -88,19 +114,16 @@ function metricRow(name, m) {
 
 function render() {
   const s = S, info = s.company, me = s.me;
-  $("cname").textContent = info.name;
-  $("avatar").textContent = info.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
-  document.title = info.name + " · company portal";
+  $("cname").innerHTML = esc(plain(info.name)) + (info.synthetic ? ' <span class="pill warn">synthetic</span>' : "");
+  $("avatar").textContent = plain(info.name).split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   $("cdomain").innerHTML = `<span class="mono">${esc(info.company_id)}</span> · domain <b>${esc(me ? me.domain_info.title : info.domain)}</b>`;
-  if (!$("cid").value) $("cid").value = info.company_id;
   $("conn").innerHTML = s.logged_in ? `<span class="pill ok">connected</span><div class="muted" style="margin-top:3px">${esc(s.server)}</div>` : '<span class="pill">not connected</span>';
   const j = s.job, busy = j && j.status === "running";
   const fresh = !!(s.global && (!me || s.global.round === me.round));          // holding the current global model
   const trainedNow = !!(s.trained && s.global && s.trained.round === s.global.round);
-  const done = {s1: s.logged_in, s2: s.logged_in && fresh, s3: !!s.data, s4: trainedNow, s5: !!(trainedNow && s.trained.uploaded)};
+  const done = {s2: s.logged_in && fresh, s3: !!s.data, s4: trainedNow, s5: !!(trainedNow && s.trained.uploaded)};
   const now = Object.keys(done).find(k => !done[k]);
   const sum = {
-    s1: s.logged_in ? `signed in to ${esc(s.server)}` : "",
     s2: s.global ? `holding round ${s.global.round}${!fresh ? ` · <span class="down">round ${me.round} available</span>` : ""}` : "",
     s3: s.data ? `${fint(s.data.train_rows)} training rows · ${fint(s.data.test_rows)} test rows` : "",
     s4: s.trained ? `AUC ${f3(s.before && s.before.auc)} → ${f3(s.trained.after && s.trained.after.auc)}${trainedNow ? "" : " (older round)"}` : "",
@@ -213,7 +236,7 @@ function renderTopology(s) {
   $("topoSub").textContent = sent ? `Your update for round ${me.round} is in: waiting for ${me.min_clients - me.pending} more`
     : !fresh ? `Global round ${me.round} is available: download it to take part` : `Round ${me.round}: ${s.data ? "train locally, then upload" : "prepare your data to take part"}`;
   const I = Theme.icons;
-  const mine = Theme.node("me", I.node, info.name, sent ? "Sent" : tr && !tr.uploaded ? "Trained" : s.data ? "Ready" : "No data", sent || (tr && !tr.uploaded) ? "ok" : s.data ? "warn" : "",
+  const mine = Theme.node("me", I.node, plain(info.name), sent ? "Sent" : tr && !tr.uploaded ? "Trained" : s.data ? "Ready" : "No data", sent || (tr && !tr.uploaded) ? "ok" : s.data ? "warn" : "",
     [s.data ? `${fint(s.data.train_rows)} training rows` : "data not prepared", ...(tr ? [`‖Δ‖ ${f3(tr.delta_norm)}`] : [])]);
   const host = Theme.server(me.domain_info.title.split("/")[0].trim(), `Global round ${me.round}`, [["This round", `${me.pending} / ${me.min_clients}`], ["Members", me.members]],
     "Receives only the weight update and a row count");
@@ -225,11 +248,6 @@ function renderTopology(s) {
 }
 
 async function refresh() {
-  try { S = await api("/api/state"); render(); renderTopology(S); } catch (e) { console.error(e); }
+  try { S = await api("/api/state"); if ($("app").style.display === "none") return; render(); renderTopology(S); } catch (e) { console.error(e); }
 }
-setInterval(() => { if (!document.hidden) refresh(); }, 1500);
-refresh();
-
-// entrance animation once, on first paint
-document.querySelector(".portal").classList.add("enter");
-document.querySelectorAll(".portal .card").forEach((el, i) => el.style.setProperty("--i", i));
+boot();

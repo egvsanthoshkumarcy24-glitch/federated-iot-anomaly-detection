@@ -1,5 +1,5 @@
 // Shared motion helpers for the host console and the company portal:
-// toasts, count-up numbers, confetti, and the live federation network canvas.
+// toasts, count-up numbers, confetti, and the live federation network.
 const Motion = (() => {
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -50,26 +50,6 @@ const Motion = (() => {
         g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); g.restore(); });
       if (now - t0 < 3200) requestAnimationFrame(f); else c.remove();
     })(t0);
-  }
-
-  // ---------- small ambient network (login page) ----------
-  function ambient(canvas) {
-    if (reduced() || !canvas) return;
-    const g = canvas.getContext("2d"); let W, H, pts;
-    const size = () => { const dpr = devicePixelRatio || 1; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pts = Array.from({length: Math.round(W * H / 9000)}, () => ({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35})); };
-    size(); addEventListener("resize", size);
-    (function f() {
-      if (!canvas.isConnected || canvas.offsetParent === null) { requestAnimationFrame(f); return; }
-      g.clearRect(0, 0, W, H);
-      for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
-      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 120) { g.strokeStyle = `rgba(150,200,110,${(1 - d / 120) * .35})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
-      }
-      g.fillStyle = "rgba(190,225,150,.8)"; for (const p of pts) { g.beginPath(); g.arc(p.x, p.y, 1.6, 0, 7); g.fill(); }
-      requestAnimationFrame(f);
-    })();
   }
 
   // ---------- live federation network ----------
@@ -131,5 +111,5 @@ const Motion = (() => {
     return {render, event};
   }
 
-  return {toast, countUp, num, confetti, ambient, FedMap, reduced};
+  return {toast, countUp, num, confetti, FedMap, reduced};
 })();
