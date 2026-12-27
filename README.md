@@ -36,6 +36,10 @@ This project compares a centralized anomaly detector against a federated one, us
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements-platform.txt
+python run.py                # quickest way: shows which datasets are available, offers to download, starts the demo
+python run.py --check        # dataset status only
+
+# or the individual steps:
 python check_setup.py        # is everything in place? (datasets, prepared data, base models, packages, ports)
 python start_demo.py         # prepares what is missing and starts everything; Ctrl-C stops it
 ```
