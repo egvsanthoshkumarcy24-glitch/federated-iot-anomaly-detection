@@ -1,5 +1,7 @@
 # Federated learning platform (host + companies, multi-domain)
 
+Technical reference. For an overview of what the platform can do, see [FEATURES.md](FEATURES.md).
+
 ```
  Company machine (private)                                    Host (us)
  ─────────────────────────                                    ─────────
@@ -60,14 +62,22 @@ Autopilot stops with a message if the account is disabled, the session ends or a
 Settings are chosen on the company's machine. The recommended setting and up to five variants are each trained briefly,
 then scored on telling held-back normal rows from copies with injected faults. Real test labels are never read. A
 variant replaces the recommendation only if it scores at least 0.003 AUC better. The choice is made once per data batch.
+No variant lowers the FedProx μ: on cold chain that looked better at every site alone, but the merged model was rejected. If
+the last merged round was rejected by the gate, the platform's recommended setting is used until there is new data.
 
 One local round from the base model, seed 0 (test AUC; `scripts/evaluate_autotune.py`):
 
 | Company | received | default setting | automatic | best candidate |
 |---|---|---|---|---|
+| BioVault North | 0.840 | 0.840 | 0.840 | 0.840 |
+| PharmaCold East | 0.947 | 0.955 | 0.955 | 0.955 |
+| LabFreeze West | 0.962 | 0.959 | 0.959 | 0.961 |
 | AquaFlow Plant 1 | 0.978 | 0.978 | 0.978 | 0.979 |
 | AquaFlow Plant 2 | 0.961 | 0.960 | 0.960 | 0.961 |
 | HydroTech | 0.794 | 0.793 | 0.793 | 0.795 |
+| SmartHome Co | 0.998 | 1.000 | 1.000 | 1.000 |
+| SecureCam Inc | 0.999 | 1.000 | 1.000 | 1.000 |
+| HomeGuard | 0.999 | 1.000 | 1.000 | 1.000 |
 | St. Mary's | 0.615 | 0.615 | **0.621** | 0.621 |
 | CityHeart | 0.832 | **0.826** | 0.810 | 0.831 |
 | Riverside | 0.930 | 0.937 | **0.942** | 0.942 |
@@ -77,7 +87,8 @@ One local round from the base model, seed 0 (test AUC; `scripts/evaluate_autotun
 | Northgate (synthetic) | 0.909 | 0.986 | **0.991** | 0.991 |
 
 Read with care: one seed, and the synthetic sites' real faults resemble the injected ones, so their gains are optimistic.
-On real data it helped two companies, hurt one (CityHeart) and kept the default for three. A better local model also does
+On real data it helped two companies, hurt one (CityHeart), kept the default for six, and changed nothing measurable for the
+three IoT companies. The hospitals were measured here with the whole model shared. A better local model also does
 not guarantee a better merged one; the validation gate still decides that.
 
 ## Secure aggregation
@@ -143,9 +154,8 @@ Results: `docs/PERSONALISATION.md`.
 1. Sign in with the company id and password the host issued (a short guide opens on the first visit).
 2. Download the domain's current global model (round 0 = the host's pre-trained base model); see its model card.
 3. Prepare local data: the company's raw files are featurized on its own machine.
-4. Train locally, with automatic settings or, under *Advanced*, your own (epochs, learning rate, optional FedProx μ,
-   optional client-side clipping + Gaussian noise), with a
-   live loss curve; compare the received model and the locally trained model on the company's held-out data
+4. Train locally, with automatic settings or, under *Advanced*, your own (epochs, learning rate, optional FedProx μ),
+   with a live loss curve; compare the received model and the locally trained model on the company's held-out data
    (AUC, PR-AUC, recall and false-alarm rate at the company's own threshold, ROC curve, score distribution).
 5. Upload the weight delta; the page shows exactly what is and is not sent. When all companies of the domain have
    uploaded (or the host lowers "min companies per round"), the host aggregates and a new round is available.
@@ -189,8 +199,8 @@ Before tuning (3 epochs, no FedProx), cold chain fell to 0.900 without the gate.
 shared model is what lets federation help there. ECG still loses with every setting tried (12 settings, and a
 shared platform scaler): the AAMI "normal" class includes bundle-branch-block beats, which several company patients
 have in large numbers, so training on them teaches the model to reconstruct wide-QRS beats that resemble the
-ectopic beats it should flag. The gate keeps the ECG base model; federation there would need a different
-approach (for example per-company personalisation), not just gentler local training.
+ectopic beats it should flag. With the whole model shared, the gate keeps the ECG base model. This is why
+Healthcare now keeps the decoder at each company (see *Personalised models*); the table above was measured before that.
 
 ## Run it on one laptop
 

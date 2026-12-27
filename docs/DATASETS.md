@@ -14,9 +14,9 @@ Company names are fictional; the data assigned to them is real.
 
 ## What a row is and what "anomaly" means
 
-| Domain | Row | Features | Anomaly label (never computed from the features) |
+| Domain | Row | Features | Anomaly label |
 |---|---|---|---|
-| cold chain | 1 hour of 1-minute readings | 9 refrigeration-cycle temperatures + mains voltage × (mean, std, min, max, slope, mean abs diff) + compressor-1/2 duty cycle + door-open fraction = 63 | hour within the 14 days before a **service-report** fault date (refrigerant leak, compressor, electrical, unstable operation, insulation, door). Hours within 45 days of any other service visit are dropped as ambiguous. |
+| cold chain | 1 hour of 1-minute readings | 9 refrigeration-cycle temperatures + mains voltage × (mean, std, min, max, slope, mean abs diff) + compressor-1/2 duty cycle + door-open fraction = 63 | **simulated**: 4% of the real held-out hours get an injected, physically motivated fault (door left open, refrigerant leak, compressor failure, condenser fouling, stuck probe, power disturbance). Hours within 45 days of a service visit are not used. A second, noisier check uses real service-report dates (the 14 days before a visit). |
 | pumps | 20 s of 1 Hz readings, minus the run's first-minute baseline | 8 sensors × 6 statistics = 48 | majority of the window's rows labelled anomalous by the SKAB experimenters |
 | IoT | one traffic-statistics vector | the dataset's 115 features | row comes from a botnet attack capture (BASHLITE / Mirai) |
 | ECG | one heartbeat | 78 band-passed MLII samples around the R peak + 4 RR-interval features = 82 | cardiologist annotation in AAMI class S, V or F |
@@ -45,14 +45,15 @@ types are never seen in training, and label skew between companies cannot leak i
 
 ## Honest caveats
 
-- **Cold-chain labels are approximate.** Fault dates come from service reports (day resolution); the true onset
-  of a refrigerant leak is unknown. The 14-day lead window is an assumption, so expect modest AUCs.
+- **Cold-chain test faults are simulated**, so its AUC says how well those patterns are found, not how well real failures
+  are. On the real service-report dates (day resolution, true onset unknown) the results are much weaker for two of the three
+  companies, about 0.35 to 0.7 AUC; see BASE_MODELS.md.
 - **SKAB is one physical testbed.** The three "pump companies" are partitions of its experiment runs, not
   separate plants. An untrained autoencoder over locally standardised windows already scores >0.95 AUC on the
   valve1 runs, so this domain shows the platform mechanics more than the value of learning.
 - **ECG uses annotated R-peak positions** to cut beats (standard for this benchmark); a deployment would use a QRS detector.
-  On unseen patients the base model is already the best model: in our runs, federated rounds with 3 local epochs kept
-  the mean AUC around 0.81–0.83 versus 0.86 for the base model (see BASE_MODELS.md).
+  With the whole model shared, federated rounds do not beat the base model on these hospitals (mean AUC 0.792); keeping the
+  decoder at each hospital does (0.812, see PERSONALISATION.md).
 - Results are from a single base-model seed; the company comparisons use 3 seeds for local training.
 
 ## Reproduce
