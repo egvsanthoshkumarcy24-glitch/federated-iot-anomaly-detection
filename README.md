@@ -11,7 +11,8 @@ update on a dashboard. Four domains, each built on a **real public dataset**:
 | IoT network security | N-BaIoT (UCI) | SmartHome Co, SecureCam Inc, HomeGuard |
 | Healthcare / cardiac monitoring | MIT-BIH Arrhythmia (PhysioNet) | St. Mary's Cardiology, CityHeart Clinic, Riverside Hospital |
 
-**New here?** [docs/FEATURES.md](docs/FEATURES.md) explains every feature in plain words.
+**New here?** [docs/FEATURES.md](docs/FEATURES.md) explains every feature in plain words, and
+[docs/DEMO_FLOW.md](docs/DEMO_FLOW.md) guides you through the running platform page by page.
 
 ## Quick start
 
@@ -87,6 +88,7 @@ recordings. All results come from three real companies per domain on one compute
 
 ## Documentation
 
+- [Demo flow](docs/DEMO_FLOW.md): explore every page and feature step by step, or present it in 10 minutes
 - [Features](docs/FEATURES.md): what the platform can do, and its limits
 - [Platform](docs/PLATFORM.md): how it works, settings, running on several machines, security scope
 - [Datasets](docs/DATASETS.md), [leakage audit](docs/LEAKAGE_AUDIT.md), [base models](docs/BASE_MODELS.md)

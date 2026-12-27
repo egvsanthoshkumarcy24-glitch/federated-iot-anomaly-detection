@@ -1,7 +1,7 @@
 # Features
 
 Everything the platform on the `main` branch can do, what each feature is for, and where it stops. How to start it is in the
-[README](../README.md); the technical details are in [PLATFORM.md](PLATFORM.md).
+[README](../README.md); a guided tour through every page is in [DEMO_FLOW.md](DEMO_FLOW.md); the technical details are in [PLATFORM.md](PLATFORM.md).
 
 **The idea in three sentences.** Several companies want a better fault detector but cannot share their data. A host gives each of
 them the same starting model, they train it on their own machines and send back only the change in the model's weights. The host
