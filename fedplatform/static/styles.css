@@ -553,3 +553,4 @@ summary{cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:13px}.a
 .msg code{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
 .flow-diagram .fd-head>strong{-webkit-line-clamp:3}#log table{min-width:0}#log th,#log td{padding:8px 6px}
 .stepper .st:not(:has(+ .st))::after{display:none}.stepcard .body>.row{align-items:center}.stepcard .adv .row{align-items:flex-end}
+.settings .row{align-items:flex-end;gap:14px 18px}.settings .check{min-height:41px;display:flex;align-items:center}

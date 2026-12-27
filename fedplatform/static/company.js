@@ -88,6 +88,7 @@ $("upBtn").onclick = async () => {
     const r = await api("/api/upload", {});
     await new Promise(res => setTimeout(res, 1500));
     fl.classList.add("landed"); setTimeout(() => fl.classList.remove("go"), 1200);
+    if (r.secure) { msg("m5", ""); return refresh(); }
     if (r.aggregated) { Motion.confetti(); Motion.toast(`<b>Round ${r.new_round} merged</b>`, "ok", "Σ", "your update completed the round"); prevRound = r.new_round; }
     else Motion.toast("<b>Update delivered</b>", "ok", "⬆", `${r.pending} of ${r.min_clients} updates for this round`);
     msg("m5", r.aggregated ? `Accepted. Enough companies have submitted: the host aggregated <b>round ${r.new_round}</b>. Download the new model to continue.`
@@ -106,7 +107,7 @@ const setting = c => `${c.epochs} epoch${c.epochs === 1 ? "" : "s"}, learning ra
 const AP_STAGES = [["preparing", "Prepare data"], ["downloading", "Get model"], ["training", "Choose settings and train"], ["uploading", "Send update"]];
 function renderAuto(s) {
   const a = s.auto || {}, every = a.enabled && !a.rounds, at = AP_STAGES.findIndex(x => x[0] === a.stage), working = at >= 0;
-  $("apOnce").disabled = !s.logged_in || a.enabled || !!(s.me && s.me.submitted_this_round);
+  $("apOnce").disabled = !s.logged_in || a.enabled || !!(s.me && s.me.submitted_this_round && !(s.me.secure && !s.secure));
   $("apOn").disabled = !s.logged_in; if (document.activeElement !== $("apOn") || !a.enabled) $("apOn").checked = every;
   $("auto").classList.toggle("on", !!a.enabled);
   const tune = s.job && s.job.status === "running" && s.job.stage === "tuning" && s.job.tuning;
@@ -221,9 +222,15 @@ function render() {
       options: {scales: {x: {title: {display: true, text: "log10 anomaly score (" + (a ? "after training" : "global model") + ")"}, ticks: {maxTicksLimit: 8}}, y: {type: "logarithmic", title: {display: true, text: "rows"}, ticks: {callback: v => Number.isInteger(Math.log10(v)) ? v.toLocaleString() : ""}}}}});
   }
   const t = s.trained;
-  setHTML("send", t ? `<div class="kv"><div>what is sent</div><div>weight delta (${f3(t.delta_norm)} L2 norm${t.params.dp_clip ? `, DP clip ${t.params.dp_clip}, noise ×${t.params.dp_noise}` : ""}), training row count ${fint(s.data && s.data.train_rows)}, AUC / PR-AUC / recall / FPR before and after</div>
-      <div>never sent</div><div>${s.global && s.global.personal ? "<b>your own layers (the decoder)</b>, " : ""}raw files, features, labels, scaler, threshold, individual scores</div><div>trained on</div><div>global round ${t.round} · ${t.params.epochs} epochs · lr ${t.params.lr}${t.params.mu ? " · FedProx μ " + t.params.mu : ""}</div>
+  setHTML("send", t ? `<div class="kv"><div>what is sent</div><div>weight delta (${f3(t.delta_norm)} L2 norm${t.params.dp_clip ? `, DP clip ${t.params.dp_clip}, noise ×${t.params.dp_noise}` : ""}), training row count ${fint(s.data && s.data.train_rows)}, ${s.global && s.global.secure ? "AUC before and after, all masked" : "AUC / PR-AUC / recall / FPR before and after"}</div>
+      ${s.global && s.global.secure ? "<div>readable by the host</div><div>only the total of all companies</div>" : ""}<div>never sent</div><div>${s.global && s.global.personal ? "<b>your own layers (the decoder)</b>, " : ""}raw files, features, labels, scaler, threshold, individual scores</div><div>trained on</div><div>global round ${t.round} · ${t.params.epochs} epochs · lr ${t.params.lr}${t.params.mu ? " · FedProx μ " + t.params.mu : ""}</div>
       <div>status</div><div>${t.uploaded ? '<span class="pill ok">uploaded</span>' : '<span class="pill warn">not uploaded yet</span>'}</div></div>` : "Train first.");
+  const q = s.secure, sec = s.global && s.global.secure;
+  setHTML("secure", !sec ? "" : `<div class="chosen mt"><b>Secure aggregation is on</b><div class="small muted">${!q ? "Your update, row count and scores are masked before they leave this machine. The host can read only the sum of all companies."
+    : q.stage === "waiting" ? `Joined. Your masked update is sent as soon as the group is complete: ${q.joined} of ${q.need} companies.` : q.stage === "sent" ? `Your masked update was sent. The host has ${q.sent} of ${q.group.length}.`
+    : q.stage === "merged" ? "The group's sum was merged into the shared model." : q.stage === "stopped" ? "Stopped before the group was complete. Press the button below to take part again." : q.stage === "missed" ? "This round was completed without your update." : esc(q.error || "")}</div>
+    ${q && q.group.length ? `<details class="small"><summary>Group and key fingerprints</summary><table class="mt"><tr><th>company</th><th>key fingerprint</th></tr>${q.group.map(x => `<tr><td>${esc(plain(x.name))}${x.me ? ' <span class="pill">you</span>' : ""}</td><td class="mono">${esc(x.fingerprint)}</td></tr>`).join("")}</table>
+    <p class="muted">To rule out that the host handed out false keys, compare these with the other companies by phone. Everyone must see the same list.</p></details>` : ""}</div>`);
   setHTML("log", s.log.length ? `<table><tr><th>round</th><th>time</th><th class="num">AUC before→after</th><th class="num">delta norm</th><th>host</th></tr>${s.log.slice().reverse().map(l => `<tr><td>${l.round}</td><td class="muted">${esc(l.time)}</td><td class="num">${f3(l.before.auc)}→${f3(l.after.auc)}</td><td class="num">${f3(l.delta_norm)}</td><td>${l.server.aggregated ? `aggregated → round ${l.server.new_round}` : me && me.round > l.round ? `merged → round ${l.round + 1}` : `waiting (${me ? me.pending : l.server.pending}/${me ? me.min_clients : l.server.min_clients})`}</td></tr>`).join("")}</table>` : '<p class="muted">no uploads yet</p>');
   $("noRounds").style.display = me && me.my_updates.length ? "none" : "";
   $("cHist2").parentElement.style.display = me && me.my_updates.length ? "" : "none";
@@ -243,7 +250,7 @@ function renderTopology(s) {
   if (!s.logged_in || !me) { if (topoSig !== "out") { topoSig = "out"; root._edges = null; root.innerHTML = '<div class="empty">not signed in</div>'; $("topoSub").textContent = "Sign in to see your place in the current round"; } return; }
   const sent = !!me.submitted_this_round, fresh = !!(s.global && s.global.round === me.round);
   const b = s.before, a = s.trained && s.trained.after, tr = s.trained;
-  const sig = JSON.stringify([me.round, me.pending, me.min_clients, sent, fresh, s.global && s.global.round, !!s.data, b && b.auc, a && a.auc, tr && tr.uploaded]);
+  const sig = JSON.stringify([me.secure, me.round, me.pending, me.min_clients, sent, fresh, s.global && s.global.round, !!s.data, b && b.auc, a && a.auc, tr && tr.uploaded]);
   if (sig === topoSig && root._edges) return;
   topoSig = sig;
   $("topoSub").textContent = sent ? `Your update for round ${me.round} is in: waiting for ${me.min_clients - me.pending} more`
@@ -252,7 +259,7 @@ function renderTopology(s) {
   const mine = Theme.node("me", I.node, plain(info.name), sent ? "Sent" : tr && !tr.uploaded ? "Trained" : s.data ? "Ready" : "No data", sent || (tr && !tr.uploaded) ? "ok" : s.data ? "warn" : "",
     [s.data ? `${fint(s.data.train_rows)} training rows` : "data not prepared", ...(tr ? [`‖Δ‖ ${f3(tr.delta_norm)}`] : [])]);
   const host = Theme.server(me.domain_info.title.split("/")[0].trim(), `Global round ${me.round}`, [["This round", `${me.pending} / ${me.min_clients}`], ["Members", me.members]],
-    "Receives only the weight update and a row count");
+    s.global && s.global.secure ? "Receives a masked update, reads only the sum" : "Receives only the weight update and a row count");
   const model = Theme.node("model", I.model, `Global R${s.global ? s.global.round : me.round}`, fresh ? "Current" : s.global ? "Outdated" : "Not downloaded", fresh ? "ok" : "warn",
     b ? [`AUC ${f3(b.auc)} as received`, ...(a ? [`${f3(a.auc)} after training`] : [])] : ["download to evaluate"]);
   Theme.topology(root, [{title: "This machine", html: mine}, {title: "Federation host", html: host}, {title: "Global model", html: model}], [

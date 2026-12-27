@@ -76,6 +76,21 @@ Read with care: one seed, and the synthetic sites' real faults resemble the inje
 On real data it helped two companies, hurt one (CityHeart) and kept the default for three. A better local model also does
 not guarantee a better merged one; the validation gate still decides that.
 
+## Secure aggregation
+
+A domain setting, off by default. The host then learns the sum of the updates, the total row count and the average AUC, and
+nothing about a single company. Each pair of companies derives a shared mask from an X25519 key exchange; one adds it, the other
+subtracts it, so all masks cancel in the sum (`fedplatform/secure.py`).
+
+1. A company that finished training joins the round. When enough have joined (at least 3), the group is fixed.
+2. Every portal masks its update for exactly this group and sends it. This happens by itself.
+3. If a company goes offline in between, press *Restart round without missing companies*; the others join again with new masks.
+
+Limits: it protects against a curious host, not one that breaks the protocol. A host could hand out false keys (compare the
+fingerprints in the portal), and all other companies together could work out the remaining one. The sum itself is not noise-free.
+Because single updates are invisible, the size limit and the retry without one company cannot work; the validation gate still
+checks the merged model. Private keys are stored unencrypted in the company folder (`secure_key.bin`).
+
 ## Defences against bad updates
 
 Each round the host (1) shrinks any update larger than 3 times the round's median size (from three companies on), (2) merges and

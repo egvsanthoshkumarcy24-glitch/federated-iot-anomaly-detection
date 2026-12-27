@@ -59,6 +59,8 @@ $("loginForm").onsubmit = async ev => {
 
 function destroyCharts() { charts.forEach(c => c.destroy()); charts = []; }
 function chart(id, cfg) {
+  const own = cfg.data.datasets.filter(d => !d.noEndMarker);
+  if ($(id) && own.length && own.every(d => d.data.every(v => v == null))) { $(id).parentElement.outerHTML = '<div class="empty">nothing to show: with secure aggregation the host sees only totals</div>'; return; }
   const el = $(id); if (!el) return;
   cfg.options = Object.assign({responsive: true, maintainAspectRatio: false, animation: FRESH ? {duration: 900, easing: "easeOutQuart"} : false,
     plugins: {legend: {labels: {boxWidth: 12, font: {size: 11}}}}, interaction: {mode: "nearest", intersect: false}}, cfg.options || {});
@@ -201,12 +203,12 @@ function domainTopology(D) {
   if (!M.length) { $("topo").innerHTML = '<div class="empty">No companies registered in this domain yet.</div>'; return; }
   const left = M.map((m, i) => { const p = D.pending.find(x => x.company_id === m.company_id);
     return Theme.node(`src-${i}`, I.node, plain(m.name), sent.has(m.company_id) ? "Sent" : m.disabled ? "Disabled" : "Waiting", sent.has(m.company_id) ? "ok" : "",
-      p ? [`${fint(p.n_samples)} rows`, `‖Δ‖ ${f2(p.update_norm)}`, `AUC ${f3((p.metrics_after || {}).auc)}`] : [`${m.updates} update${m.updates === 1 ? "" : "s"} so far`, m.synthetic ? "synthetic" : "real data"]); }).join("");
+      p && D.cfg.secure ? [p.sent ? "masked update sent" : "joined, waiting for the group"] : p ? [`${fint(p.n_samples)} rows`, `‖Δ‖ ${f2(p.update_norm)}`, `AUC ${f3((p.metrics_after || {}).auc)}`] : [`${m.updates} update${m.updates === 1 ? "" : "s"} so far`, m.synthetic ? "synthetic" : "real data"]); }).join("");
   const right = M.map((m, i) => Theme.node(`dst-${i}`, I.model, plain(m.name), `R${D.round}`, "ok", [`Global model, round ${D.round}`])).join("");
   const last = D.history[D.history.length - 1];
   const center = Theme.server("Host · FedAvg + gate", `Collecting round ${D.round}`, [["Updates in", `${D.pending.length} / ${D.cfg.min_clients}`],
     ["Gate", D.cfg.gate ? "on" : "off"], ["Best val. AUC", f3(D.validation_best)], ["Last step", last ? f3(last.global_step_norm) : "–"]],
-    `Row-weighted average, clip limit ${D.cfg.max_update_norm}`);
+    D.cfg.secure ? "Secure sum: single updates are masked" : `Row-weighted average, clip limit ${D.cfg.max_update_norm}`);
   const mid = Math.floor(M.length / 2);
   Theme.topology($("topo"), [{title: "Local training", html: left}, {title: "Weighted average", html: center}, {title: "Current global model", html: right}], [
     ...M.map((m, i) => ({from: `src-${i}`, to: "server", tone: sent.has(m.company_id) ? "accent" : "muted", label: i === mid ? "Δ update" : ""})),
@@ -263,13 +265,14 @@ function renderDomain(d, tab, D) {
   $("main").innerHTML = `<div class="crumbs"><a href="#/">Overview</a> / Domains</div>
    <div class="top"><div><h1>${esc(info.title)}</h1><div class="sub">${esc(info.summary)}</div>
      <div class="sub small mt" style="margin-top:6px">Dataset: <a href="${esc(info.dataset_url)}" target="_blank" rel="noopener">${esc(info.dataset)}</a> · entity: ${esc(info.entity)} · window: ${esc(info.window)}</div></div>
-     <div class="row" style="flex-wrap:nowrap"><button class="ghost" id="setBtn">⚙ Settings</button><button id="aggBtn" ${D.pending.length ? "" : "disabled"} title="Merge the submitted updates now, without waiting for the minimum">Aggregate now (${D.pending.length})</button></div></div>
+     <div class="row" style="flex-wrap:nowrap"><button class="ghost" id="setBtn">⚙ Settings</button>${D.cfg.secure ? `<button id="aggBtn" ${D.pending.length ? "" : "disabled"} title="Use this when a company went offline: the others join again by themselves">Restart round without missing companies</button>` : `<button id="aggBtn" ${D.pending.length ? "" : "disabled"} title="Merge the submitted updates now, without waiting for the minimum">Aggregate now (${D.pending.length})</button>`}</div></div>
    ${showSettings ? `<div class="settings"><div class="row">
      <div class="field"><label>min companies per round</label><input id="minc" type="number" min="1" value="${D.cfg.min_clients}" style="width:110px"></div>
      <div class="field"><label>validation gate</label><label class="check"><input id="gateOn" type="checkbox" ${D.cfg.gate ? "checked" : ""} ${D.validation_available ? "" : "disabled"}> publish only models that pass</label></div>
      <div class="field"><label>max validation AUC drop</label><input id="gateTol" type="number" step="0.001" min="0" max="0.5" value="${D.cfg.gate_tolerance}" style="width:110px"></div>
      <div class="field"><label>after a rejection</label><label class="check"><input id="gateRetry" type="checkbox" ${D.cfg.gate_recover ? "checked" : ""} ${D.validation_available ? "" : "disabled"}> retry without one company</label></div>
      <div class="field"><label>size limit (× median, 0 = off)</label><input id="sizeLim" type="number" step="0.5" min="0" value="${D.cfg.size_limit}" style="width:110px"></div>
+     <div class="field"><label>secure aggregation</label><label class="check"><input id="secOn" type="checkbox" ${D.cfg.secure ? "checked" : ""}> see only the sum (needs 3 companies; retry and size limit then do not apply)</label></div>
      <div class="field"><label>personalised models</label><label class="check"><input id="persOn" type="checkbox" ${D.cfg.personal ? "checked" : ""}> each company keeps its own decoder</label></div>
      <div class="field"><label>update norm clip</label><input disabled value="${D.cfg.max_update_norm}" style="width:90px"></div>
      <button id="cfgBtn">Save settings</button></div></div>` : ""}
@@ -277,9 +280,11 @@ function renderDomain(d, tab, D) {
    <nav class="tabs">${tabs}</nav>
    <div id="tabBody"></div>`;
   $("setBtn").onclick = () => { showSettings = !showSettings; render(true); };
-  $("aggBtn").onclick = async () => { try { const r = await api(`/api/admin/domains/${d}/aggregate`, {method: "POST"}); await render(true); $("domMsg").innerHTML = `<div class="msg ok">Aggregated round ${r.round}${r.gate && !r.gate.accepted ? " (rejected by the validation gate; previous model kept)" : ""}</div>`; } catch (e) { $("domMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
+  $("aggBtn").onclick = async () => { try {
+    if (D.cfg.secure) { const q = await api(`/api/admin/domains/${d}/secure/restart`, {method: "POST"}); await render(true); $("domMsg").innerHTML = `<div class="msg ok">Round restarted${q.missing.length ? `. Missing before: ${esc(q.missing.join(", "))}` : ""}</div>`; return; }
+    const r = await api(`/api/admin/domains/${d}/aggregate`, {method: "POST"}); await render(true); $("domMsg").innerHTML = `<div class="msg ok">Aggregated round ${r.round}${r.gate && !r.gate.accepted ? " (rejected by the validation gate; previous model kept)" : ""}</div>`; } catch (e) { $("domMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
   if ($("cfgBtn")) $("cfgBtn").onclick = async () => {
-    try { await api(`/api/admin/domains/${d}/config`, {method: "POST", body: JSON.stringify({min_clients: +$("minc").value, gate: $("gateOn").checked, gate_tolerance: +$("gateTol").value, personal: $("persOn").checked, gate_recover: $("gateRetry").checked, size_limit: +$("sizeLim").value})});
+    try { await api(`/api/admin/domains/${d}/config`, {method: "POST", body: JSON.stringify({min_clients: +$("minc").value, gate: $("gateOn").checked, gate_tolerance: +$("gateTol").value, personal: $("persOn").checked, secure: $("secOn").checked, gate_recover: $("gateRetry").checked, size_limit: +$("sizeLim").value})});
       showSettings = false; await render(true); $("domMsg").innerHTML = `<div class="msg ok">Settings saved</div>`; } catch (e) { $("domMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
   const body = $("tabBody");
   const names = {}; D.members.forEach(m => names[m.company_id] = plain(m.name)); H.forEach(r => r.clients.forEach(c => names[c.company_id] = plain(c.company)));
@@ -296,7 +301,7 @@ function renderDomain(d, tab, D) {
       ${card(`Round ${D.round} in progress`, `<div class="row small" style="justify-content:space-between;margin-bottom:6px"><span class="muted">${D.pending.length} of ${D.cfg.min_clients} updates received — merged automatically at ${D.cfg.min_clients}</span></div>
         <div class="bar mb"><div style="width:${Math.min(100, 100 * D.pending.length / Math.max(1, D.cfg.min_clients))}%"></div></div>
         ${D.members.length ? D.members.map(m => { const p = D.pending.find(x => x.company_id === m.company_id);
-          return `<div class="member"><div class="nm"><a href="#/company/${encodeURIComponent(m.company_id)}"><b>${esc(plain(m.name))}</b></a>${synPill(m)}<div class="small muted">${p ? `${fint(p.n_samples)} rows · update norm ${f3(p.update_norm)} · local AUC ${f3((p.metrics_after || {}).auc)} · ${esc(p.time)}` : m.last_login ? "has not submitted this round" : "has not signed in yet"}</div></div>${submitted.has(m.company_id) ? '<span class="pill info">submitted</span>' : m.disabled ? '<span class="pill bad">disabled</span>' : '<span class="pill">waiting</span>'}</div>`; }).join("") : '<div class="empty">no companies in this domain</div>'}`,
+          return `<div class="member"><div class="nm"><a href="#/company/${encodeURIComponent(m.company_id)}"><b>${esc(plain(m.name))}</b></a>${synPill(m)}<div class="small muted">${p && D.cfg.secure ? (p.sent ? "masked update sent" : "joined, waiting for the group") : p ? `${fint(p.n_samples)} rows · update norm ${f3(p.update_norm)} · local AUC ${f3((p.metrics_after || {}).auc)} · ${esc(p.time)}` : m.last_login ? "has not submitted this round" : "has not signed in yet"}</div></div>${submitted.has(m.company_id) ? '<span class="pill info">submitted</span>' : m.disabled ? '<span class="pill bad">disabled</span>' : '<span class="pill">waiting</span>'}</div>`; }).join("") : '<div class="empty">no companies in this domain</div>'}`,
         "Training happens in each company's own portal; the host only sees the update when it arrives.")}
       ${card("Validation gate", D.validation_available ? `${chartBox("cGate", "short")}<div class="small muted mt">Best published ${f3(D.validation_best)} · acceptance floor ${D.validation_best != null ? f3(D.validation_best - D.cfg.gate_tolerance) : "–"} · gate ${D.cfg.gate ? "ON" : "OFF"} · <a href="#/domain/${d}/gate">details</a></div>` : '<div class="empty">no platform validation data for this domain</div>',
         "AUC of each published model on the platform's labelled validation set")}
@@ -372,6 +377,7 @@ function participation(H, ids, names) {
   return `<table class="heat"><tr><th>company</th>${H.map(r => `<th>r${r.round}</th>`).join("")}</tr>${ids.map(id => `<tr><td style="text-align:left">${esc(names[id])}</td>${H.map(r => { const c = r.clients.find(x => x.company_id === id); const v = c ? (c.metrics_before || {}).auc : null; return `<td style="background:${c ? heat(v ?? .5, .5, 1) : "#f6f7f9"}" title="${c ? "rows " + c.n_samples + ", norm " + f3(c.update_norm) : "did not participate"}">${c ? (v != null ? v.toFixed(2) : "✓") : ""}</td>`; }).join("")}</tr>`).join("")}</table>`;
 }
 function pairwise(last, names) {
+  if (last && last.secure) return '<div class="empty">hidden by secure aggregation: the host saw only the sum</div>';
   if (!last || last.pair_ids.length < 2) return '<div class="empty">needs a round with at least 2 companies</div>';
   const ids = last.pair_ids;
   return `<table class="heat"><tr><th></th>${ids.map(i => `<th>${esc(names[i] || i)}</th>`).join("")}</tr>${ids.map((a, i) => `<tr><td style="text-align:left">${esc(names[a] || a)}</td>${ids.map((b, j) => `<td style="background:${heat(last.pairwise_cos[i][j], -1, 1)}">${last.pairwise_cos[i][j].toFixed(2)}</td>`).join("")}</tr>`).join("")}</table>`;
@@ -379,7 +385,7 @@ function pairwise(last, names) {
 function historyTable(H, d) {
   return `<table><tr><th>round</th><th>time</th><th>companies (rows · norm · cos · AUC before→after)</th><th class="num">step norm</th><th class="num">AUC before</th><th class="num">AUC after</th><th>validation gate</th><th>model</th></tr>
   ${H.slice().reverse().map(r => `<tr><td><b>${r.round}</b>${r.forced ? ' <span class="pill warn">forced</span>' : ""}</td><td class="muted small">${esc(r.time)}</td>
-   <td>${r.clients.map(c => `<div><b>${esc(c.company)}</b> <span class="muted small">${fint(c.n_samples)} · ${f3(c.update_norm)} · ${f2(c.cos_to_aggregate)} · ${f3((c.metrics_before || {}).auc)}→${f3((c.metrics_after || {}).auc)}</span> ${flagPills(c.flags)}</div>`).join("")}</td>
+   <td>${r.clients.map(c => `<div><b>${esc(c.company)}</b> <span class="muted small">${r.secure ? "masked" : `${fint(c.n_samples)} · ${f3(c.update_norm)} · ${f2(c.cos_to_aggregate)} · ${f3((c.metrics_before || {}).auc)}→${f3((c.metrics_after || {}).auc)}`}</span> ${flagPills(c.flags)}</div>`).join("")}</td>
    <td class="num">${f3(r.global_step_norm)}</td><td class="num">${f3(r.auc_before)}</td><td class="num">${f3(r.auc_after)}</td><td>${gatePill(r.gate)}</td>
    <td><a href="#" onclick="dl('${d}',${r.round});return false">.npz</a></td></tr>`).join("")}</table>`;
 }
