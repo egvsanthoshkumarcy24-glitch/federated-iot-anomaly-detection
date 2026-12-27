@@ -1,0 +1,404 @@
+{
+ "domain": "healthcare_ecg",
+ "rounds": 10,
+ "seeds": 3,
+ "delta": 1e-05,
+ "rows": [
+  {
+   "eps": null,
+   "scaling": "own",
+   "seed": 0,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9039377766349121,
+   "auc": {
+    "st-marys": 0.647911950405133,
+    "cityheart": 0.8406372679486326,
+    "riverside": 0.914118522213275
+   },
+   "sigma": {
+    "st-marys": 0.0,
+    "cityheart": 0.0,
+    "riverside": 0.0
+   }
+  },
+  {
+   "eps": null,
+   "scaling": "own",
+   "seed": 1,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9038364888905877,
+   "auc": {
+    "st-marys": 0.6428738934095382,
+    "cityheart": 0.8485762402564919,
+    "riverside": 0.915505880323001
+   },
+   "sigma": {
+    "st-marys": 0.0,
+    "cityheart": 0.0,
+    "riverside": 0.0
+   }
+  },
+  {
+   "eps": null,
+   "scaling": "own",
+   "seed": 2,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9030434328797521,
+   "auc": {
+    "st-marys": 0.6453584721991422,
+    "cityheart": 0.8427663307728516,
+    "riverside": 0.916411943069865
+   },
+   "sigma": {
+    "st-marys": 0.0,
+    "cityheart": 0.0,
+    "riverside": 0.0
+   }
+  },
+  {
+   "eps": 8.0,
+   "scaling": "noisy",
+   "seed": 0,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9084896761790917,
+   "auc": {
+    "st-marys": 0.6054570834956499,
+    "cityheart": 0.823923901444861,
+    "riverside": 0.9268984215100264
+   },
+   "sigma": {
+    "st-marys": 0.7632274003699423,
+    "cityheart": 0.7861557071097196,
+    "riverside": 0.7450044000521303
+   }
+  },
+  {
+   "eps": 8.0,
+   "scaling": "noisy",
+   "seed": 1,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 9,
+   "validation": 0.9001269378681415,
+   "auc": {
+    "st-marys": 0.5921252166869619,
+    "cityheart": 0.8295489830771621,
+    "riverside": 0.9447858928775957
+   },
+   "sigma": {
+    "st-marys": 0.7632274003699423,
+    "cityheart": 0.7861557071097196,
+    "riverside": 0.7450044000521303
+   }
+  },
+  {
+   "eps": 8.0,
+   "scaling": "noisy",
+   "seed": 2,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9034990346776031,
+   "auc": {
+    "st-marys": 0.6911031443559685,
+    "cityheart": 0.8054311048023204,
+    "riverside": 0.9390409005499231
+   },
+   "sigma": {
+    "st-marys": 0.7632274003699423,
+    "cityheart": 0.7861557071097196,
+    "riverside": 0.7450044000521303
+   }
+  },
+  {
+   "eps": 4.0,
+   "scaling": "noisy",
+   "seed": 0,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9068604492980193,
+   "auc": {
+    "st-marys": 0.6093726588954481,
+    "cityheart": 0.8241342971489687,
+    "riverside": 0.9280051585818422
+   },
+   "sigma": {
+    "st-marys": 1.0361324585974216,
+    "cityheart": 1.0795119991526008,
+    "riverside": 1.0025056144222617
+   }
+  },
+  {
+   "eps": 4.0,
+   "scaling": "noisy",
+   "seed": 1,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 9,
+   "validation": 0.899006981132294,
+   "auc": {
+    "st-marys": 0.5900909245280106,
+    "cityheart": 0.8324115044247786,
+    "riverside": 0.9455237175921396
+   },
+   "sigma": {
+    "st-marys": 1.0361324585974216,
+    "cityheart": 1.0795119991526008,
+    "riverside": 1.0025056144222617
+   }
+  },
+  {
+   "eps": 4.0,
+   "scaling": "noisy",
+   "seed": 2,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9039324998909257,
+   "auc": {
+    "st-marys": 0.690917218089014,
+    "cityheart": 0.8009294684597432,
+    "riverside": 0.9418944867589267
+   },
+   "sigma": {
+    "st-marys": 1.0361324585974216,
+    "cityheart": 1.0795119991526008,
+    "riverside": 1.0025056144222617
+   }
+  },
+  {
+   "eps": 2.0,
+   "scaling": "noisy",
+   "seed": 0,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9043705983428708,
+   "auc": {
+    "st-marys": 0.6131917524106851,
+    "cityheart": 0.8262778381548759,
+    "riverside": 0.929359138265956
+   },
+   "sigma": {
+    "st-marys": 1.5568668842315674,
+    "cityheart": 1.6448192168027163,
+    "riverside": 1.4862723732367158
+   }
+  },
+  {
+   "eps": 2.0,
+   "scaling": "noisy",
+   "seed": 1,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 9,
+   "validation": 0.8993875502046796,
+   "auc": {
+    "st-marys": 0.5892797956490984,
+    "cityheart": 0.835304368344657,
+    "riverside": 0.9460355649816707
+   },
+   "sigma": {
+    "st-marys": 1.5568668842315674,
+    "cityheart": 1.6448192168027163,
+    "riverside": 1.4862723732367158
+   }
+  },
+  {
+   "eps": 2.0,
+   "scaling": "noisy",
+   "seed": 2,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9040413809985479,
+   "auc": {
+    "st-marys": 0.6893004087199647,
+    "cityheart": 0.7957179391448139,
+    "riverside": 0.946219819274668
+   },
+   "sigma": {
+    "st-marys": 1.5568668842315674,
+    "cityheart": 1.6448192168027163,
+    "riverside": 1.4862723732367158
+   }
+  },
+  {
+   "eps": 1.0,
+   "scaling": "noisy",
+   "seed": 0,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9044466606769186,
+   "auc": {
+    "st-marys": 0.6120974208235602,
+    "cityheart": 0.8263554658524384,
+    "riverside": 0.9291393521005327
+   },
+   "sigma": {
+    "st-marys": 2.7670555394142866,
+    "cityheart": 2.9477154184132814,
+    "riverside": 2.6180169470608234
+   }
+  },
+  {
+   "eps": 1.0,
+   "scaling": "noisy",
+   "seed": 1,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 9,
+   "validation": 0.9019539782981676,
+   "auc": {
+    "st-marys": 0.5885959093497075,
+    "cityheart": 0.8406646840799146,
+    "riverside": 0.9442772756582851
+   },
+   "sigma": {
+    "st-marys": 2.7670555394142866,
+    "cityheart": 2.9477154184132814,
+    "riverside": 2.6180169470608234
+   }
+  },
+  {
+   "eps": 1.0,
+   "scaling": "noisy",
+   "seed": 2,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9048081819905243,
+   "auc": {
+    "st-marys": 0.6841135426059461,
+    "cityheart": 0.7909315138879648,
+    "riverside": 0.9484030105724819
+   },
+   "sigma": {
+    "st-marys": 2.7670555394142866,
+    "cityheart": 2.9477154184132814,
+    "riverside": 2.6180169470608234
+   }
+  },
+  {
+   "eps": 4.0,
+   "scaling": "public",
+   "seed": 0,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9026677544481343,
+   "auc": {
+    "st-marys": 0.600828790739192,
+    "cityheart": 0.7954286835574678,
+    "riverside": 0.9353735806261927
+   },
+   "sigma": {
+    "st-marys": 1.0329002067446709,
+    "cityheart": 1.0759404683485627,
+    "riverside": 0.9995756790973247
+   }
+  },
+  {
+   "eps": 4.0,
+   "scaling": "public",
+   "seed": 1,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 9,
+   "validation": 0.9009157467435733,
+   "auc": {
+    "st-marys": 0.6038321015434377,
+    "cityheart": 0.7993810731351486,
+    "riverside": 0.9389392847784016
+   },
+   "sigma": {
+    "st-marys": 1.0329002067446709,
+    "cityheart": 1.0759404683485627,
+    "riverside": 0.9995756790973247
+   }
+  },
+  {
+   "eps": 4.0,
+   "scaling": "public",
+   "seed": 2,
+   "start": {
+    "st-marys": 0.6148167343628972,
+    "cityheart": 0.8315551353802402,
+    "riverside": 0.9299032873576925
+   },
+   "published": 10,
+   "validation": 0.9006768775523836,
+   "auc": {
+    "st-marys": 0.6085269100461933,
+    "cityheart": 0.7858740077824847,
+    "riverside": 0.9387882743205909
+   },
+   "sigma": {
+    "st-marys": 1.0329002067446709,
+    "cityheart": 1.0759404683485627,
+    "riverside": 0.9995756790973247
+   }
+  }
+ ]
+}
