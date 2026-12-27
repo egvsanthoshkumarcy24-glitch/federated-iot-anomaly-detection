@@ -524,3 +524,18 @@ td.num{white-space:nowrap}
 .kv{grid-template-columns:max-content minmax(0,1fr)}.kv>div{min-width:0;overflow-wrap:anywhere}
 .kpi .v{white-space:nowrap}@media(max-width:1400px){.g6 .kpi .v{font-size:24px}}
 td{vertical-align:middle}td .pill+.pill{margin-left:4px}td .muted.mono{margin-top:2px}.flow-diagram .fd-head{column-gap:8px}
+
+/* ---------- autopilot and automatic settings (company portal) ---------- */
+.ap-main{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap}.ap-text{flex:1 1 320px;min-width:0}.ap-text h2{margin-bottom:4px}
+.ap-actions{align-items:center;gap:12px 20px}.autopilot.on{border-color:var(--green)}
+.switch{display:inline-flex;align-items:center;gap:9px;margin:0;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}.switch .track{width:40px;height:23px;border-radius:99px;background:#c3c8be;position:relative;transition:background .2s;flex:none}
+.switch .track::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.switch input:checked+.track{background:var(--accent)}.switch input:checked+.track::after{transform:translateX(17px)}
+.switch input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}.switch input:disabled~*{opacity:.5;cursor:not-allowed}
+.ap-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ap-steps:empty{display:none}
+.ap-steps li{border-top:3px solid var(--line-strong);padding-top:8px;font-size:12.5px;color:var(--muted)}
+.ap-steps li.done{border-color:var(--green);color:var(--accent-ink)}.ap-steps li.now{border-color:var(--orange);color:var(--ink);font-weight:600}
+@media(max-width:700px){.ap-steps{grid-template-columns:1fr 1fr}}
+.chosen{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-2)}.chosen details{margin-top:8px}.chosen table{background:#fff}
+summary{cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:13px}.adv{border-top:1px solid var(--line);padding-top:12px}

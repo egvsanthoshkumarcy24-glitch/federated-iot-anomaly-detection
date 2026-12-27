@@ -56,6 +56,28 @@ $("upBtn").onclick = async () => {
     refresh();
   } catch (e) { $("flight").classList.remove("go"); msg("m5", esc(e.message), "err"); }
 };
+$("trainAuto").onclick = () => job("/api/train", "m4", {auto: true});
+async function autopilot(enabled, rounds) {
+  try { await api("/api/autopilot", {enabled, rounds}); setHTML("apMsg", ""); } catch (e) { msg("apMsg", esc(e.message), "err"); }
+  refresh();
+}
+$("apOnce").onclick = () => autopilot(true, 1);
+$("apOn").onchange = e => autopilot(e.target.checked, null);
+const setting = c => `${c.epochs} epoch${c.epochs === 1 ? "" : "s"}, learning rate ${+Number(c.lr).toPrecision(3)}${c.mu ? `, FedProx μ ${c.mu}` : ""}`;
+const AP_STAGES = [["preparing", "Prepare data"], ["downloading", "Get model"], ["training", "Choose settings and train"], ["uploading", "Send update"]];
+function renderAuto(s) {
+  const a = s.auto || {}, every = a.enabled && !a.rounds, at = AP_STAGES.findIndex(x => x[0] === a.stage), working = at >= 0;
+  $("apOnce").disabled = !s.logged_in || a.enabled || !!(s.me && s.me.submitted_this_round);
+  $("apOn").disabled = !s.logged_in; if (document.activeElement !== $("apOn") || !a.enabled) $("apOn").checked = every;
+  $("auto").classList.toggle("on", !!a.enabled);
+  const tune = s.job && s.job.status === "running" && s.job.stage === "tuning" && s.job.tuning;
+  setHTML("apText", !s.logged_in ? "Sign in, then let it run every step of a round for you."
+    : tune ? `Comparing settings on your data: ${tune.at} of ${tune.of}` : a.message ? esc(a.message) + (every && a.done ? ` · ${a.done} round${a.done === 1 ? "" : "s"} done` : "")
+    : s.me && s.me.submitted_this_round ? "Your update for this round is already in." : "Prepares your data, gets the model, picks the training settings, trains and sends the update.");
+  const finished = a.stage === "finished" || (a.enabled && a.stage === "waiting" && s.me && s.me.submitted_this_round);
+  setHTML("apSteps", a.enabled || finished ? AP_STAGES.map(([, t], i) => `<li class="${finished || (working && i < at) ? "done" : i === at ? "now" : ""}">${t}</li>`).join("") : "");
+  if (a.error) msg("apMsg", esc(a.error), "err");
+}
 async function job(path, box, body) {
   try { await api(path, body ?? {}); msg(box, "working…", "info"); refresh(); } catch (e) { msg(box, esc(e.message), "err"); }
 }
@@ -98,7 +120,8 @@ function render() {
   });
   $("dlBtn").disabled = !s.logged_in || busy;
   $("prepBtn").disabled = $("prepForce").disabled = busy;
-  $("trainBtn").disabled = !(s.global && s.data) || busy;
+  $("trainBtn").disabled = $("trainAuto").disabled = !(s.global && s.data) || busy;
+  renderAuto(s);
   $("upBtn").disabled = !(s.trained && !s.trained.uploaded && s.logged_in) || busy;
   setHTML("folder", info.synthetic ? `<span class="pill warn">synthetic demo site</span> Data is generated on this machine in the domain's feature space: normal operation with this site's own sensor behaviour, plus injected faults (spike, drift, stuck sensor, noise burst) in the test set. Batch ${info.synthetic.batch}.` : `Entities in this company's folder: ${(info.entities || []).length} (${esc((info.entities || []).slice(0, 8).join(", "))}${(info.entities || []).length > 8 ? ", …" : ""})`);
 
@@ -129,16 +152,20 @@ function render() {
   // job messages
   if (j) {
     const key = j.kind + j.started + j.status;
-    const box = {download: "m2", prepare: "m3", train: "m4"}[j.kind];
-    if (j.status === "running") { const tot = Math.max(1, +(j.params && j.params.epochs) || +$("ep").value || 1), pct = j.kind === "train" ? Math.min(100, 100 * j.progress.length / tot) : 100;
-      setHTML(box, `<div class="msg info"><span class="spin"></span> ${j.kind} running… ${j.kind === "train" && j.progress.length ? `epoch ${j.progress.length} of ${tot}, loss ${f3(j.progress[j.progress.length - 1].loss)}` : ""}<div class="bar live mt"><div style="width:${j.kind === "train" ? Math.max(4, pct) : 100}%"></div></div></div>`); }
+    const box = {download: "m2", prepare: "m3", train: "m4", auto: "m4"}[j.kind], training = j.kind === "train" || j.kind === "auto";
+    if (j.status === "running") { const tot = Math.max(1, j.epochs || 1), tn = j.stage === "tuning" && j.tuning, pct = tn ? 100 * tn.at / tn.of : training ? Math.min(100, 100 * j.progress.length / tot) : 100;
+      setHTML(box, `<div class="msg info"><span class="spin"></span> ${tn ? `Comparing settings on your own data: ${tn.at} of ${tn.of} (${setting(tn.setting)})` : {download: "Downloading the model…", prepare: "Preparing your data…", train: "Training…", auto: "Autopilot is working…"}[j.kind]} ${!tn && training && j.progress.length ? `epoch ${j.progress.length} of ${tot}, loss ${f3(j.progress[j.progress.length - 1].loss)}` : ""}<div class="bar live mt"><div style="width:${training ? Math.max(4, pct) : 100}%"></div></div></div>`); }
     else if (key !== lastJobKey) {
       if (j.status === "error") msg(box, esc(j.error), "err");
-      else { if (lastJobKey) Motion.toast({download: "<b>Model downloaded</b>", prepare: "<b>Local data ready</b>", train: "<b>Local training finished</b>"}[j.kind], "ok", {download: "⬇", prepare: "▤", train: "⚡"}[j.kind]); msg(box, {download: "Model downloaded and evaluated on your held-out data.", prepare: "Local data ready.", train: `Local training done in ${j.seconds}s. Compare below, then upload.`}[j.kind]); }
+      else { if (lastJobKey) Motion.toast({download: "<b>Model downloaded</b>", prepare: "<b>Local data ready</b>", train: "<b>Local training finished</b>", auto: "<b>Autopilot finished this round</b>"}[j.kind], "ok", {download: "⬇", prepare: "▤", train: "⚡", auto: "✓"}[j.kind]); msg(box, {download: "Model downloaded and evaluated on your held-out data.", prepare: "Local data ready.", train: `Local training done in ${j.seconds}s. Compare below, then upload.`, auto: "Autopilot trained and sent your update."}[j.kind]); }
     }
     lastJobKey = key;
-    if (j.kind === "train") mkChart("cLoss", {type: "line", data: {labels: j.progress.map(p => p.epoch), datasets: [{label: "reconstruction loss", data: j.progress.map(p => p.loss), borderColor: Theme.C.green, backgroundColor: Theme.C.green + "1f", fill: true, tension: .35}]}});
+    if (training && j.progress.length) mkChart("cLoss", {type: "line", data: {labels: j.progress.map(p => p.epoch), datasets: [{label: "reconstruction loss", data: j.progress.map(p => p.loss), borderColor: Theme.C.green, backgroundColor: Theme.C.green + "1f", fill: true, tension: .35}]}});
   }
+  const tu = s.tuned;
+  setHTML("tuned", tu ? `<div class="chosen"><b>Chosen for your site: ${setting(tu)}</b><div class="small muted">${esc(tu.reason.charAt(0).toUpperCase() + tu.reason.slice(1))}.</div>
+    ${tu.tried.length ? `<details class="small"><summary>See the ${tu.tried.length} settings compared</summary><table class="mt"><tr><th>setting</th><th class="num">own fault test (AUC)</th></tr>${tu.tried.map(c => `<tr><td>${setting(c)}${c.recommended ? ' <span class="pill">platform default</span>' : ""}${c.epochs === tu.epochs && c.lr === tu.lr && c.mu === tu.mu ? ' <span class="pill ok">chosen</span>' : ""}</td><td class="num">${f3(c.score)}</td></tr>`).join("")}</table>
+    <p class="muted">Each setting is tried briefly, then judged on spotting faults added to copies of your own normal data. Your real test labels are not used for this choice.</p></details>` : ""}</div>` : "");
   const b = s.before, a = s.trained && s.trained.after;
   if (b || a) {
     const tile = (l, k, lowerBetter = false) => { const bv = b && b[k], av = a && a[k]; const dd = bv != null && av != null ? av - bv : null;

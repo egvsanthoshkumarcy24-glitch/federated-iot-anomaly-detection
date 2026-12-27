@@ -24,6 +24,13 @@
   <div class="banner mb">🔒 This portal runs on <b>your</b> machine. Raw files, features, labels, your scaler and your alert threshold never leave it.
     The host receives only the model weight update, your training row count and the summary scores shown before you upload.</div>
 
+  <section class="card autopilot mb" id="auto">
+    <div class="ap-main"><div class="ap-text"><h2>Autopilot</h2><div class="sub" id="apText">Runs every step of a round for you.</div></div>
+      <div class="row ap-actions"><button id="apOnce" class="big" disabled>Run this round for me</button>
+        <label class="switch"><input type="checkbox" id="apOn" disabled><span class="track"></span><span>Join every new round</span></label></div></div>
+    <ol class="ap-steps" id="apSteps"></ol><div id="apMsg"></div>
+  </section>
+
   <div class="layout">
     <aside class="card stepper" id="stepper"></aside>
 
@@ -60,13 +67,17 @@
       <section class="card stepcard mb" id="s4">
         <div class="sh"><h2><span class="num">4</span>Train on your machine</h2><div class="summary" id="sum4"></div></div>
         <div class="body">
-          <div class="note mb small" id="recNote">Settings are pre-filled with the domain's recommended local-training settings.</div>
-          <div class="row"><div class="field"><label for="ep">Local epochs</label><input id="ep" type="number" value="3" min="1" max="50" style="width:90px"></div>
-            <div class="field"><label for="lr">Learning rate</label><input id="lr" value="0.001" style="width:100px"></div>
-            <div class="field"><label for="mu">FedProx μ (0 = FedAvg)</label><input id="mu" value="0" style="width:110px"></div>
-            <div class="field"><label for="clip">DP clip norm (blank = off)</label><input id="clip" placeholder="off" style="width:120px"></div>
-            <div class="field"><label for="noise">DP noise multiplier</label><input id="noise" value="0" style="width:110px"></div>
-            <button id="trainBtn" class="big" disabled>Train locally</button></div>
+          <div class="row"><button id="trainAuto" class="big" disabled>Train with automatic settings</button>
+            <span class="sub small">Settings are chosen on this machine, from your normal data only.</span></div>
+          <div id="tuned" class="mt"></div>
+          <details class="adv mt" id="adv"><summary>Advanced: choose the settings yourself</summary>
+            <div class="note mb small mt" id="recNote">Settings are pre-filled with the domain's recommended local-training settings.</div>
+            <div class="row"><div class="field"><label for="ep">Local epochs</label><input id="ep" type="number" value="3" min="1" max="50" style="width:110px"></div>
+              <div class="field"><label for="lr">Learning rate</label><input id="lr" value="0.001" style="width:120px"></div>
+              <div class="field"><label for="mu">FedProx μ (0 = FedAvg)</label><input id="mu" value="0" style="width:160px"></div>
+              <div class="field"><label for="clip">DP clip norm (blank = off)</label><input id="clip" placeholder="off" style="width:170px"></div>
+              <div class="field"><label for="noise">DP noise multiplier</label><input id="noise" value="0" style="width:140px"></div>
+              <button id="trainBtn" class="ghost" disabled>Train with these settings</button></div></details>
           <div id="m4"></div>
           <div id="cmp" class="mt"></div>
           <div class="grid g3 mt">

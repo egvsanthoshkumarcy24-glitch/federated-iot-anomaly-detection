@@ -4,6 +4,7 @@
 
 Steps in the page: log in to the host -> download the domain's model (base model in round 0) -> prepare local data
 -> train locally (live progress) -> compare before/after on local held-out data -> upload ONLY the weight delta.
+Autopilot (/api/autopilot) does all of that by itself, with settings chosen on this machine (autotune.py).
 """
 from __future__ import annotations
 
@@ -19,12 +20,15 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import autotune
 from . import model as M
 from .client import HostClient, HostError, Workspace, privatize, recommended_local
 from .server import SafeJSONResponse, mount_shared_ui
 
 STATIC = Path(__file__).parent / "static"
 KEEP = ("auc", "pr_auc", "recall", "fpr")
+AUTO_POLL = 2.0      # seconds between autopilot checks for a new round
+AUTO_GAP = 10.0      # least seconds between two autopilot rounds, so people can follow and the machine stays usable
 
 
 class LoginReq(BaseModel):
@@ -33,7 +37,13 @@ class LoginReq(BaseModel):
     password: str = Field(..., min_length=1)
 
 
+class AutopilotReq(BaseModel):
+    enabled: bool
+    rounds: int | None = Field(None, ge=1, le=1000)   # None = every round until switched off
+
+
 class TrainReq(BaseModel):
+    auto: bool = False                                # choose epochs, lr and mu on this machine (autotune.py)
     epochs: int = Field(3, ge=1, le=50)
     lr: float | None = Field(None, gt=0, le=1)        # None -> the domain's recommended learning rate (model card)
     mu: float | None = Field(None, ge=0, le=10)       # None -> the domain's recommended FedProx mu
@@ -45,7 +55,8 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
     """`http` lets tests inject an httpx-compatible client bound to an in-process host."""
     ws = Workspace(company_dir)
     S: dict = {"host": None, "server": None, "login": None, "me": None, "global": None, "before": None,
-               "trained": None, "data_summary": None, "log": [], "job": None}
+               "trained": None, "data_summary": None, "log": [], "job": None, "tuned": None,
+               "auto": {"enabled": False, "rounds": None, "done": 0, "stage": "off", "message": "", "error": None}}
     lock = threading.Lock()
     app = FastAPI(title=f"Company portal - {ws.info['name']}", default_response_class=SafeJSONResponse)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -65,7 +76,7 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
         if not S[key]:
             raise HTTPException(409, msg)
 
-    def run_job(kind: str, fn):
+    def run_job(kind: str, fn, wait: bool = False):
         with lock:
             if S["job"] and S["job"]["status"] == "running":
                 raise HTTPException(409, f"busy: {S['job']['kind']} is running")
@@ -80,7 +91,10 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
                 job["status"], job["error"] = "error", f"{type(e).__name__}: {e}"
                 traceback.print_exc()
             job["seconds"] = round(time.time() - job["started"], 2)
-        threading.Thread(target=target, daemon=True).start()
+        if wait:
+            target()
+        else:
+            threading.Thread(target=target, daemon=True).start()
         return {"started": kind}
 
     @app.post("/api/login")
@@ -93,7 +107,8 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
         if prev and (prev.get("company_id") != j.get("company_id") or S["server"] != req.server):
             S["log"] = []   # another account or host: the earlier upload log no longer applies
         S.update(host=host, server=req.server, login=j)
-        S["global"] = S["trained"] = S["before"] = None
+        S["auto"].update(enabled=False, stage="off", message="", error=None)
+        S["global"] = S["trained"] = S["before"] = S["tuned"] = None
         S["me"] = host_call(host.me)
         return S["me"]
 
@@ -103,62 +118,66 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
         S["me"] = host_call(S["host"].me)
         return S["me"]
 
-    @app.post("/api/model/download")
-    def download():
-        need("host", "log in first")
+    # ---- the four pieces of a round; used by the buttons and by the autopilot ----
+    def do_download(j) -> dict:
+        g = host_call(S["host"].model)
+        np.savez_compressed(ws.dir / "models" / f"global_round{g['round']:04d}.npz", **g["weights"])
+        S["global"], S["trained"] = g, None
+        S["before"] = ws.evaluate(g["weights"], detail=True) if ws.data is not None else None
+        S["me"] = host_call(S["host"].me)
+        return {"round": g["round"], "init": g["init"]}
 
-        def job(j):
-            g = host_call(S["host"].model)
-            np.savez_compressed(ws.dir / "models" / f"global_round{g['round']:04d}.npz", **g["weights"])
-            S["global"], S["trained"] = g, None
-            S["before"] = ws.evaluate(g["weights"], detail=True) if ws.data is not None else None
-            S["me"] = host_call(S["host"].me)
-            return {"round": g["round"], "init": g["init"]}
-        return run_job("download", job)
+    def do_prepare(j, force: bool = False) -> dict:
+        S["data_summary"] = ws.prepare(force=force)
+        if force:
+            S["tuned"] = None       # new data: the settings chosen for the previous batch no longer apply
+        if force and S["trained"] and not S["trained"]["uploaded"]:
+            S["trained"] = None     # new data batch: the local model was trained on the previous one, retrain first
+        if S["global"]:
+            S["before"] = ws.evaluate(S["global"]["weights"], detail=True)
+        return S["data_summary"]
 
-    @app.post("/api/data/prepare")
-    def prepare(force: bool = False):
-        def job(j):
-            S["data_summary"] = ws.prepare(force=force)
-            if force and S["trained"] and not S["trained"]["uploaded"]:
-                S["trained"] = None   # new data batch: the local model was trained on the previous one, retrain first
-            if S["global"]:
-                S["before"] = ws.evaluate(S["global"]["weights"], detail=True)
-            return S["data_summary"]
-        return run_job("prepare", job)
+    def do_tune(j) -> dict:
+        """Settings for this site, chosen once per data batch and domain model line, then reused every round."""
+        g, d = S["global"], g_domain()
+        if S["tuned"] and S["tuned"]["domain"] == d:
+            return S["tuned"]
+        rec = recommended_local(g.get("card"))
+        rec.update({k: v for k, v in (ws.info.get("train_defaults") or {}).items() if k in ("epochs", "lr", "mu")})
+        j["stage"] = "tuning"
+        t = autotune.choose(g["weights"], ws.scaler(ws.data.x_train), rec, seed=0,
+                            progress=lambda i, n, c: j.update(tuning={"at": i, "of": n, "setting": c}))
+        S["tuned"] = {**t, "domain": d, "round": g["round"]}
+        return S["tuned"]
 
-    @app.post("/api/train")
-    def train(req: TrainReq):
-        need("global", "download the model first")
-        need("data_summary", "prepare the local data first")
-        if req.dp_noise > 0 and not req.dp_clip:
-            raise HTTPException(400, "DP noise needs a clip norm (the noise is scaled by it)")
+    def g_domain() -> str:
+        return S["global"].get("domain") or ws.domain
 
-        def job(j):
-            g = S["global"]
-            t = time.time()
-            rec = recommended_local(g.get("card"))
-            req.lr = req.lr or rec["lr"]
-            req.mu = rec["mu"] if req.mu is None else req.mu
-            new, losses = ws.train(g["weights"], req.epochs, req.lr, req.mu, seed=len(S["log"]) + g["round"],
-                                   progress=lambda e, l: j["progress"].append({"epoch": e, "loss": l}),
-                                   noise=rec["noise"], weight_decay=rec["weight_decay"])
-            secs = time.time() - t
-            after = ws.evaluate(new, detail=True)
-            delta = privatize(M.delta(new, g["weights"]), req.dp_clip, req.dp_noise, seed=len(S["log"]))
-            S["trained"] = {"round": g["round"], "weights": new, "delta": delta, "losses": losses, "after": after,
-                            "params": req.model_dump(), "seconds": round(secs, 2), "uploaded": False,
-                            "delta_norm": M.norm(delta)}
-            np.savez_compressed(ws.dir / "models" / f"local_round{g['round']:04d}.npz", **new)
-            return {"after": {k: after.get(k) for k in KEEP}, "delta_norm": M.norm(delta)}
-        return run_job("train", job)
+    def do_train(j, req: TrainReq) -> dict:
+        g = S["global"]
+        rec = recommended_local(g.get("card"))
+        chosen = None
+        if req.auto:
+            chosen = do_tune(j)
+            req = req.model_copy(update={k: chosen[k] for k in ("epochs", "lr", "mu")})
+        else:
+            req = req.model_copy(update={"lr": req.lr or rec["lr"], "mu": rec["mu"] if req.mu is None else req.mu})
+        j.update(stage="training", epochs=req.epochs)
+        t = time.time()
+        new, losses = ws.train(g["weights"], req.epochs, req.lr, req.mu, seed=len(S["log"]) + g["round"],
+                               progress=lambda e, l: j["progress"].append({"epoch": e, "loss": l}),
+                               noise=rec["noise"], weight_decay=rec["weight_decay"])
+        secs = time.time() - t
+        after = ws.evaluate(new, detail=True)
+        delta = privatize(M.delta(new, g["weights"]), req.dp_clip, req.dp_noise, seed=len(S["log"]))
+        S["trained"] = {"round": g["round"], "weights": new, "delta": delta, "losses": losses, "after": after,
+                        "params": req.model_dump(), "seconds": round(secs, 2), "uploaded": False,
+                        "delta_norm": M.norm(delta), "tuning": chosen}
+        np.savez_compressed(ws.dir / "models" / f"local_round{g['round']:04d}.npz", **new)
+        return {"after": {k: after.get(k) for k in KEEP}, "delta_norm": M.norm(delta)}
 
-    @app.post("/api/upload")
-    def upload():
-        need("trained", "train locally first")
+    def do_upload() -> dict:
         tr = S["trained"]
-        if tr["uploaded"]:
-            raise HTTPException(409, "this update was already uploaded")
         before = S["before"] or {}
         p = tr["params"]
         res = host_call(lambda: S["host"].upload(
@@ -176,6 +195,100 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
         S["me"] = host_call(S["host"].me)
         return res
 
+    @app.post("/api/model/download")
+    def download():
+        need("host", "log in first")
+        return run_job("download", do_download)
+
+    @app.post("/api/data/prepare")
+    def prepare(force: bool = False):
+        return run_job("prepare", lambda j: do_prepare(j, force))
+
+    @app.post("/api/train")
+    def train(req: TrainReq):
+        need("global", "download the model first")
+        need("data_summary", "prepare the local data first")
+        if req.dp_noise > 0 and not req.dp_clip:
+            raise HTTPException(400, "DP noise needs a clip norm (the noise is scaled by it)")
+        return run_job("train", lambda j: do_train(j, req))
+
+    @app.post("/api/upload")
+    def upload():
+        need("trained", "train locally first")
+        if S["trained"]["uploaded"]:
+            raise HTTPException(409, "this update was already uploaded")
+        return do_upload()
+
+    # ---- autopilot ----
+    def auto_round(j) -> dict:
+        """One whole round. Every step that is already done is skipped, so it also finishes a half-done manual round."""
+        A = S["auto"]
+
+        def stage(name, text):
+            j["stage"] = name
+            A.update(stage=name, message=text)
+        if ws.data is None:
+            stage("preparing", "Preparing your data on this machine")
+            do_prepare(j)
+        if not S["global"] or S["global"]["round"] != S["me"]["round"]:
+            stage("downloading", "Downloading the shared model")
+            do_download(j)
+        tr = S["trained"]
+        if not tr or tr["round"] != S["global"]["round"]:
+            stage("training", "Choosing settings and training on your data")
+            do_train(j, TrainReq(auto=True))
+        stage("uploading", "Sending the weight update")
+        return do_upload()
+
+    def auto_loop(run_id: int):
+        A, last, failures = S["auto"], 0.0, 0
+
+        def alive():
+            return A["enabled"] and A["run"] == run_id
+        while alive():
+            try:
+                S["me"] = me = host_call(S["host"].me)
+                busy = S["job"] and S["job"]["status"] == "running"
+                if me["submitted_this_round"]:
+                    left = max(0, me["min_clients"] - me["pending"])
+                    A.update(stage="waiting", message=f"Update sent for round {me['round']}. Waiting for {left} more "
+                                                      f"compan{'y' if left == 1 else 'ies'}")
+                elif not busy and time.time() - last >= AUTO_GAP:
+                    run_job("auto", auto_round, wait=True)
+                    if S["job"]["status"] == "error":
+                        raise RuntimeError(S["job"]["error"])
+                    last, failures = time.time(), 0
+                    A["done"] += 1
+                    if A["rounds"] and A["done"] >= A["rounds"]:
+                        A.update(enabled=False, stage="finished", message="Your update for this round was sent")
+                        return
+                elif not busy:
+                    A.update(stage="waiting", message=f"Round {me['round']} starts in a few seconds")
+            except Exception as e:
+                failures += 1
+                status = getattr(e, "status_code", None)
+                if status in (401, 403) or failures >= 5:       # signed out, disabled, or it keeps failing: ask a person
+                    text = "the host ended this session, please sign in again" if status == 401 else \
+                        str(getattr(e, "detail", None) or e)
+                    if alive():
+                        A.update(enabled=False, stage="stopped", message="Autopilot stopped", error=text)
+                    return
+                A.update(stage="retrying", message="Something went wrong, trying again shortly")
+            time.sleep(AUTO_POLL)
+
+    @app.post("/api/autopilot")
+    def autopilot(req: AutopilotReq):
+        need("host", "log in first")
+        A = S["auto"]
+        with lock:
+            A["run"] = A.get("run", 0) + 1            # ends an earlier loop, so two never run side by side
+            A.update(enabled=req.enabled, rounds=req.rounds, done=0, error=None, stage="starting" if req.enabled else "off",
+                     message="Starting" if req.enabled else "")
+            run_id = A["run"]
+        if req.enabled:
+            threading.Thread(target=auto_loop, args=(run_id,), daemon=True).start()
+        return A
+
     @app.get("/api/state")
     def state():
         if S["host"] is not None and time.time() - S.get("me_at", 0) > 3:   # keep round / progress info live
@@ -189,7 +302,7 @@ def create_company_app(company_dir: str | Path, http=None) -> FastAPI:
                 "global": {k: v for k, v in g.items() if k != "weights"} if g else None,
                 "before": S["before"], "data": S["data_summary"],
                 "trained": {k: v for k, v in tr.items() if k not in ("weights", "delta")} if tr else None,
-                "log": S["log"], "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
+                "log": S["log"], "auto": S["auto"], "tuned": S["tuned"], "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
 
     @app.get("/", response_class=HTMLResponse)
     def page():
