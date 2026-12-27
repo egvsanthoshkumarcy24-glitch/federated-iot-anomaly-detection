@@ -39,11 +39,6 @@ pip install -r requirements-platform.txt
 python run.py                # quickest way: shows which datasets are available, offers to download, starts the demo
 python run.py --check        # dataset status only
 
-# show the roles separately, one terminal each:
-python run.py admin          # terminal 1: the platform owner's host (prints every account)
-python run.py company st-marys   # terminal 2: one company
-python run.py company cityheart  # terminal 3: another company of the same domain
-
 # or the individual steps:
 python check_setup.py        # is everything in place? (datasets, prepared data, base models, packages, ports)
 python start_demo.py         # prepares what is missing and starts everything; Ctrl-C stops it
@@ -57,8 +52,8 @@ Double-click alternatives: `start_demo.bat` (Windows) or `./start_demo.sh` (macO
   if the download fails with `CERTIFICATE_VERIFY_FAILED`).
 - Domains without data are skipped; the demo starts with every domain that is ready.
 - It opens the **live demo** at http://127.0.0.1:8000 (upload `data/live_demo_samples/company_A|B|C.csv`) and the
-  **federation host** at http://127.0.0.1:8100 with one company portal per company from :8201. Everybody signs in
-  at :8100 and the account decides which dashboard opens (`admin` or a company id). Passwords are printed and saved in `data/demo_credentials.json`. `--fresh` restarts the federation at round 0.
+  **federation host** at http://127.0.0.1:8100 with one company portal per company from :8201.
+  Sign in to the host console, then use "open portal" next to a company. Passwords are printed and saved in `data/demo_credentials.json`. `--fresh` restarts the federation at round 0.
 
 ## Key findings
 

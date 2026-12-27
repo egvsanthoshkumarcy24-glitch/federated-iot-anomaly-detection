@@ -28,25 +28,11 @@ global model and of the locally trained model on the company's own held-out data
 | `fedplatform/client.py` | company-side engine (local data, training, evaluation) + headless client |
 | `fedplatform/model.py` | autoencoder, local training, FedProx term, (de)serialisation |
 | `fedplatform/autotune.py` | picks a company's training settings from its own normal data |
-| `scripts/run_role.py` | one role per terminal (`python run.py admin`, `python run.py company <id>`) |
 | `scripts/evaluate_autotune.py` | checks the automatic settings against real test labels |
 | `scripts/setup_data.py` | download and partition the real datasets |
 | `scripts/audit_leakage.py` | leakage checks → `docs/LEAKAGE_AUDIT.md` |
 | `scripts/train_base_models.py` | pre-train base models + honest evaluation → `docs/BASE_MODELS.md` |
 | `scripts/run_demo.py` | one-laptop demo: host + all company portals |
-
-## Accounts and roles
-
-Everybody signs in at the host's address; the account decides what opens.
-
-| Account | Opens | Can see |
-|---|---|---|
-| `admin` | host console | companies, rounds, update metadata; never company data |
-| a company id | that company's own portal | only its own data and results |
-
-A company is sent to its portal with a one-time code (valid once, for 60 seconds) that only the portal's own account can
-use. The portal can also be opened directly. It refuses other companies' accounts and answers nothing without a
-signed-in browser session. The console has no links into company portals. `admin` is a reserved id.
 
 ## Autopilot and automatic settings
 
