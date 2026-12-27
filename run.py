@@ -5,6 +5,10 @@
   python run.py --download     # download whatever is missing without asking, then start
   python run.py --domains industrial_pumps healthcare_ecg
 
+One role per terminal (scripts/run_role.py):
+  python run.py admin                  # terminal 1: the platform owner's host
+  python run.py company st-marys       # terminal 2: one company's portal
+
 Any other option (--fresh, --warm 0, --no-browser, --install ...) is passed on to start_demo.py, which does the work.
 For a detailed report with a fix for every problem, use check_setup.py.
 """
@@ -86,7 +90,17 @@ def ask_download(missing: list[str]) -> list[str]:
     return options[int(answer) - 1] if answer in [str(i) for i in range(1, len(options) + 1)] else []
 
 
+def run_role() -> None:
+    if missing_packages():
+        switch_to_venv()
+        raise SystemExit("Missing Python packages. Install them with:  python run.py --install")
+    from scripts import run_role as role
+    role.main()
+
+
 def main() -> None:
+    if sys.argv[1:2] and sys.argv[1] in ("admin", "company"):
+        return run_role()
     from fedplatform.registry import DOMAINS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                  allow_abbrev=False)
