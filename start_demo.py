@@ -184,7 +184,7 @@ def main():
                 opened = True
                 print("\nDEMO READY")
                 print("  live demo         http://127.0.0.1:8000" if not a.no_live_demo else "", flush=True)
-                print("  sign in           http://127.0.0.1:8100   (accounts above)", flush=True)
+                print("  federation host   http://127.0.0.1:8100   (password above)", flush=True)
                 print("Press Ctrl-C to stop everything.", flush=True)
                 if not a.no_browser:
                     if not a.no_live_demo and wait_http("http://127.0.0.1:8000/api/status", 20):

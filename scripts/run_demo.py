@@ -46,39 +46,6 @@ def wait(url: str, proc: subprocess.Popen, tries: int = 120):
     raise SystemExit(f"timed out waiting for {url}")
 
 
-def find_companies(domains: list[str], with_synthetic: bool = True) -> tuple[list[tuple[str, str]], dict[str, dict]]:
-    """([(company_id, domain)] with data on this machine, in domain order; {id: info} of the synthetic ones)."""
-    companies = [(cid, d) for d in domains for cid in DOMAINS[d]["companies"] if (company_dir(cid) / "company.json").exists()]
-    synth = {c["company_id"]: c for c in synthetic_companies() if c["domain"] in domains and with_synthetic}
-    companies += [(cid, c["domain"]) for cid, c in synth.items()]
-    companies.sort(key=lambda x: list(domains).index(x[1]))
-    return companies, synth
-
-
-def provision(url: str, host_pw: str, companies: list[tuple[str, str]], synth: dict, creds: dict,
-              per_round: int | None = None) -> None:
-    """Create the missing company accounts on a running host and save every password to CREDS.
-    per_round: updates that complete a round (default: every company of the domain, real + synthetic)."""
-    h = httpx.Client(base_url=url, timeout=60)
-    tok = h.post("/api/admin/login", json={"password": host_pw}).json()["token"]
-    h.headers["Authorization"] = f"Bearer {tok}"
-    known = {c["company_id"] for c in h.get("/api/admin/overview").json()["companies"]}
-    for cid, d in companies:
-        if cid in known and cid in creds:
-            continue
-        if cid in known:
-            creds[cid] = h.post(f"/api/admin/companies/{cid}/reset-password").json()["password"]
-        else:
-            name = synth[cid]["name"] if cid in synth else DOMAINS[d]["companies"][cid]["name"]
-            r = h.post("/api/admin/companies", json={"name": name, "domain": d, "company_id": cid, "synthetic": cid in synth})
-            r.raise_for_status()
-            creds[cid] = r.json()["password"]
-    CREDS.write_text(json.dumps(creds, indent=1))
-    for d in {d for _, d in companies}:
-        n = sum(1 for _, dd in companies if dd == d)
-        h.post(f"/api/admin/domains/{d}/config", json={"min_clients": min(per_round or n, n)})
-
-
 def poll_job(c: httpx.Client, timeout: float = 900):
     t = time.time()
     while time.time() - t < timeout:
@@ -114,7 +81,11 @@ def main():
     ap.add_argument("--live", action="store_true", help="keep running federation rounds automatically (scripts/live_demo.py)")
     ap.add_argument("--manual", nargs="*", default=[], help="with --live: companies you will drive by hand in their portal")
     a = ap.parse_args()
-    companies, synth = find_companies(a.domains, not a.no_synthetic)
+    companies = [(cid, d) for d in a.domains for cid in DOMAINS[d]["companies"]
+                 if (company_dir(cid) / "company.json").exists()]
+    synth = {c["company_id"]: c for c in synthetic_companies() if c["domain"] in a.domains and not a.no_synthetic}
+    companies += [(cid, c["domain"]) for cid, c in synth.items()]
+    companies.sort(key=lambda x: list(a.domains).index(x[1]))
     missing = [cid for d in a.domains for cid in DOMAINS[d]["companies"] if not (company_dir(cid) / "company.json").exists()]
     if missing:
         print(f"skipping companies without data (run scripts/setup_data.py): {missing}")
@@ -137,7 +108,24 @@ def main():
         procs.append(host)
         url = f"http://127.0.0.1:{a.host_port}"
         wait(url + "/api/public/ping", host)
-        provision(url, host_pw, companies, synth, creds)
+        h = httpx.Client(base_url=url, timeout=60)
+        tok = h.post("/api/admin/login", json={"password": host_pw}).json()["token"]
+        h.headers["Authorization"] = f"Bearer {tok}"
+        known = {c["company_id"] for c in h.get("/api/admin/overview").json()["companies"]}
+        for cid, d in companies:
+            if cid not in known or cid not in creds:
+                if cid in known:
+                    pw = h.post(f"/api/admin/companies/{cid}/reset-password").json()["password"]
+                else:
+                    name = synth[cid]["name"] if cid in synth else DOMAINS[d]["companies"][cid]["name"]
+                    r = h.post("/api/admin/companies", json={"name": name, "domain": d, "company_id": cid,
+                                                             "synthetic": cid in synth})
+                    r.raise_for_status()
+                    pw = r.json()["password"]
+                creds[cid] = pw
+        CREDS.write_text(json.dumps(creds, indent=1))
+        for d in a.domains:              # a round needs every company of the domain (real + synthetic)
+            h.post(f"/api/admin/domains/{d}/config", json={"min_clients": sum(1 for _, dd in companies if dd == d)})
         comp = subprocess.Popen([sys.executable, "-m", "fedplatform.company_app", "--multi",
                                  *[f"{company_dir(cid)}={ports[cid]}" for cid, _ in companies]], cwd=ROOT, env=env)
         procs.append(comp)
@@ -160,15 +148,14 @@ def main():
                           f"local {st['trained']['after'].get('auc', float('nan')):.3f}  "
                           f"{'(aggregated)' if res.json()['aggregated'] else ''}", flush=True)
         print("\n" + "=" * 78)
-        print(f"SIGN IN HERE   {url}     (the account decides which dashboard opens)")
+        print(f"HOST dashboard   {url}      host password: {host_pw}")
         print("-" * 78)
-        print(f"{'platform owner':18s} account: {'admin':18s} password: {host_pw}")
         for cid, d in companies:
-            print(f"{d:18s} account: {cid:18s} password: {creds[cid]}")
+            print(f"{d:17s} {cid:18s} http://127.0.0.1:{ports[cid]}   password: {creds[cid]}")
         print("=" * 78)
-        print("Tip: use a second browser window for a company. Turn on Autopilot in its portal and rounds run by themselves.\n"
-              "A domain merges a round once all its companies have sent an update. Passwords are also in "
-              "data/demo_credentials.json.\nCtrl-C stops everything.", flush=True)
+        print(f"Credentials saved in {CREDS}. Each company portal: sign in (id is pre-filled) -> download model -> "
+              f"prepare data -> train -> upload. A domain aggregates once all its companies uploaded "
+              f"(change 'min companies per round' on the host's domain page). Ctrl-C stops everything.", flush=True)
         if a.live:
             procs.append(subprocess.Popen([sys.executable, "scripts/live_demo.py", "--forever", "--manual", *a.manual],
                                           cwd=ROOT, env=env))
