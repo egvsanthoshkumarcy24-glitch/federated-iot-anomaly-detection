@@ -11,17 +11,98 @@ update on a dashboard. Four domains, each built on a **real public dataset**:
 | IoT network security | N-BaIoT (UCI) | SmartHome Co, SecureCam Inc, HomeGuard |
 | Healthcare / cardiac monitoring | MIT-BIH Arrhythmia (PhysioNet) | St. Mary's Cardiology, CityHeart Clinic, Riverside Hospital |
 
-```powershell
-pip install torch --index-url https://download.pytorch.org/whl/cpu; pip install -r requirements-platform.txt
-python scripts/setup_data.py          # download real data, split into host-owned and company-owned parts
-python scripts/audit_leakage.py       # automated leakage checks -> docs/LEAKAGE_AUDIT.md
-python scripts/train_base_models.py   # one base model per domain + honest evaluation -> docs/BASE_MODELS.md
-python scripts/run_demo.py --reset    # host dashboard + every company portal on one laptop
+**New here?** [docs/FEATURES.md](docs/FEATURES.md) explains every feature in plain words.
+
+## Quick start
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-platform.txt
+python run.py                # shows which datasets are available, offers to download, starts the demo
 ```
 
-Docs: [platform](docs/PLATFORM.md) · [datasets and leakage controls](docs/DATASETS.md) ·
-[leakage audit](docs/LEAKAGE_AUDIT.md) · [base models](docs/BASE_MODELS.md).
-Tests: `python -m pytest tests/test_federation.py -q`.
+Then open http://127.0.0.1:8100 and sign in as `admin` or as a company. The passwords are printed in the terminal and saved in
+`data/demo_credentials.json`.
+
+**Show the roles separately**, one terminal each:
+
+```bash
+python run.py admin             # terminal 1: the platform owner's host (prints every account)
+python run.py company st-marys  # terminal 2: one company
+python run.py company cityheart # terminal 3: another company of the same domain
+```
+
+**Other ways to start:**
+
+| Command | What it does |
+|---|---|
+| `python run.py --check` | dataset status only |
+| `python run.py --download` | download missing datasets without asking (several GB), then start |
+| `python run.py --fresh` | start again at round 0 |
+| `python check_setup.py` | checks packages, data, models and ports, and names the fix for each problem |
+| `start_demo.bat`, `./start_demo.sh` | double-click start for Windows, macOS and Linux |
+
+- Datasets you already have go in `data/raw/<domain>/`; the exact file names are listed at the top of `check_setup.py`.
+- Domains without data are skipped; the demo starts with every domain that is ready.
+- On macOS with python.org Python, run *Install Certificates.command* once if a download fails with `CERTIFICATE_VERIFY_FAILED`.
+- `python run.py` also opens the live demo at http://127.0.0.1:8000, where you can upload
+  `data/live_demo_samples/company_A|B|C.csv`.
+
+## Features
+
+**Using it**
+- One-command start with dataset check and download, or one role per terminal
+- One sign-in page; the account opens either the host console or the company's own portal
+- Autopilot: one click runs a whole round, or join every new round automatically
+- Automatic training settings, chosen on the company's machine without fault labels
+- Short guide on the first visit, live charts and a picture of the federation
+
+**Learning together**
+- FedAvg with capped weights, and optional FedProx
+- Validation gate: a merged model is published only if it is not clearly worse than the best so far
+- Personalised models: part of the model can stay at each company (on for healthcare)
+- A pre-trained base model per domain, so new companies start with a working detector
+
+**Safety and privacy**
+- Raw data, labels, scaling values and thresholds never leave the company
+- Secure aggregation (optional): the host sees only the sum of the updates
+- Differential privacy (optional): each company sets a budget that is measured and enforced
+- Defences against a malicious company: update checks, size limit, retry without one company
+
+**Around it**
+- Live demo with CSV upload, MCP server for AI assistants, synthetic demo companies
+- Leakage audit and scripts that measure every result again
+
+## Results
+
+| Question | Answer | Details |
+|---|---|---|
+| Do personalised models help? | Healthcare: mean AUC 0.792 → 0.812, though training alone reaches 0.817. No gain on pumps or IoT. | [PERSONALISATION](docs/PERSONALISATION.md) |
+| Can one company ruin the model? | Without defences yes (cold chain 0.919 → 0.588). With them the loss was at most 0.006 in every case tested. | [ATTACKS](docs/ATTACKS.md) |
+| What does privacy cost? | Nothing on pumps; most of the training gain on healthcare. | [PRIVACY](docs/PRIVACY.md) |
+| Does federation help? | A little on cold chain (0.916 → 0.922); elsewhere the base model is already as good. | [FEDERATION_GATE](docs/FEDERATION_GATE.md) |
+
+AUC is measured on the companies' held-out data: 0.5 is guessing, 1.0 is perfect. Cold chain faults are simulated in real
+recordings. All results come from three real companies per domain on one computer.
+
+## Documentation
+
+- [Features](docs/FEATURES.md): what the platform can do, and its limits
+- [Platform](docs/PLATFORM.md): how it works, settings, running on several machines, security scope
+- [Datasets](docs/DATASETS.md), [leakage audit](docs/LEAKAGE_AUDIT.md), [base models](docs/BASE_MODELS.md)
+- [Live demo](LIVE_DEMO_README.md), [MCP server](mcp_server/README.md)
+
+<details><summary>Rebuild data and models from scratch</summary>
+
+```bash
+python scripts/setup_data.py          # download real data, split into host-owned and company-owned parts
+python scripts/audit_leakage.py       # leakage checks -> docs/LEAKAGE_AUDIT.md
+python scripts/train_base_models.py   # one base model per domain -> docs/BASE_MODELS.md
+python scripts/run_demo.py --reset    # host and every company portal on one computer
+```
+</details>
+
+**Tests:** `python -m pytest tests -q` and, separately, `cd mcp_server && python -m pytest -q`.
 
 The original N-BaIoT research study (centralized vs federated, notebooks 01 to 04) follows below.
 
@@ -30,38 +111,6 @@ The original N-BaIoT research study (centralized vs federated, notebooks 01 to 0
 ## Research study: federated anomaly detection on IoT traffic
 
 This project compares a centralized anomaly detector against a federated one, using real botnet attack traffic captured from IoT devices. The goal was to understand how much (if any) detection accuracy you give up when you cannot centralize IoT traffic data across devices, which is the realistic constraint in most actual IoT deployments.
-
-## Quick start: run the demo
-
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements-platform.txt
-python run.py                # quickest way: shows which datasets are available, offers to download, starts the demo
-python run.py --check        # dataset status only
-
-# show the roles separately, one terminal each:
-python run.py admin          # terminal 1: the platform owner's host (prints every account)
-python run.py company st-marys   # terminal 2: one company
-python run.py company cityheart  # terminal 3: another company of the same domain
-
-# or the individual steps:
-python check_setup.py        # is everything in place? (datasets, prepared data, base models, packages, ports)
-python start_demo.py         # prepares what is missing and starts everything; Ctrl-C stops it
-```
-
-Double-click alternatives: `start_demo.bat` (Windows) or `./start_demo.sh` (macOS / Linux).
-
-- **Datasets you already have** go in `data/raw/<domain>/` (exact file names are listed at the top of
-  `check_setup.py`); `start_demo.py` then partitions and featurizes them. Without them, `python start_demo.py --download`
-  fetches the missing datasets (several GB; on macOS with python.org Python run *Install Certificates.command* once
-  if the download fails with `CERTIFICATE_VERIFY_FAILED`).
-- Domains without data are skipped; the demo starts with every domain that is ready.
-- It opens the **live demo** at http://127.0.0.1:8000 (upload `data/live_demo_samples/company_A|B|C.csv`) and the
-  **federation host** at http://127.0.0.1:8100 with one company portal per company from :8201. Everybody signs in
-  at :8100 and the account decides which dashboard opens (`admin` or a company id). Passwords are printed and saved in `data/demo_credentials.json`. `--fresh` restarts the federation at round 0.
-
-Platform research results: [personalised models](docs/PERSONALISATION.md), [attack test](docs/ATTACKS.md),
-[differential privacy](docs/PRIVACY.md), [validation gate](docs/FEDERATION_GATE.md). How it all works: [docs/PLATFORM.md](docs/PLATFORM.md).
 
 ## Key findings
 
@@ -269,7 +318,7 @@ Federated, extension: see "Notes on the setup" above.
 - **Notebooks 2 and 3 are not perfectly matched.** They share data and scaler but differ in aggregation (pooled AUC vs mean of per-device AUCs) and training budget.
 - **The dataset is easy.** Attack traffic is statistically very distinct from benign traffic for most attack types, which is why most scores are near 1.0. Published N-BaIoT papers report similarly high numbers.
 - **Attack files are subsampled** to 20,000 rows each in the extension. AUC should be stable at that size, but I did not test other sizes.
-- **No privacy analysis.** Sharing weights instead of data reduces exposure, but model updates can still leak information. The experiments in this section used no differential privacy or secure aggregation (the platform now offers both, see `docs/PLATFORM.md`).
+- **No privacy analysis.** Sharing weights instead of data reduces exposure, but model updates can still leak information. The experiments in this section used no differential privacy or secure aggregation (the platform now offers both, see `docs/FEATURES.md`).
 
 ## MCP server: querying the trained model from an LLM
 
@@ -305,5 +354,5 @@ All notebooks are built for Google Colab.
 
 - Test why plain FedAvg fails on `gafgyt_tcp`/`gafgyt_udp` (for example, by varying feature scaling and training length while holding everything else fixed), and check why reconstruction error misses attacks that single features separate almost perfectly.
 - Redesign the federation as many small clients of the same device type, to test the setting where federation should help.
-- Compare FedAvg against a more robust aggregation strategy (median or trimmed mean) under simulated data poisoning, where one client sends bad updates.
+- Compare the platform's defences against bad updates with robust averaging (median or trimmed mean), and test several attackers working together.
 - Use all 9 devices and a threshold chosen without any labeled data from other devices.
