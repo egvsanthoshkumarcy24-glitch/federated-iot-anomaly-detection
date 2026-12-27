@@ -30,14 +30,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import model as M
-from .gate import PlatformValidator, Validator, decide
+from .gate import PlatformValidator, Validator, decide, leave_one_out
 from .registry import DOMAINS
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).parent / "static"
 BASE_MODELS = ROOT / "models" / "base"
 DEFAULT_CFG = {"min_clients": 2, "max_update_norm": 25.0, "max_sample_weight": 30000,
-               "gate": True, "gate_tolerance": 0.005}
+               "gate": True, "gate_tolerance": 0.005, "gate_recover": True}
 
 
 def _now() -> str:
@@ -129,6 +129,7 @@ class CfgReq(BaseModel):
     min_clients: int | None = None
     max_update_norm: float | None = None
     gate: bool | None = None               # validation gate on/off
+    gate_recover: bool | None = None       # after a rejection, retry without one company at a time
     personal: bool | None = None           # keep the decoder at each company, share only the encoder
     gate_tolerance: float | None = None    # allowed drop in platform validation AUC vs the best published model
 
@@ -271,9 +272,16 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
         base = load_w(d, dom["round"])
         cap = dom["cfg"]["max_sample_weight"]
         ids = sorted(ups)
-        wts = np.array([min(ups[i]["n_samples"], cap) for i in ids], dtype=np.float64)
-        wts /= wts.sum()
-        agg = {k: sum(float(wt) * ups[i]["delta"][k] for wt, i in zip(wts, ids)) for k in base}
+
+        def average(who: list[str]) -> tuple[np.ndarray, M.Weights]:
+            w = np.array([min(ups[i]["n_samples"], cap) if i in who else 0 for i in ids], dtype=np.float64)
+            w /= w.sum()
+            return w, {k: sum(float(wt) * ups[i]["delta"][k] for wt, i in zip(w, ids)) for k in base}
+
+        def merged(who: list[str]) -> M.Weights:
+            a = average(who)[1]
+            return {k: base[k] + a[k] for k in base}
+        wts, agg = average(ids)
         candidate = {k: base[k] + agg[k] for k in base}
         cfg = domain_cfg(d, dom["cfg"])
         gi = gate_info(d)
@@ -282,6 +290,16 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
         accepted, reason = decide(v_ok, gi["best"], float(cfg["gate_tolerance"]), bool(cfg["gate"]))
         if v and "error" in v:
             reason = f"validation failed ({v['error']}) - published without a check"
+        excluded = None
+        if not accepted and cfg["gate_recover"]:
+            found = leave_one_out(ids, merged, lambda w: validate(d, w), gi["best"], float(cfg["gate_tolerance"]))
+            if found:
+                np.savez_compressed(data / "models" / f"{d}_round{dom['round'] + 1:04d}_rejected.npz", **candidate)
+                excluded, candidate, v_ok = found
+                accepted = True
+                wts, agg = average([i for i in ids if i != excluded])
+                reason = (f"merge of all updates scored {v['auc']:.4f} and was rejected; without {state['companies'][excluded]['name']} "
+                          f"it scores {v_ok['auc']:.4f} and is published")
         new = candidate if accepted else base
         dom["round"] += 1
         np.savez_compressed(wpath(d, dom["round"]), **new)
@@ -289,7 +307,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             np.savez_compressed(data / "models" / f"{d}_round{dom['round']:04d}_rejected.npz", **candidate)
         prev_auc = gi["by_round"].get(dom["round"] - 1)
         gate = {"enabled": bool(cfg["gate"]), "tolerance": float(cfg["gate_tolerance"]), "accepted": accepted,
-                "reason": reason, "candidate": v, "best_before": gi["best"], "previous_auc": prev_auc}
+                "reason": reason, "candidate": v, "excluded": excluded, "best_before": gi["best"], "previous_auc": prev_auc}
         w0 = load_w(d, 0)
         norms = [ups[i]["norm"] for i in ids]
         med = float(np.median(norms))
@@ -304,6 +322,8 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 flags.append("norm > 3x median")
             if len(ids) > 1 and cs < 0:
                 flags.append("opposes consensus")
+            if i == excluded:
+                flags.append("left out by the gate")
             clients.append({"company_id": i, "company": state["companies"][i]["name"], "n_samples": u["n_samples"],
                             "weight": float(wt), "update_norm": u["norm"], "clipped": u["clipped"],
                             "cos_to_aggregate": cs, "train_loss": u["meta"].get("train_loss"),
@@ -337,6 +357,8 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
         event("aggregate", f"{d}: round {dom['round']} aggregated from {len(ids)} update(s)"
               + (" (forced by host)" if forced else "")
               + (f", validation AUC {v_ok['auc']:.3f}" if v_ok else ""), d)
+        if excluded:
+            event("gate", f"{d}: round {dom['round']} published WITHOUT {state['companies'][excluded]['name']} ({reason})", d, excluded)
         if not accepted:
             event("gate", f"{d}: round {dom['round']} candidate REJECTED by the validation gate ({reason})", d)
         save()
@@ -604,6 +626,8 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 dom["cfg"]["max_update_norm"] = float(req.max_update_norm)
             if req.gate is not None:
                 dom["cfg"]["gate"] = bool(req.gate)
+            if req.gate_recover is not None:
+                dom["cfg"]["gate_recover"] = bool(req.gate_recover)
             if req.personal is not None and bool(req.personal) != domain_cfg(d, dom["cfg"])["personal"]:
                 if pending.get(d):
                     raise HTTPException(409, "wait until this round is merged before changing which layers are shared")

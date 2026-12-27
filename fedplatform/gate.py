@@ -83,3 +83,21 @@ def decide(candidate: dict | None, best: float | None, tolerance: float, enabled
     if best is None or candidate["auc"] >= best - tolerance:
         return True, f"validation AUC {candidate['auc']:.4f} >= best {best if best is not None else float('nan'):.4f} - {tolerance}"
     return False, f"validation AUC {candidate['auc']:.4f} < best {best:.4f} - {tolerance}: candidate rejected, previous model kept"
+
+
+def leave_one_out(ids: list[str], merge: Callable[[list[str]], M.Weights], validate: Callable[[M.Weights], "dict | None"],
+                  best: float | None, tolerance: float) -> tuple[str, M.Weights, dict] | None:
+    """After a rejected merge: is there ONE company without whose update the merge passes? Returns (company, model,
+    validation) for the best such merge, or None. Needs three companies, so that at least two are left.
+
+    Leaving a company out is not proof that it attacked anybody: its data may simply differ. It also cannot help
+    against two or more bad updates in the same round; the previous model is then kept, as before."""
+    if len(ids) < 3 or best is None:
+        return None
+    found = None
+    for i in ids:
+        w = merge([x for x in ids if x != i])
+        v = validate(w)
+        if v and "auc" in v and v["auc"] >= best - tolerance and (found is None or v["auc"] > found[2]["auc"]):
+            found = (i, w, v)
+    return found
