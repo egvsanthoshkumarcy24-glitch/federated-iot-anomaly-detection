@@ -521,3 +521,6 @@ td{font-size:13px}td .mono,td.small,td .small{white-space:nowrap}
 td.num{white-space:nowrap}
 @media(max-width:1200px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv{grid-template-columns:max-content minmax(0,1fr)}.kv>div{min-width:0;overflow-wrap:anywhere}
+.kpi .v{white-space:nowrap}@media(max-width:1400px){.g6 .kpi .v{font-size:24px}}
+td{vertical-align:middle}td .pill+.pill{margin-left:4px}td .muted.mono{margin-top:2px}.flow-diagram .fd-head{column-gap:8px}

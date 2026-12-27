@@ -94,7 +94,7 @@ const Motion = (() => {
         ["Updates", t.updates], ["Waiting", t.pending]], "Sees weight updates only, never company data");
       const right = doms.map(([d, x]) => {
         const auc = [...(x.validation_trend || [])].reverse().find(v => v != null), g = x.last_gate;
-        const [tag, cls] = !g ? ["base model", ""] : g.accepted ? ["published", "ok"] : ["kept previous", "warn"];
+        const [tag, cls] = !g ? ["base model", ""] : g.accepted ? ["published", "ok"] : ["kept old", "warn"];
         return `<article class="fd-node" data-node="out-${d}"><a class="fd-head" href="#/domain/${d}/gate"><span class="fd-icon">${I.model || ""}</span><strong>${esc(short(x.title))}</strong>
           <span class="tag ${cls}">${tag}</span></a><div class="fd-chips"><span>Round ${x.round}</span><span>${auc == null ? "not checked yet" : "AUC " + auc.toFixed(3)}</span></div></article>`; }).join("");
       const mid = Math.floor((doms.length - 1) / 2);
