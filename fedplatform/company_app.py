@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import autotune
 from . import model as M
-from .client import HostClient, HostError, Workspace, privatize, recommended_local, update_of
+from .client import HostClient, HostError, Workspace, privatize, recommended_local, send_securely, update_of
 from .server import SafeJSONResponse, mount_shared_ui
 
 STATIC = Path(__file__).parent / "static"
@@ -67,7 +67,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     server = server or os.environ.get("FED_HOST_URL") or "http://127.0.0.1:8100"
     ws = Workspace(company_dir)
     S: dict = {"host": None, "server": None, "login": None, "me": None, "global": None, "before": None,
-               "shared": None, "trained": None, "data_summary": None, "log": [], "job": None, "tuned": None,
+               "shared": None, "trained": None, "data_summary": None, "log": [], "job": None, "tuned": None, "secure": None,
                "auto": {"enabled": False, "rounds": None, "done": 0, "stage": "off", "message": "", "error": None}}
     lock = threading.Lock()
     app = FastAPI(title=f"Company portal - {ws.info['name']}", default_response_class=SafeJSONResponse)
@@ -131,7 +131,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             if S["server"] and S["server"] != address:
                 S["log"] = []
             S["auto"].update(enabled=False, stage="off", message="", error=None)
-            S["global"] = S["trained"] = S["before"] = S["shared"] = S["tuned"] = None
+            S["global"] = S["trained"] = S["before"] = S["shared"] = S["tuned"] = S["secure"] = None
         S.update(host=host, server=address, login=j)
         S["me"] = host_call(host.me)
         tok = secrets.token_urlsafe(24)
@@ -183,7 +183,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     def do_download(j) -> dict:
         g = host_call(S["host"].model)
         np.savez_compressed(ws.dir / "models" / f"global_round{g['round']:04d}.npz", **g["weights"])
-        S["global"], S["trained"] = g, None
+        S["global"], S["trained"], S["secure"] = g, None, None
         look()
         S["me"] = host_call(S["host"].me)
         return {"round": g["round"], "init": g["init"]}
@@ -237,10 +237,58 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
         np.savez_compressed(ws.dir / "models" / f"local_round{g['round']:04d}.npz", **new)
         return {"after": {k: after.get(k) for k in KEEP}, "delta_norm": M.norm(delta)}
 
+    def log_upload(tr: dict, before: dict, res: dict) -> None:
+        p = tr["params"]
+        S["log"].append({"round": tr["round"], "time": time.strftime("%H:%M:%S"),
+                         "before": {k: before.get(k) for k in KEEP}, "after": {k: tr["after"].get(k) for k in KEEP},
+                         "epochs": p["epochs"], "lr": p["lr"], "loss": tr["losses"][-1], "delta_norm": tr["delta_norm"],
+                         "server": res})
+
+    def do_secure_upload(tr: dict, before: dict) -> dict:
+        """Secure aggregation: join the round's sum now; a background thread sends the masked update once the group is
+        complete and joins again if the host has to restart the round."""
+        host, g = S["host"], S["global"]
+        S["secure"] = info = {"stage": "waiting", "error": None, "group": []}
+        first = threading.Event()
+
+        def tell(st):
+            info.update(st, stage="sent" if st["submitted"] else "waiting")
+            first.set()
+
+        def alive():         # a second sign-in replaces S["host"]; that must not stop an update the group is waiting for
+            return S["host"] is not None and S["trained"] is tr
+
+        def work():
+            try:
+                merged = send_securely(ws, host, g, tr["delta"], before.get("auc"), tr["after"].get("auc"), tell,
+                                       alive=alive, poll=min(1.0, AUTO_POLL))
+                info["stage"] = "merged" if merged else "missed"
+                if not merged and not alive() and not info.get("submitted"):
+                    info["stage"] = "stopped"                       # signed out before the group was complete
+                    tr["uploaded"] = False
+            except Exception as e:
+                info.update(stage="error", error=str(e))
+                tr["uploaded"] = False                              # allow another try
+            first.set()
+        tr["uploaded"] = True
+        threading.Thread(target=work, daemon=True).start()
+        first.wait(30)
+        if info["error"]:
+            raise HTTPException(409, info["error"])
+        ws.keep_own_layers(tr["weights"], g)
+        S["me"] = host_call(host.me)
+        res = {"accepted": True, "aggregated": False, "secure": True, "update_norm": tr["delta_norm"], "clipped": False,
+               "pending": info.get("joined"), "min_clients": info.get("need")}
+        if not any(x["round"] == tr["round"] and x["server"].get("secure") for x in S["log"]):
+            log_upload(tr, before, res)
+        return res
+
     def do_upload() -> dict:
         tr = S["trained"]
         before = S["before"] or {}
         p = tr["params"]
+        if S["global"].get("secure"):
+            return do_secure_upload(tr, before)
         res = host_call(lambda: S["host"].upload(
             tr["round"], int(len(ws.data.x_train)), tr["delta"], train_loss=tr["losses"][-1], epochs=p["epochs"],
             lr=p["lr"], mu=p["mu"], train_seconds=tr["seconds"],
@@ -250,10 +298,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             data_source="synthetic" if ws.info.get("synthetic") else "real"))
         tr["uploaded"] = True
         ws.keep_own_layers(tr["weights"], S["global"])
-        S["log"].append({"round": tr["round"], "time": time.strftime("%H:%M:%S"),
-                         "before": {k: before.get(k) for k in KEEP}, "after": {k: tr["after"].get(k) for k in KEEP},
-                         "epochs": p["epochs"], "lr": p["lr"], "loss": tr["losses"][-1], "delta_norm": tr["delta_norm"],
-                         "server": res})
+        log_upload(tr, before, res)
         S["me"] = host_call(S["host"].me)
         return res
 
@@ -270,6 +315,8 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     def train(req: TrainReq):
         need("global", "download the model first")
         need("data_summary", "prepare the local data first")
+        if S["secure"] and S["secure"]["stage"] in ("waiting", "sent"):
+            raise HTTPException(409, "your update is being combined with the others, wait until this round is merged")
         if req.dp_noise > 0 and not req.dp_clip:
             raise HTTPException(400, "DP noise needs a clip norm (the noise is scaled by it)")
         return run_job("train", lambda j: do_train(j, req))
@@ -311,7 +358,10 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             try:
                 S["me"] = me = host_call(S["host"].me)
                 busy = S["job"] and S["job"]["status"] == "running"
-                if me["submitted_this_round"]:
+                # In a secure round the host only knows that we joined. If this portal is not (or no longer) taking care of
+                # the masked update, e.g. after a restart, it has to pick the round up again.
+                lost = me.get("secure") and (S["secure"] or {}).get("stage") not in ("waiting", "sent", "merged", "missed")
+                if me["submitted_this_round"] and not lost:
                     left = max(0, me["min_clients"] - me["pending"])
                     A.update(stage="waiting", message=f"Update sent for round {me['round']}. Waiting for {left} more "
                                                       f"compan{'y' if left == 1 else 'ies'}")
@@ -364,7 +414,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
                 "global": {k: v for k, v in g.items() if k != "weights"} if g else None,
                 "before": S["before"], "shared": S["shared"], "data": S["data_summary"],
                 "trained": {k: v for k, v in tr.items() if k not in ("weights", "delta")} if tr else None,
-                "log": S["log"], "auto": S["auto"], "tuned": S["tuned"], "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
+                "log": S["log"], "auto": S["auto"], "tuned": S["tuned"], "secure": S["secure"], "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
 
     @app.get("/", response_class=HTMLResponse)
     def page():

@@ -8,6 +8,7 @@ Headless use:  python -m fedplatform.client --server http://127.0.0.1:8100 --com
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -17,6 +18,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
 from . import model as M
+from . import secure as SEC
 from .datasets import Prepared, module
 
 
@@ -194,6 +196,13 @@ class HostClient:
         j["weights"] = M.unpack(j.pop("weights_b64"))
         return j
 
+    def secure_join(self, round_: int, public: str) -> dict:
+        return self._check(self.http.post("/api/v1/secure/join", headers=self._h(), json={"round": round_, "public_key": public}))
+
+    def secure_update(self, round_: int, attempt: int, masked: str) -> dict:
+        return self._check(self.http.post("/api/v1/secure/update", headers=self._h(), json={
+            "round": round_, "attempt": attempt, "masked_b64": masked}))
+
     def upload(self, round_: int, n_samples: int, delta: M.Weights, **meta) -> dict:
         return self._check(self.http.post("/api/v1/update", headers=self._h(), json={
             "round": round_, "n_samples": n_samples, "delta_b64": M.pack(delta), **meta}))
@@ -203,6 +212,49 @@ class HostError(Exception):
     def __init__(self, status: int, msg: str):
         super().__init__(msg)
         self.status = status
+
+
+def send_securely(ws: Workspace, host: HostClient, g: dict, delta: M.Weights, before: float | None, after: float | None,
+                  tell: Callable[[dict], None] = lambda s: None, alive: Callable[[], bool] = lambda: True, poll: float = 1.0) -> bool:
+    """Take part in the round's secure sum: join, wait until the group is complete, send the masked update, and stay until the
+    round is over in case the host has to restart it without a missing company. True = our update was merged."""
+    key = SEC.load_key(ws.dir)
+    public, log = SEC.public_key(key), ws.dir / "models" / "secure_sent.json"
+    used = json.loads(log.read_text()) if log.exists() else []
+    sent, last_ok = {}, False
+    while alive():
+        try:
+            st = host.secure_join(g["round"], public)
+        except HostError as e:
+            if e.status == 409 and "stale" in str(e):
+                return last_ok                                 # the round moved on
+            raise
+        group = st["group"] or []
+        tell({**{k: st[k] for k in ("attempt", "joined", "need", "sent", "submitted")}, "group": [
+            {"name": x["name"], "me": x["company_id"] == ws.info["company_id"], "fingerprint": SEC.fingerprint(x["public_key"])}
+            for x in group]})
+        last_ok = st["submitted"]
+        if group and not st["submitted"]:
+            ctx = SEC.context(str(g.get("federation")), ws.domain, g["round"], st["attempt"], group)
+            cid = hashlib.sha256(ctx).hexdigest()
+            if cid not in sent:
+                if cid in used:      # two different updates under the same masks would reveal their difference
+                    raise RuntimeError("an update was already masked for this sum before a restart of this portal; ask the "
+                                       "host to restart the round")
+                values = SEC.pack_update(delta, len(ws.data.x_train), st["max_rows"], st["max_norm"], before, after)
+                masked = SEC.mask(values, key, ws.info["company_id"], group, ctx)
+                used = (used + [cid])[-200:]
+                log.write_text(json.dumps(used))
+                sent[cid] = SEC.encode(masked)
+            try:
+                if host.secure_update(g["round"], st["attempt"], sent[cid])["aggregated"]:
+                    return True
+                last_ok = True
+            except HostError as e:
+                if e.status != 409:
+                    raise                                       # 409: restarted in between, join again
+        time.sleep(poll)
+    return False
 
 
 def recommended_local(card: dict | None, personal: dict | None = None) -> dict:
@@ -228,6 +280,10 @@ def participate(ws: Workspace, host: HostClient, epochs: int | None = None, lr: 
     secs = time.time() - t
     after = ws.evaluate(new)
     keep = ("auc", "pr_auc", "recall", "fpr")
+    if g.get("secure"):
+        ok = send_securely(ws, host, g, update_of(new, g), before.get("auc"), after.get("auc"))
+        ws.keep_own_layers(new, g)
+        return {"round": g["round"], "before": before, "after": after, "losses": losses, "server": {"accepted": ok, "secure": True}}
     res = host.upload(g["round"], int(len(ws.data.x_train)), update_of(new, g), train_loss=losses[-1],
                       epochs=epochs, lr=lr, mu=mu, train_seconds=round(secs, 2),
                       metrics_before={k: before[k] for k in keep if k in before},
