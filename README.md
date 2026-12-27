@@ -60,6 +60,9 @@ Double-click alternatives: `start_demo.bat` (Windows) or `./start_demo.sh` (macO
   **federation host** at http://127.0.0.1:8100 with one company portal per company from :8201. Everybody signs in
   at :8100 and the account decides which dashboard opens (`admin` or a company id). Passwords are printed and saved in `data/demo_credentials.json`. `--fresh` restarts the federation at round 0.
 
+Platform research results: [personalised models](docs/PERSONALISATION.md), [attack test](docs/ATTACKS.md),
+[differential privacy](docs/PRIVACY.md), [validation gate](docs/FEDERATION_GATE.md). How it all works: [docs/PLATFORM.md](docs/PLATFORM.md).
+
 ## Key findings
 
 - **The first evaluation was too easy.** On 4 attack types, federated matched centralized (0.99998 vs 0.99999 AUC). Testing all 10 exposed the failure on two of them.
@@ -266,7 +269,7 @@ Federated, extension: see "Notes on the setup" above.
 - **Notebooks 2 and 3 are not perfectly matched.** They share data and scaler but differ in aggregation (pooled AUC vs mean of per-device AUCs) and training budget.
 - **The dataset is easy.** Attack traffic is statistically very distinct from benign traffic for most attack types, which is why most scores are near 1.0. Published N-BaIoT papers report similarly high numbers.
 - **Attack files are subsampled** to 20,000 rows each in the extension. AUC should be stable at that size, but I did not test other sizes.
-- **No privacy analysis.** Sharing weights instead of data reduces exposure, but model updates can still leak information. I used no differential privacy or secure aggregation.
+- **No privacy analysis.** Sharing weights instead of data reduces exposure, but model updates can still leak information. The experiments in this section used no differential privacy or secure aggregation (the platform now offers both, see `docs/PLATFORM.md`).
 
 ## MCP server: querying the trained model from an LLM
 

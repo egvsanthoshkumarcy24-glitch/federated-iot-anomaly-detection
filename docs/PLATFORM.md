@@ -29,6 +29,10 @@ global model and of the locally trained model on the company's own held-out data
 | `fedplatform/model.py` | autoencoder, local training, FedProx term, (de)serialisation |
 | `fedplatform/autotune.py` | picks a company's training settings from its own normal data |
 | `scripts/run_role.py` | one role per terminal (`python run.py admin`, `python run.py company <id>`) |
+| `fedplatform/secure.py`, `fedplatform/privacy.py` | secure aggregation; differential privacy with its budget |
+| `scripts/evaluate_personalisation.py` | shared model against personalised ones → `docs/PERSONALISATION.md` |
+| `scripts/attack_test.py` | one malicious company against the host's defences → `docs/ATTACKS.md` |
+| `scripts/evaluate_privacy.py` | detection quality against the privacy budget → `docs/PRIVACY.md` |
 | `scripts/evaluate_autotune.py` | checks the automatic settings against real test labels |
 | `scripts/setup_data.py` | download and partition the real datasets |
 | `scripts/audit_leakage.py` | leakage checks → `docs/LEAKAGE_AUDIT.md` |
@@ -90,6 +94,18 @@ Limits: it protects against a curious host, not one that breaks the protocol. A 
 fingerprints in the portal), and all other companies together could work out the remaining one. The sum itself is not noise-free.
 Because single updates are invisible, the size limit and the retry without one company cannot work; the validation gate still
 checks the merged model. Private keys are stored unencrypted in the company folder (`secure_key.bin`).
+
+## Differential privacy with a measured budget
+
+Each company decides for itself, in the *Privacy protection* card of its portal: a strength (epsilon) and how many rounds the
+budget should last. Training then uses DP-SGD (`fedplatform/privacy.py`), and everything spent is recorded in `privacy.json` in the
+company folder. The budget is charged before training and never resets; when it is used up, protected training and autopilot stop.
+Loss and scores are not sent, and settings are not tuned on the data, because both would leak outside the budget.
+
+The guarantee is per training row, not per patient or machine: many heartbeats of one patient are protected less than one. Not
+covered: the row count (hidden from the host only with secure aggregation), and updates sent while protection was off, which the
+portal counts. Cost in quality: `docs/PRIVACY.md`. Secure aggregation hides *who* sent what, differential privacy limits what
+the *result* reveals; they can be used together.
 
 ## Defences against bad updates
 
@@ -200,6 +216,8 @@ and sign in with `http://<host-ip>:8100`. Use TLS (a reverse proxy) for anything
 ## Security scope
 
 Password login + bearer tokens (in memory: restart = sign in again), update validation (round, shape, finite
-values), norm clipping, per-company weight cap, outlier flags, account disable. **Not provided**: secure
-aggregation, formal differential privacy (the optional client-side noise has no ε accounting), defence against
-coordinated poisoning. The host sees each company's individual update, and updates can leak information.
+values), norm clipping, size limit, per-company weight cap, outlier flags, retry without one company, account disable. Optional:
+secure aggregation and differential privacy (sections above). With both off, which is the default, the host sees each company's
+individual update, and updates can leak information. **Not provided**: defence against several attackers working together or a
+host that breaks the protocol, a check of the claimed row counts, and transport encryption (put HTTPS in front of the host
+outside a demo).
