@@ -27,10 +27,54 @@ global model and of the locally trained model on the company's own held-out data
 | `fedplatform/company_app.py` | company portal, binds to 127.0.0.1 |
 | `fedplatform/client.py` | company-side engine (local data, training, evaluation) + headless client |
 | `fedplatform/model.py` | autoencoder, local training, FedProx term, (de)serialisation |
+| `fedplatform/autotune.py` | picks a company's training settings from its own normal data |
+| `scripts/run_role.py` | one role per terminal (`python run.py admin`, `python run.py company <id>`) |
+| `scripts/evaluate_autotune.py` | checks the automatic settings against real test labels |
 | `scripts/setup_data.py` | download and partition the real datasets |
 | `scripts/audit_leakage.py` | leakage checks → `docs/LEAKAGE_AUDIT.md` |
 | `scripts/train_base_models.py` | pre-train base models + honest evaluation → `docs/BASE_MODELS.md` |
 | `scripts/run_demo.py` | one-laptop demo: host + all company portals |
+
+## Accounts and roles
+
+Everybody signs in at the host's address; the account decides what opens.
+
+| Account | Opens | Can see |
+|---|---|---|
+| `admin` | host console | companies, rounds, update metadata; never company data |
+| a company id | that company's own portal | only its own data and results |
+
+A company is sent to its portal with a one-time code (valid once, for 60 seconds) that only the portal's own account can
+use. The portal can also be opened directly. It refuses other companies' accounts and answers nothing without a
+signed-in browser session. The console has no links into company portals. `admin` is a reserved id.
+
+## Autopilot and automatic settings
+
+In the portal, *Run this round for me* does a whole round, and *Join every new round* keeps doing so until switched off.
+Autopilot stops with a message if the account is disabled, the session ends or a step keeps failing.
+
+Settings are chosen on the company's machine. The recommended setting and up to five variants are each trained briefly,
+then scored on telling held-back normal rows from copies with injected faults. Real test labels are never read. A
+variant replaces the recommendation only if it scores at least 0.003 AUC better. The choice is made once per data batch.
+
+One local round from the base model, seed 0 (test AUC; `scripts/evaluate_autotune.py`):
+
+| Company | received | default setting | automatic | best candidate |
+|---|---|---|---|---|
+| AquaFlow Plant 1 | 0.978 | 0.978 | 0.978 | 0.979 |
+| AquaFlow Plant 2 | 0.961 | 0.960 | 0.960 | 0.961 |
+| HydroTech | 0.794 | 0.793 | 0.793 | 0.795 |
+| St. Mary's | 0.615 | 0.615 | **0.621** | 0.621 |
+| CityHeart | 0.832 | **0.826** | 0.810 | 0.831 |
+| Riverside | 0.930 | 0.937 | **0.942** | 0.942 |
+| DeltaPump (synthetic) | 0.794 | 0.888 | **0.955** | 0.955 |
+| TurbineWorks (synthetic) | 0.822 | 0.936 | **0.952** | 0.952 |
+| Lakeside (synthetic) | 0.892 | 0.983 | **0.989** | 0.989 |
+| Northgate (synthetic) | 0.909 | 0.986 | **0.991** | 0.991 |
+
+Read with care: one seed, and the synthetic sites' real faults resemble the injected ones, so their gains are optimistic.
+On real data it helped two companies, hurt one (CityHeart) and kept the default for three. A better local model also does
+not guarantee a better merged one; the validation gate still decides that.
 
 ## Host dashboard (http://127.0.0.1:8100)
 
@@ -50,10 +94,11 @@ global model and of the locally trained model on the company's own held-out data
 
 ## Company portal (http://127.0.0.1:82xx)
 
-1. Sign in with the company id and password the host issued.
+1. Sign in with the company id and password the host issued (a short guide opens on the first visit).
 2. Download the domain's current global model (round 0 = the host's pre-trained base model); see its model card.
 3. Prepare local data: the company's raw files are featurized on its own machine.
-4. Train locally (epochs, learning rate, optional FedProx μ, optional client-side clipping + Gaussian noise) with a
+4. Train locally, with automatic settings or, under *Advanced*, your own (epochs, learning rate, optional FedProx μ,
+   optional client-side clipping + Gaussian noise), with a
    live loss curve; compare the received model and the locally trained model on the company's held-out data
    (AUC, PR-AUC, recall and false-alarm rate at the company's own threshold, ROC curve, score distribution).
 5. Upload the weight delta; the page shows exactly what is and is not sent. When all companies of the domain have
@@ -65,8 +110,7 @@ The host console and the company portal use the live demo's design system: its f
 from `demo_ui/` at `/demo-ui`, `fedplatform/static/theme.js` styles every Chart.js chart like the demo's charts
 (palette, monospace ticks, dashed grid, draw-in, hollow end marker with a pulse), and both pages show the demo's
 animated FedAvg topology (a domain's companies -> host -> global model on the host's domain page; this machine ->
-host -> global model in the portal). The live federation network, toasts, count-ups and confetti are recoloured to
-the same palette.
+host -> global model in the portal). The live federation network on the overview uses the same cards and lines.
 
 ## Validation gate (host side)
 
