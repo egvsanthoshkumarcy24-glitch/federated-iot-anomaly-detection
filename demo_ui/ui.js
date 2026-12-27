@@ -468,8 +468,8 @@
       const accent = e.tone !== 'muted';
       const color = accent ? COLORS.green : COLORS.connector;
       paths += accent
-        ? `<path class="flow-base" pathLength="100" d="${d}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round"/>`
-        : `<path class="flow-base muted" d="${d}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 4"/>`;
+        ? `<path class="flow-base" data-edge="${esc(e.from)}>${esc(e.to)}" pathLength="100" d="${d}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round"/>`
+        : `<path class="flow-base muted" data-edge="${esc(e.from)}>${esc(e.to)}" d="${d}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 4"/>`;
       if (accent) paths += `<path class="flow-pulse" pathLength="100" d="${d}" fill="none" stroke="${COLORS.green}" stroke-width="2.6" stroke-linecap="round" style="animation-delay:${-(edgeIndex * 0.45).toFixed(2)}s"/>`;
       edgeIndex++;
       paths += `<circle cx="${x1}" cy="${y1}" r="2.6" fill="#fff" stroke="${color}" stroke-width="1.3"/>`;

@@ -11,7 +11,7 @@ let TOKEN = sessionStorage.getItem("hostToken");
 let charts = [], timer = null, lastSig = null, OV = null, showSettings = false;
 let FRESH = true, lastHash = null, seenEv = null;
 const seenRes = new Set();
-const NET = Motion.NetViz();
+const NET = Motion.FedMap();
 const evKey = e => e.time + "|" + e.kind + "|" + e.msg;
 
 // ---------- plumbing ----------
@@ -53,6 +53,9 @@ function chart(id, cfg) {
   const el = $(id); if (!el) return;
   cfg.options = Object.assign({responsive: true, maintainAspectRatio: false, animation: FRESH ? {duration: 900, easing: "easeOutQuart"} : false,
     plugins: {legend: {labels: {boxWidth: 12, font: {size: 11}}}}, interaction: {mode: "nearest", intersect: false}}, cfg.options || {});
+  if (cfg.data.labels && cfg.data.labels.length === 1) {       // a single round: centre the point instead of drawing it on the axis
+    const sc = cfg.options.scales = {...(cfg.options.scales || {})}; if (cfg.type === "line") sc.x = {...(sc.x || {}), offset: true};
+  }
   charts.push(new Chart(el, cfg));
 }
 const lineDS = (label, data, i, extra = {}) => ({label, data, borderColor: PALETTE[i % 8], backgroundColor: PALETTE[i % 8] + "1f", tension: .35, pointRadius: 0, pointHoverRadius: 5, spanGaps: true, ...extra});
@@ -74,12 +77,13 @@ function statusPill(c) {
   if (c.last_login) return '<span class="pill ok">active</span>';
   return '<span class="pill">never signed in</span>';
 }
+const plain = n => String(n).replace(/\s*\(synthetic\)\s*$/i, "");      // the label next to the name already says it
 const synPill = c => c && c.synthetic ? ' <span class="pill warn" title="demo site that trains on generated data">synthetic</span>' : "";
 function trainResults(list) {
   if (!list || !list.length) return '<div class="empty">No updates yet. Results appear here as soon as a company uploads.</div>';
   const bar = v => `<div class="aucbar"><div style="width:${v == null ? 0 : Math.max(2, Math.min(100, (v - .5) * 200))}%"></div></div>`;
   return `<div class="results">${list.map(u => { const g = u.before != null && u.after != null ? u.after - u.before : null;
-    return `<div class="res" data-k="${esc(u.company_id + u.time)}"><div class="who"><a href="#/company/${encodeURIComponent(u.company_id)}"><b>${esc(u.company)}</b></a>${u.data_source === "synthetic" ? ' <span class="pill warn">synthetic</span>' : ""}
+    return `<div class="res" data-k="${esc(u.company_id + u.time)}"><div class="who"><a href="#/company/${encodeURIComponent(u.company_id)}"><b>${esc(plain(u.company))}</b></a>${u.data_source === "synthetic" ? ' <span class="pill warn">synthetic</span>' : ""}
       <div class="small muted">${esc(OV.domains[u.domain] ? short(OV.domains[u.domain].title) : u.domain)} · round ${u.round} · ${fint(u.n_samples)} rows · ${esc(String(u.time).slice(11))}</div></div>
       <div class="ab"><div class="small muted">received ${f3(u.before)}</div>${bar(u.before)}<div class="small">after local training <b>${f3(u.after)}</b></div>${bar(u.after)}</div>
       <div class="gain ${g == null ? "" : g >= 0 ? "up" : "down"}">${g == null ? "–" : (g >= 0 ? "+" : "") + g.toFixed(3)}<div class="small muted">${esc(u.status)}</div></div></div>`; }).join("")}</div>`;
@@ -88,7 +92,7 @@ const portalLink = c => c.portal_url ? `<a href="${esc(c.portal_url)}" target="_
 function companyTable(rows, withDomain) {
   if (!rows.length) return `<div class="empty">No companies registered yet. Go to <a href="#/companies">Companies</a>.</div>`;
   return `<table><tr><th>company</th>${withDomain ? "<th>domain</th>" : ""}<th>status</th><th class="num">updates</th><th class="num">rows</th><th class="num">last local AUC</th><th>last seen</th><th>training</th></tr>
-  ${rows.map(c => `<tr><td><a href="#/company/${encodeURIComponent(c.company_id)}"><b>${esc(c.name)}</b></a>${synPill(c)}<div class="muted mono">${esc(c.company_id)}</div></td>
+  ${rows.map(c => `<tr><td><a href="#/company/${encodeURIComponent(c.company_id)}"><b>${esc(plain(c.name))}</b></a>${synPill(c)}<div class="muted mono">${esc(c.company_id)}</div></td>
    ${withDomain ? `<td><a href="#/domain/${c.domain}">${esc(OV && OV.domains[c.domain] ? short(OV.domains[c.domain].title) : c.domain)}</a></td>` : ""}
    <td>${statusPill(c)} ${c.flags ? `<span class="pill bad">${c.flags} flagged</span>` : ""}</td>
    <td class="num">${c.updates}</td><td class="num">${fint(c.rows_contributed)}</td><td class="num">${f3(c.last_auc_after)}</td><td class="muted small">${esc(c.last_seen || "–")}</td><td>${portalLink(c)}</td></tr>`).join("")}</table>`;
@@ -105,7 +109,7 @@ function gatePill(g) {
 // ---------- sidebar + routing ----------
 function sidebar() {
   const h = location.hash || "#/";
-  const a = (href, ic, txt, extra = "", match = null) => `<a href="${href}" class="${(match ? h.startsWith(match) : h === href) ? "active" : ""}"><span class="ic">${ic}</span>${txt}${extra}</a>`;
+  const a = (href, ic, txt, extra = "", match = null) => `<a href="${href}" class="${(match ? h.startsWith(match) : h === href) ? "active" : ""}"><span class="ic">${ic}</span><span class="nav-t">${txt}</span>${extra}</a>`;
   const dot = x => x.last_gate && !x.last_gate.accepted ? "bad" : x.pending ? "wait" : x.round ? "ok" : "";
   $("side").innerHTML = `<div class="brand"><img class="logo" src="/demo-ui/assets/logo.svg" alt=""><div>Federated Host<small>anomaly detection platform</small></div></div>
     ${a("#/", "▦", "Overview")}${a("#/companies", "◎", "Companies", `<span class="badge">${OV.totals.companies}</span>`)}${a("#/activity", "≡", "Activity log")}
@@ -179,7 +183,7 @@ function afterRender(oldK, newEv, scroll) {
     const w = b.style.width; if (parseFloat(w) > 0 && parseFloat(w) < 100) b.parentElement.classList.add("live");
     if (FRESH) { b.style.width = "0%"; requestAnimationFrame(() => requestAnimationFrame(() => b.style.width = w)); }
   });
-  const slot = $("netSlot"); if (slot) { NET.update(OV); NET.mount(slot); }
+  const slot = $("netSlot"); if (slot) NET.render(slot, OV, FRESH);
 }
 
 // ---------- FedAvg topology (live-demo component, animated connectors) ----------
@@ -187,9 +191,9 @@ function domainTopology(D) {
   const sent = new Set(D.pending.map(p => p.company_id)), I = Theme.icons, M = D.members;
   if (!M.length) { $("topo").innerHTML = '<div class="empty">No companies registered in this domain yet.</div>'; return; }
   const left = M.map((m, i) => { const p = D.pending.find(x => x.company_id === m.company_id);
-    return Theme.node(`src-${i}`, I.node, m.name, sent.has(m.company_id) ? "Sent" : m.disabled ? "Disabled" : "Training", sent.has(m.company_id) ? "ok" : m.disabled ? "" : "warn",
+    return Theme.node(`src-${i}`, I.node, plain(m.name), sent.has(m.company_id) ? "Sent" : m.disabled ? "Disabled" : "Waiting", sent.has(m.company_id) ? "ok" : "",
       p ? [`${fint(p.n_samples)} rows`, `‖Δ‖ ${f2(p.update_norm)}`, `AUC ${f3((p.metrics_after || {}).auc)}`] : [`${m.updates} update${m.updates === 1 ? "" : "s"} so far`, m.synthetic ? "synthetic" : "real data"]); }).join("");
-  const right = M.map((m, i) => Theme.node(`dst-${i}`, I.model, m.name, `R${D.round}`, "ok", [`Holds global R${D.round}`, `R${D.round + 1} after merge`])).join("");
+  const right = M.map((m, i) => Theme.node(`dst-${i}`, I.model, plain(m.name), `R${D.round}`, "ok", [`Global model, round ${D.round}`])).join("");
   const last = D.history[D.history.length - 1];
   const center = Theme.server("Host · FedAvg + gate", `Collecting round ${D.round}`, [["Updates in", `${D.pending.length} / ${D.cfg.min_clients}`],
     ["Gate", D.cfg.gate ? "on" : "off"], ["Best val. AUC", f3(D.validation_best)], ["Last step", last ? f3(last.global_step_norm) : "–"]],
@@ -204,18 +208,19 @@ function domainTopology(D) {
 function renderOverview() {
   const t = OV.totals, D = OV.domains;
   $("main").innerHTML = `<div class="top"><div><h1>Federation overview</h1><div class="sub">${Object.keys(D).length} domains · ${t.companies} companies · ${esc(OV.note)}</div></div></div>
-  ${kpis([["companies", t.companies, t.synthetic ? `${t.companies - t.synthetic} real data · ${t.synthetic} synthetic` : ""], ["domains", t.domains], ["global rounds", t.rounds], ["updates received", fint(t.updates)], ["rows trained at companies", fint(t.rows)], ["updates waiting", t.pending]])}
-  <div class="card netcard mb" id="netSlot"><div class="nethead"><div><h2>Live federation network</h2><div class="desc">Every company trains locally; only weight updates travel to the host</div></div>
-    <div class="legend"><span><i style="background:#7fb6d9"></i>model download</span><span><i style="background:#f3a35c"></i>weight update</span><span><i style="background:#8cc444"></i>merged &amp; published</span><span><i style="background:#ff5c5c"></i>gate rejected</span></div></div></div>
+  ${kpis([["companies", t.companies, t.synthetic ? `${t.companies - t.synthetic} real data · ${t.synthetic} synthetic` : ""], ["domains", t.domains], ["global rounds", t.rounds], ["updates received", fint(t.updates)], ["rows trained", fint(t.rows)], ["updates waiting", t.pending]])}
+  <div class="card mb" id="netCard"><div class="cardhead"><div><h2>Live federation network</h2><div class="desc">Every company trains locally; only weight updates travel to the host</div></div>
+    <div class="legend"><span><i style="background:#e5833a"></i>weight update</span><span><i style="background:#3d7ea6"></i>model download</span><span><i style="background:#6ea72e"></i>published</span><span><i style="background:#d9503c"></i>gate rejected</span></div></div>
+    <div class="flow-diagram fedmap" id="netSlot"></div></div>
   <div class="grid g4 mb">${Object.entries(D).map(([d, x]) => {
     const v = x.validation_trend || [], vNow = [...v].reverse().find(a => a != null);
     return `<div class="card domcard lift" onclick="location.hash='#/domain/${d}'">
-     <div><div class="t">${esc(x.title)}</div><div class="ds">${esc(x.dataset)}</div></div>
-     <div class="nums"><div><div class="v">${x.round}</div><div class="l">round</div></div><div><div class="v">${x.members}</div><div class="l">companies</div></div><div><div class="v">${f3(vNow)}</div><div class="l">validation AUC</div></div></div>
-     ${v.filter(a => a != null).length > 1 ? chartBox("sp_" + d, "tiny") : `<div class="chart tiny small muted" style="display:flex;align-items:center">validation trend appears after the first merged round</div>`}
-     <div><div class="row small" style="justify-content:space-between;align-items:center;margin-bottom:5px"><span class="muted">this round: ${x.pending} of ${x.cfg.min_clients} updates</span><span>${x.last_gate ? gatePill(x.last_gate) : '<span class="pill">no rounds yet</span>'}</span></div>
+     <div><div class="t">${short(x.title)}</div><div class="ds">${esc(x.dataset)}</div></div>
+     <div class="nums"><div><div class="v">${x.round}</div><div class="l">round</div></div><div><div class="v">${x.members}</div><div class="l">companies</div></div><div><div class="v">${f3(vNow)}</div><div class="l">val. AUC</div></div></div>
+     ${v.filter(a => a != null).length > 1 ? chartBox("sp_" + d, "tiny") : `<div class="chart tiny small muted" style="display:flex;align-items:center">trend appears after round 1</div>`}
+     <div><div class="row small" style="justify-content:space-between;align-items:center;margin-bottom:5px"><span class="muted">${x.members ? `${x.pending} of ${x.cfg.min_clients} updates` : "no companies yet"}</span><span>${x.last_gate ? gatePill(x.last_gate) : '<span class="pill">no rounds yet</span>'}</span></div>
      <div class="bar"><div style="width:${Math.min(100, 100 * x.pending / Math.max(1, x.cfg.min_clients))}%"></div></div></div>
-     <div class="small muted">${x.init.startsWith("pre") ? "started from the pre-trained base model" : "random init"} · last aggregation ${esc(x.last_aggregation || "never")}${x.rejected ? ` · <span class="down">${x.rejected} rejected</span>` : ""}${x.flagged ? ` · <span class="down">${x.flagged} flagged</span>` : ""}</div></div>`; }).join("")}</div>
+     <div class="small muted">${x.last_aggregation ? `last merge ${esc(x.last_aggregation)}` : x.init.startsWith("pre") ? "pre-trained base model" : "random start model"}${x.rejected ? ` · <span class="down nowrap">${x.rejected} rejected</span>` : ""}${x.flagged ? ` · <span class="down nowrap">${x.flagged} flagged</span>` : ""}</div></div>`; }).join("")}</div>
   ${card("Latest local training", trainResults(OV.recent_updates), "What each company's local training achieved on its own held-out data (AUC of the global model as received vs after training), reported with its update", "mb")}
   <div class="grid g2 mb">${card("Published model quality by round", chartBox("cVal"), "AUC of each domain's published model on the platform's own labelled validation set (what the validation gate checks)")}
     ${card("Company-reported quality by round", chartBox("cAuc"), "Weighted mean AUC of the global model on each participating company's own held-out data, as reported with the updates")}</div>
@@ -265,7 +270,7 @@ function renderDomain(d, tab, D) {
     try { await api(`/api/admin/domains/${d}/config`, {method: "POST", body: JSON.stringify({min_clients: +$("minc").value, gate: $("gateOn").checked, gate_tolerance: +$("gateTol").value})});
       showSettings = false; await render(true); $("domMsg").innerHTML = `<div class="msg ok">Settings saved</div>`; } catch (e) { $("domMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
   const body = $("tabBody");
-  const names = {}; D.members.forEach(m => names[m.company_id] = m.name); H.forEach(r => r.clients.forEach(c => names[c.company_id] = c.company));
+  const names = {}; D.members.forEach(m => names[m.company_id] = plain(m.name)); H.forEach(r => r.clients.forEach(c => names[c.company_id] = plain(c.company)));
   const ids = Object.keys(names);
   const per = (key, sub) => ids.map((id, i) => lineDS(names[id], H.map(r => { const c = r.clients.find(x => x.company_id === id); if (!c) return null; const v = sub ? (c[key] || {})[sub] : c[key]; return v ?? null; }), i));
   const rounds = H.map(r => "r" + r.round);
@@ -279,7 +284,7 @@ function renderDomain(d, tab, D) {
       ${card(`Round ${D.round} in progress`, `<div class="row small" style="justify-content:space-between;margin-bottom:6px"><span class="muted">${D.pending.length} of ${D.cfg.min_clients} updates received — merged automatically at ${D.cfg.min_clients}</span></div>
         <div class="bar mb"><div style="width:${Math.min(100, 100 * D.pending.length / Math.max(1, D.cfg.min_clients))}%"></div></div>
         ${D.members.length ? D.members.map(m => { const p = D.pending.find(x => x.company_id === m.company_id);
-          return `<div class="member"><div class="nm"><a href="#/company/${encodeURIComponent(m.company_id)}"><b>${esc(m.name)}</b></a>${synPill(m)}<div class="small muted">${p ? `${fint(p.n_samples)} rows · update norm ${f3(p.update_norm)} · local AUC ${f3((p.metrics_after || {}).auc)} · ${esc(p.time)}` : m.last_login ? "has not submitted this round" : "has not signed in yet"}</div></div>${submitted.has(m.company_id) ? '<span class="pill info">submitted</span>' : m.disabled ? '<span class="pill bad">disabled</span>' : '<span class="pill">waiting</span>'}<span class="small">${portalLink(m)}</span></div>`; }).join("") : '<div class="empty">no companies in this domain</div>'}`,
+          return `<div class="member"><div class="nm"><a href="#/company/${encodeURIComponent(m.company_id)}"><b>${esc(plain(m.name))}</b></a>${synPill(m)}<div class="small muted">${p ? `${fint(p.n_samples)} rows · update norm ${f3(p.update_norm)} · local AUC ${f3((p.metrics_after || {}).auc)} · ${esc(p.time)}` : m.last_login ? "has not submitted this round" : "has not signed in yet"}</div></div>${submitted.has(m.company_id) ? '<span class="pill info">submitted</span>' : m.disabled ? '<span class="pill bad">disabled</span>' : '<span class="pill">waiting</span>'}<span class="small">${portalLink(m)}</span></div>`; }).join("") : '<div class="empty">no companies in this domain</div>'}`,
         "Training happens in each company's own portal; the host only sees the update when it arrives.")}
       ${card("Validation gate", D.validation_available ? `${chartBox("cGate", "short")}<div class="small muted mt">Best published ${f3(D.validation_best)} · acceptance floor ${D.validation_best != null ? f3(D.validation_best - D.cfg.gate_tolerance) : "–"} · gate ${D.cfg.gate ? "ON" : "OFF"} · <a href="#/domain/${d}/gate">details</a></div>` : '<div class="empty">no platform validation data for this domain</div>',
         "AUC of each published model on the platform's labelled validation set")}
@@ -376,7 +381,7 @@ async function dl(d, r) {
 function renderCompany(cid, C) {
   const U = C.updates_detail;
   $("main").innerHTML = `<div class="crumbs"><a href="#/">Overview</a> / <a href="#/domain/${C.domain}">${short(C.domain_title)}</a> / Companies</div>
-   <div class="top"><div><h1>${esc(C.name)} ${statusPill(C)}</h1><div class="sub"><span class="mono">${esc(C.company_id)}</span> · domain <a href="#/domain/${C.domain}">${esc(C.domain_title)}</a> · registered ${esc(C.registered)}</div></div>
+   <div class="top"><div><h1>${esc(plain(C.name))} ${synPill(C)} ${statusPill(C)}</h1><div class="sub"><span class="mono">${esc(C.company_id)}</span> · domain <a href="#/domain/${C.domain}">${esc(C.domain_title)}</a> · registered ${esc(C.registered)}</div></div>
    <div class="row" style="flex-wrap:nowrap">${C.portal_url ? `<a class="btn" href="${esc(C.portal_url)}" target="_blank" rel="noopener">Open company portal ↗</a>` : ""}<button class="ghost" id="rpw">Reset password</button><button class="danger" id="tog">${C.disabled ? "Enable" : "Disable"} account</button></div></div>
    <div id="cMsg"></div>
    <div class="note mb">Training happens <b>on the company's own machine</b>, in its company portal: sign in → download model → prepare data → train → upload. The host only receives the weight update and summary metrics.${C.portal_url ? ` In this demo the portal runs at <a href="${esc(C.portal_url)}" target="_blank" rel="noopener">${esc(C.portal_url)}</a>; the password is in data/demo_credentials.json.` : ""}</div>

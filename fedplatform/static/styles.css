@@ -197,14 +197,6 @@ button.ghost:not(:disabled):hover,button.danger:not(:disabled):hover{box-shadow:
 .toast .ti{font-size:16px;line-height:1.2}.toast b{color:#fff}.toast .tt{color:#8f9bb0;font-size:11.5px}
 .toast.out{animation:slideOut .4s ease-in both}
 
-/* live network */
-.netcard{position:relative;overflow:hidden;padding:0;background:radial-gradient(900px 400px at 50% 0%,#16233f 0%,#0e1522 70%);border-color:#1d2a40;color:#cfd8e6}
-.netcard .nethead{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
-.netcard .nethead h2{color:#fff;margin:0}.netcard .nethead .desc{color:#8e9bb1;margin:2px 0 0}
-.netcard .legend{display:flex;gap:12px;font-size:11.5px;color:#9fb0c8;align-items:center}
-.netcard .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.netcard canvas{display:block;width:100%;height:440px}
-
 /* company portal motion */
 .stepper .st .n{transition:background .35s,border-color .35s,color .35s,box-shadow .35s}
 .stepper .st.justdone .n{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
@@ -256,6 +248,7 @@ button.ghost:not(:disabled):hover,button.danger:not(:disabled):hover{box-shadow:
   --bg:#f3f4f1;--panel:#fff;--ink:#141813;--ink2:#353b33;--muted:#6b7268;--faint:#a1a69d;--line:#e8eae5;--line2:#f0f1ed;--line-strong:#d9dcd4;
   --surface:#fff;--surface-2:#f7f8f5;--surface-3:#f0f1ed;
   --accent:#6ea72e;--accent-ink:#4d7a1c;--accent-soft:#f2f8e9;--green:#8cc444;--green-100:#e3f0cf;
+  --ink-2:#353b33;--green-50:#f2f8e9;--green-600:#6ea72e;--green-700:#4d7a1c;--orange-50:#fdf2e6;--orange-600:#b8611a;
   --ok:#4d7a1c;--ok-soft:#f2f8e9;--warn:#dc7d2b;--warn-soft:#fdf2e6;--bad:#d9503c;--bad-soft:#fcebe8;--orange:#f3a35c;
   --radius:16px;--radius-sm:10px;--shadow:none;--ease:cubic-bezier(.2,.7,.2,1);
   --stripe:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 7px);
@@ -360,8 +353,6 @@ label{color:var(--muted);font-size:12.5px}
 .auth .doms span{background:#ffffff10;border-color:#ffffff1c}
 .pitch-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.02em}
 .pitch-brand img{border-radius:11px}.pitch-brand small{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#9fb08f;margin-top:2px}
-.netcard{background:radial-gradient(900px 400px at 50% 0%,#1d2b14 0%,#121710 70%);border-color:#232b1d}
-.netcard .nethead .desc,.netcard .legend{color:#a7b39c}
 
 /* company portal */
 .company-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -498,3 +489,35 @@ label{color:var(--muted);font-size:12.5px}
 td{font-size:13px}td .mono,td.small,td .small{white-space:nowrap}
 .g-wide{grid-template-columns:minmax(0,1fr)}
 @media(max-width:1100px){.g-wide{grid-template-columns:1fr}}
+
+/* ---------- live federation network (host overview) ---------- */
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;flex-wrap:wrap}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-top:3px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.legend i{width:8px;height:8px;border-radius:50%;flex:none}
+.flow-diagram.fedmap{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.05fr);column-gap:clamp(56px,11%,150px);padding:16px;background-color:#fff;border:1px solid var(--line)}
+.fedmap a.fd-head{color:inherit;text-decoration:none}.fedmap .fd-node{transition:border-color .2s,box-shadow .2s}
+.fedmap .fd-node:hover{border-color:var(--line-strong);box-shadow:var(--shadow-hover)}
+.fedmap .co{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fedmap .co::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line-strong);flex:none}
+.fedmap .co.sent{border-color:rgba(110,167,46,.45);background:var(--green-50);color:var(--green-700)}.fedmap .co.sent::before{background:var(--green-600)}
+.fedmap .co.off{color:var(--muted);border-style:dashed}
+.fedmap.still .flow-base,.fedmap.still .flow-pill{animation:none}.fedmap.still .flow-base:not(.muted){stroke-dasharray:none}
+.flash{animation:node-flash 1.4s ease-out}
+@keyframes node-flash{0%{box-shadow:0 0 0 0 var(--flash);border-color:var(--flash)}35%{box-shadow:0 0 0 5px color-mix(in srgb,var(--flash) 22%,transparent);border-color:var(--flash)}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:860px){.flow-diagram{grid-template-columns:minmax(0,1fr);row-gap:18px}.flow-diagram .flow-lines,.flow-diagram .flow-labels{display:none}}
+
+/* ---------- text alignment ---------- */
+.side{width:256px}.side a{white-space:nowrap}.side a .ic{flex:none;width:18px;display:inline-flex;align-items:center;justify-content:center}
+.side a .dot{display:inline-block;width:8px;height:8px}.side a .nav-t{overflow:hidden;text-overflow:ellipsis;min-width:0}.side a .badge{flex:none}
+.side .foot .dotlive{margin:0 6px 0 2px}
+.kpi{display:flex;flex-direction:column}.kpi .d{color:var(--muted);line-height:1.35}
+.domcard .ds{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:54px}.domcard .nums .l{white-space:nowrap}
+.res .who .pill{height:20px;font-size:11px}
+.domcard{justify-content:flex-start}.domcard>:last-child{margin-top:auto}
+.flow-diagram .fd-head{flex-wrap:wrap}.flow-diagram .fd-head>strong{flex:1 1 0;min-width:min-content;overflow-wrap:normal}
+.fd-server .fd-head{flex-wrap:nowrap}.fd-server .fd-head>div{flex:1}.fd-foot{margin:0;line-height:1.45}.fd-chips .co{max-width:100%;white-space:normal}
+@container (max-width:760px){.fd-server .fd-kv{grid-template-columns:1fr}.fd-server .fd-icon{display:none}.fd-server .fd-head small{white-space:normal}}
+.legend{margin-bottom:12px}.top{flex-wrap:wrap}.top>:first-child{flex:1 1 420px;min-width:0}
+td.num{white-space:nowrap}
+@media(max-width:1200px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
