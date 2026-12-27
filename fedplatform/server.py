@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).parent / "static"
 BASE_MODELS = ROOT / "models" / "base"
 DEFAULT_CFG = {"min_clients": 2, "max_update_norm": 25.0, "max_sample_weight": 30000,
-               "gate": True, "gate_tolerance": 0.005, "gate_recover": True}
+               "gate": True, "gate_tolerance": 0.005, "gate_recover": True, "size_limit": 3.0}
 
 
 def _now() -> str:
@@ -130,6 +130,7 @@ class CfgReq(BaseModel):
     max_update_norm: float | None = None
     gate: bool | None = None               # validation gate on/off
     gate_recover: bool | None = None       # after a rejection, retry without one company at a time
+    size_limit: float | None = None        # shrink updates larger than this many times the round's median; 0 = off
     personal: bool | None = None           # keep the decoder at each company, share only the encoder
     gate_tolerance: float | None = None    # allowed drop in platform validation AUC vs the best published model
 
@@ -272,6 +273,14 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
         base = load_w(d, dom["round"])
         cap = dom["cfg"]["max_sample_weight"]
         ids = sorted(ups)
+        med = float(np.median([ups[i]["norm"] for i in ids]))
+        # One huge update must not drown the others. With two companies there is no majority to compare with.
+        factor = float(domain_cfg(d, dom["cfg"])["size_limit"])
+        top = factor * med if factor and len(ids) > 2 and med > 0 else math.inf
+        shrunk = {i for i in ids if min(ups[i]["norm"], dom["cfg"]["max_update_norm"]) > top}
+        if shrunk:
+            ups = {i: {**u, "delta": {k: v * (top / M.norm(u["delta"])) for k, v in u["delta"].items()}} if i in shrunk else u
+                   for i, u in ups.items()}
 
         def average(who: list[str]) -> tuple[np.ndarray, M.Weights]:
             w = np.array([min(ups[i]["n_samples"], cap) if i in who else 0 for i in ids], dtype=np.float64)
@@ -309,8 +318,6 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
         gate = {"enabled": bool(cfg["gate"]), "tolerance": float(cfg["gate_tolerance"]), "accepted": accepted,
                 "reason": reason, "candidate": v, "excluded": excluded, "best_before": gi["best"], "previous_auc": prev_auc}
         w0 = load_w(d, 0)
-        norms = [ups[i]["norm"] for i in ids]
-        med = float(np.median(norms))
         clients = []
         for wt, i in zip(wts, ids):
             u = ups[i]
@@ -320,6 +327,8 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 flags.append("clipped")
             if len(ids) > 2 and u["norm"] > 3 * med:
                 flags.append("norm > 3x median")
+            if i in shrunk:
+                flags.append("shrunk to the size limit")
             if len(ids) > 1 and cs < 0:
                 flags.append("opposes consensus")
             if i == excluded:
@@ -628,6 +637,10 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 dom["cfg"]["gate"] = bool(req.gate)
             if req.gate_recover is not None:
                 dom["cfg"]["gate_recover"] = bool(req.gate_recover)
+            if req.size_limit is not None:
+                if not (math.isfinite(req.size_limit) and (req.size_limit == 0 or req.size_limit >= 1)):
+                    raise HTTPException(400, "size_limit must be 0 (off) or at least 1")
+                dom["cfg"]["size_limit"] = float(req.size_limit)
             if req.personal is not None and bool(req.personal) != domain_cfg(d, dom["cfg"])["personal"]:
                 if pending.get(d):
                     raise HTTPException(409, "wait until this round is merged before changing which layers are shared")
