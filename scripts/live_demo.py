@@ -24,7 +24,10 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-CREDS = ROOT / "data" / "demo_credentials.json"
+sys.path.insert(0, str(ROOT))
+from fedplatform.datasets import DATA  # noqa: E402
+
+CREDS = DATA / "demo_credentials.json"
 print_lock = threading.Lock()
 
 

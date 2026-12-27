@@ -26,12 +26,12 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from fedplatform.datasets import company_dir  # noqa: E402
+from fedplatform.datasets import DATA, company_dir  # noqa: E402
 from fedplatform.registry import DOMAINS  # noqa: E402
 from scripts.make_synthetic import synthetic_companies  # noqa: E402
 
-HOST_DIR = ROOT / "data" / "host"
-CREDS = ROOT / "data" / "demo_credentials.json"
+HOST_DIR = DATA / "host"
+CREDS = DATA / "demo_credentials.json"
 
 
 def wait(url: str, proc: subprocess.Popen, tries: int = 120):
