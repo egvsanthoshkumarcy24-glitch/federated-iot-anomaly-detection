@@ -54,7 +54,9 @@ def pseudo_anomalies(x: np.ndarray, seed: int = 0) -> np.ndarray:
 def candidates(rec: dict) -> list[dict]:
     """The recommended setting first, then gentler, stronger and more anchored variants of it."""
     e, lr, mu = int(rec["epochs"]), float(rec["lr"]), float(rec["mu"])
-    raw = [(e, lr, mu), (1, lr, mu), (e, lr * .3, mu), (e, lr * 3, mu), (min(e + 2, 8), lr, mu), (e, lr, 0.0 if mu else 1.0)]
+    # The pull towards the shared model (mu) is never weakened: dropping it looks better to every site on its own, but the
+    # merged model gets worse, which a single company cannot see (cold chain: merges were rejected by the host's gate).
+    raw = [(e, lr, mu), (1, lr, mu), (e, lr * .3, mu), (e, lr * 3, mu), (min(e + 2, 8), lr, mu), (e, lr, max(1.0, 3 * mu))]
     seen, out = set(), []
     for ep, l, m in raw:
         key = (ep, round(min(max(l, 1e-5), 1e-2), 8), m)

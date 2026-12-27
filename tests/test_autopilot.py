@@ -86,3 +86,32 @@ def test_autopilot_stops_with_a_reason_when_the_account_is_disabled(tmp_path, mo
     portal.post("/api/autopilot", json={"enabled": True}).raise_for_status()
     st = until(portal, lambda s: not s["auto"]["enabled"])
     assert st["auto"]["stage"] == "stopped" and "disabled" in st["auto"]["error"]
+
+
+def test_tuning_never_weakens_the_pull_towards_the_shared_model():
+    for mu in (0.0, 1.0, 5.0):
+        assert all(c["mu"] >= mu for c in autotune.candidates({**REC, "mu": mu}))
+
+
+def test_autopilot_uses_the_platform_setting_after_a_rejected_round(tmp_path, monkeypatch):
+    host, adm, portal = make(tmp_path, monkeypatch)
+    calls, first = [], {}
+
+    def choose(w, x, rec, **kw):
+        calls.append(1)
+        return {"epochs": 1, "lr": .0077, "mu": 9.0, "tried": [], "changed": True, "seconds": 0, "reason": "test"}
+
+    def validator(d, w):                      # rejects whatever differs from the base model
+        first.setdefault(d, w["enc.0.weight"].copy())
+        return {"auc": .9 if np.array_equal(first[d], w["enc.0.weight"]) else .5, "rows": 1, "anomalies": 1}
+    monkeypatch.setattr(company_app.autotune, "choose", choose)
+    host2 = TestClient(create_app(tmp_path / "host2", admin_password="pw", base_dir=tmp_path / "nobase", validator=validator,
+                                  cfg_override={DOM: {"min_clients": 1}}))
+    a2 = {"Authorization": "Bearer " + host2.post("/api/admin/login", json={"password": "pw"}).json()["token"]}
+    pw = host2.post("/api/admin/companies", json={"name": "Site A", "domain": DOM, "company_id": "site-a"}, headers=a2).json()["password"]
+    p = TestClient(company_app.create_company_app(tmp_path / "companies" / "site-a", http=host2))
+    p.post("/api/login", json={"server": "http://host2", "company_id": "site-a", "password": pw}).raise_for_status()
+    p.post("/api/autopilot", json={"enabled": True, "rounds": 3}).raise_for_status()
+    st = until(p, lambda s: not s["auto"]["enabled"])
+    assert st["log"][0]["lr"] == .0077 and all(x["lr"] != .0077 for x in st["log"][1:]) and len(calls) == 1
+    assert "rejected" in st["tuned"]["reason"]

@@ -208,10 +208,18 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     def do_tune(j) -> dict:
         """Settings for this site, chosen once per data batch and domain model line, then reused every round."""
         g, d = S["global"], g_domain()
-        if S["tuned"] and S["tuned"]["domain"] == d and S["tuned"]["personal"] == g.get("personal"):
+        if S["tuned"] and S["tuned"]["domain"] == d and S["tuned"]["personal"] == g.get("personal") and \
+                (S["tuned"].get("cautious") or (g.get("last_round_gate") or {}).get("accepted") is not False):
             return S["tuned"]
         rec = recommended_local(g.get("card"), g.get("personal"))
         rec.update({k: v for k, v in (ws.info.get("train_defaults") or {}).items() if k in ("epochs", "lr", "mu")})
+        if (g.get("last_round_gate") or {}).get("accepted") is False:
+            # The merged model of the last round was not good enough. What suits this site alone may not suit the group, so
+            # stay with the platform's setting from now on (until there is new data).
+            S["tuned"] = {**{k: rec[k] for k in ("epochs", "lr", "mu")}, "tried": [], "changed": False, "seconds": 0.0, "domain": d,
+                          "round": g["round"], "personal": g.get("personal"), "cautious": True,
+                          "reason": "the last merged round was rejected, so the platform's recommended setting is used"}
+            return S["tuned"]
         j["stage"] = "tuning"
         t = autotune.choose(S["start"], ws.scaler(ws.data.x_train), rec, seed=0,
                             progress=lambda i, n, c: j.update(tuning={"at": i, "of": n, "setting": c}))
