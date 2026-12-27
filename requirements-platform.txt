@@ -15,4 +15,5 @@ python-multipart>=0.0.9   # file uploads in the live demo (demo_app.py)
 uvicorn>=0.27
 httpx>=0.27
 pydantic>=2.5
+cryptography>=42         # secure aggregation (key exchange, masks)
 pytest>=8
