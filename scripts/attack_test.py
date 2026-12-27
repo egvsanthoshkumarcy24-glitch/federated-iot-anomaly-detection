@@ -58,7 +58,7 @@ def bad_update(kind: str, honest: M.Weights, start: M.Weights, g: dict, faulty: 
     return {k: v * scale for k, v in d.items()}
 
 
-def run(domain: str, attacker: str, attack: str, defence: str, rounds: int, seed: int) -> dict:
+def run(domain: str, attacker: str, attack: str, defence: str, rounds: int, seed: int, max_rows: int = 0) -> dict:
     import torch
     from fastapi.testclient import TestClient
 
@@ -76,6 +76,10 @@ def run(domain: str, attacker: str, attack: str, defence: str, rounds: int, seed
             hc = HostClient("http://host", http=web)
             hc.login(cid, pw)
             p = Prepared.load(company_dir(cid) / "prepared.npz")
+            if max_rows:             # random subset, the same one in every run
+                r = np.random.default_rng(i)
+                a, b = (np.sort(r.permutation(len(x))[:max_rows]) for x in (p.x_train, p.x_test))
+                p.x_train, p.x_test, p.y_test = p.x_train[a], p.x_test[b], p.y_test[b]
             sc = M.Scaler(p.x_train)
             C[cid] = {"hc": hc, "x": sc(p.x_train), "test": sc(p.x_test), "y": p.y_test, "own": None, "i": i}
 
@@ -134,27 +138,30 @@ def report() -> None:
     for f in sorted(OUT.glob("*.json")):
         r = json.loads(f.read_text())
         S = {(s["attack"], s["defence"]): s for s in summary(r["rows"])}
-        L += [f"## {DOMAINS[r['domain']]['title']}", "", f"{r['rounds']} rounds, seed {r['seed']}. Each cell: honest AUC, rounds published.", "",
+        L += [f"## {DOMAINS[r['domain']]['title']}", "", f"{r['rounds']} rounds, seed {r['seed']}{f", at most {r['max_rows']:,} training and test rows per company" if r.get('max_rows') else ''}. Each cell: honest AUC, rounds published.", "",
               "| attack | " + " | ".join(DEFENCES) + " |", "|---" * (1 + len(DEFENCES)) + "|"]
         for a in ATTACKS:
             L.append(f"| {a} | " + " | ".join(f"{S[a, d]['honest']:.3f}, {S[a, d]['published']:.1f}/{r['rounds']}" for d in DEFENCES) + " |")
-        L += ["", "Companies left out by the retry (attacker / anybody), out of 15 rounds: " + "; ".join(
+        L += ["", f"Companies left out by the retry (attacker / anybody), out of {3 * r['rounds']} rounds: " + "; ".join(
             f"{a} {S[a, 'gate + retry + size limit']['right']}/{S[a, 'gate + retry + size limit']['left']}" for a in ATTACKS) + " (all defences).", ""]
     L += ["## What it shows", "",
-          "- **Without the gate one company can do real damage**: honest AUC falls to 0.72 on ECG and 0.83 on pumps.",
+          "- **Without the gate one company can do real damage**: honest AUC falls from 0.92 to 0.59 on cold chain, from 0.81 to 0.72 on "
+          "ECG and from 0.91 to 0.83 on pumps. IoT attacks are so easy to detect that it only drops from 0.999 to 0.980.",
           "- **The gate alone protects quality but can be used to block progress.** One attacker made it reject every round on "
-          "ECG. Retrying without one company at a time gets nearly all rounds published again.",
+          "cold chain, ECG and IoT. Retrying without one company at a time gets nearly all rounds published again.",
           "- **The gate can be fooled.** On pumps, large random noise *raised* the score on the platform's validation data to 0.92 "
           "while honest companies fell to 0.88. A score on one validation set is not proof of a good model. The size limit "
           "closes this case.",
           "- **Without an attack the defences cost nothing here**: no honest company was left out and no update was shrunk enough "
           "to change the result.",
+          "- **With all defences, honest AUC stays within 0.006 of the run without an attack** in every case tested.",
           "- **Leaving a company out is not a verdict.** With quiet poisoning on ECG, an honest company was left out in one of "
           "the three cases.",
-          "- **Quiet poisoning gets through**, and does little harm in five rounds (at most 0.005). A longer campaign was not tested.",
+          "- **Quiet poisoning gets through**, and does little harm in three to five rounds (about 0.005 at most). A longer campaign was not tested.",
           "- **Row counts are taken on trust.** Claiming 30,000 rows makes a small company dominate the average.",
           "", "Not tested: several attackers working together, an attacker who knows the platform's validation data, hidden "
-          "triggers (backdoors), and more than one seed. The retry cannot help against two bad updates in the same round.", ""]
+          "triggers (backdoors), and more than one seed. Cold chain and IoT were run "
+          "shorter and on a random part of the rows to save time. The retry cannot help against two bad updates in the same round.", ""]
     (ROOT / "docs" / "ATTACKS.md").write_text("\n".join(L), encoding="utf-8")
 
 
@@ -163,6 +170,7 @@ def main():
     ap.add_argument("--domain", choices=list(DOMAINS))
     ap.add_argument("--rounds", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--max-rows", type=int, default=0, help="use at most this many training and test rows per company (0 = all)")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
@@ -170,11 +178,11 @@ def main():
         report()
     if a.domain:
         with ProcessPoolExecutor(a.workers) as ex:
-            jobs = [ex.submit(run, a.domain, who, k, df, a.rounds, a.seed)
+            jobs = [ex.submit(run, a.domain, who, k, df, a.rounds, a.seed, a.max_rows)
                     for k in ATTACKS for df in DEFENCES for who in DOMAINS[a.domain]["companies"]]
             rows = [j.result() for j in jobs]
         OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / f"{a.domain}.json").write_text(json.dumps({"domain": a.domain, "rounds": a.rounds, "seed": a.seed, "rows": rows}, indent=1))
+        (OUT / f"{a.domain}.json").write_text(json.dumps({"domain": a.domain, "rounds": a.rounds, "seed": a.seed, "max_rows": a.max_rows, "rows": rows}, indent=1))
         for s in summary(rows):
             print(f"{s['attack']:27s}{s['defence']:26s} honest AUC {s['honest']:.3f} worst {s['worst']:.3f} val {s['validation']:.3f} "
                   f"published {s['published']:.1f}/{s['rounds']} left out {s['left']} ({s['right']} right) of {s['total']}")

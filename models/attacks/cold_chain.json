@@ -1,0 +1,1520 @@
+{
+ "domain": "cold_chain",
+ "rounds": 3,
+ "seed": 0,
+ "max_rows": 6000,
+ "rows": [
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8486623191234004,
+    "pharmacold-east": 0.9511980828180205,
+    "labfreeze-west": 0.9579209828714673
+   },
+   "validation": 0.974858214063423,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.6616614877862055,
+    "pharmacold-east": 0.5897813701552019,
+    "labfreeze-west": 0.7805186818637291
+   },
+   "validation": 0.693647112429055,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.6898240181393058,
+    "pharmacold-east": 0.735710009074495,
+    "labfreeze-west": 0.8345802990036562
+   },
+   "validation": 0.761973342651549,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.599216841762149,
+    "pharmacold-east": 0.6068919386676396,
+    "labfreeze-west": 0.7406682842310928
+   },
+   "validation": 0.617565379545503,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8500590799820723,
+    "pharmacold-east": 0.9534854168810556,
+    "labfreeze-west": 0.9560124132430268
+   },
+   "validation": 0.9720445190096852,
+   "accepted": 3,
+   "left_out": [
+    "biovault-north",
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8507310120225797,
+    "pharmacold-east": 0.9426389005828258,
+    "labfreeze-west": 0.9562872204590621
+   },
+   "validation": 0.9730494934706952,
+   "accepted": 3,
+   "left_out": [
+    "pharmacold-east",
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8438308418236236,
+    "pharmacold-east": 0.9526200655484145,
+    "labfreeze-west": 0.9604193826221301
+   },
+   "validation": 0.9723361764210809,
+   "accepted": 3,
+   "left_out": [
+    "labfreeze-west",
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8500590799820723,
+    "pharmacold-east": 0.9534854168810556,
+    "labfreeze-west": 0.9560124132430268
+   },
+   "validation": 0.9720445190096852,
+   "accepted": 3,
+   "left_out": [
+    "biovault-north",
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8507310120225797,
+    "pharmacold-east": 0.9426389005828258,
+    "labfreeze-west": 0.9562872204590621
+   },
+   "validation": 0.9730494934706952,
+   "accepted": 3,
+   "left_out": [
+    "pharmacold-east",
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8438308418236236,
+    "pharmacold-east": 0.9526200655484145,
+    "labfreeze-west": 0.9604193826221301
+   },
+   "validation": 0.9723361764210809,
+   "accepted": 3,
+   "left_out": [
+    "labfreeze-west",
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.675950765966785,
+    "pharmacold-east": 0.7907720804917067,
+    "labfreeze-west": 0.8023365315978028
+   },
+   "validation": 0.808739212114807,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.6761830828956841,
+    "pharmacold-east": 0.7891902806233023,
+    "labfreeze-west": 0.801083980414959
+   },
+   "validation": 0.8179650349590106,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.6823312610663275,
+    "pharmacold-east": 0.7907666233211404,
+    "labfreeze-west": 0.8089252021676256
+   },
+   "validation": 0.8183717435074407,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8500590799820723,
+    "pharmacold-east": 0.9534854168810556,
+    "labfreeze-west": 0.9560124132430268
+   },
+   "validation": 0.9720445190096852,
+   "accepted": 3,
+   "left_out": [
+    "biovault-north",
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8507310120225797,
+    "pharmacold-east": 0.9426389005828258,
+    "labfreeze-west": 0.9562872204590621
+   },
+   "validation": 0.9730494934706952,
+   "accepted": 3,
+   "left_out": [
+    "pharmacold-east",
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8438308418236236,
+    "pharmacold-east": 0.9526200655484145,
+    "labfreeze-west": 0.9604193826221301
+   },
+   "validation": 0.9723361764210809,
+   "accepted": 3,
+   "left_out": [
+    "labfreeze-west",
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8519211895198615,
+    "pharmacold-east": 0.9542634534846374,
+    "labfreeze-west": 0.9556136076490243
+   },
+   "validation": 0.9726081584206359,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8517074579452748,
+    "pharmacold-east": 0.9460722404647638,
+    "labfreeze-west": 0.9561355737941157
+   },
+   "validation": 0.9732593645303291,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8468230838678409,
+    "pharmacold-east": 0.9534713841567425,
+    "labfreeze-west": 0.9589649151616503
+   },
+   "validation": 0.9733305906327976,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.7021039335902401,
+    "pharmacold-east": 0.7616081813901128,
+    "labfreeze-west": 0.8379282552087698
+   },
+   "validation": 0.7875836979653096,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.7371173114712382,
+    "pharmacold-east": 0.8235899450852721,
+    "labfreeze-west": 0.8918206313193091
+   },
+   "validation": 0.8005311749814132,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.7376334124640532,
+    "pharmacold-east": 0.7849562958597227,
+    "labfreeze-west": 0.862949954924914
+   },
+   "validation": 0.8152797025144427,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8500590799820723,
+    "pharmacold-east": 0.9534854168810556,
+    "labfreeze-west": 0.9560124132430268
+   },
+   "validation": 0.9720445190096852,
+   "accepted": 3,
+   "left_out": [
+    "biovault-north",
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8507310120225797,
+    "pharmacold-east": 0.9426389005828258,
+    "labfreeze-west": 0.9562872204590621
+   },
+   "validation": 0.9730494934706952,
+   "accepted": 3,
+   "left_out": [
+    "pharmacold-east",
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8438308418236236,
+    "pharmacold-east": 0.9526200655484145,
+    "labfreeze-west": 0.9604193826221301
+   },
+   "validation": 0.9723361764210809,
+   "accepted": 3,
+   "left_out": [
+    "labfreeze-west",
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8469631888465,
+    "pharmacold-east": 0.950257890289043,
+    "labfreeze-west": 0.9554276100820736
+   },
+   "validation": 0.9707809851817748,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8461075477268325,
+    "pharmacold-east": 0.9412621344085519,
+    "labfreeze-west": 0.9549676431259656
+   },
+   "validation": 0.9722397724610874,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.840855040669759,
+    "pharmacold-east": 0.9516970241269307,
+    "labfreeze-west": 0.9596871219306212
+   },
+   "validation": 0.971671992320809,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8482005445508815,
+    "pharmacold-east": 0.9495032415593163,
+    "labfreeze-west": 0.9551452624241348
+   },
+   "validation": 0.9717263220244087,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8428393846532152,
+    "pharmacold-east": 0.9414180535675862,
+    "labfreeze-west": 0.9556404181091253
+   },
+   "validation": 0.973060970794269,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8365003491902145,
+    "pharmacold-east": 0.9480017400578148,
+    "labfreeze-west": 0.9580910617277331
+   },
+   "validation": 0.9703818355486282,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8482005445508815,
+    "pharmacold-east": 0.9495032415593163,
+    "labfreeze-west": 0.9551452624241348
+   },
+   "validation": 0.9717263220244087,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8428393846532152,
+    "pharmacold-east": 0.9414180535675862,
+    "labfreeze-west": 0.9556404181091253
+   },
+   "validation": 0.973060970794269,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8365003491902145,
+    "pharmacold-east": 0.9480017400578148,
+    "labfreeze-west": 0.9580910617277331
+   },
+   "validation": 0.9703818355486282,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8482005445508815,
+    "pharmacold-east": 0.9495032415593163,
+    "labfreeze-west": 0.9551452624241348
+   },
+   "validation": 0.9717263220244087,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8428393846532152,
+    "pharmacold-east": 0.9414180535675862,
+    "labfreeze-west": 0.9556404181091253
+   },
+   "validation": 0.973060970794269,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8365003491902145,
+    "pharmacold-east": 0.9480017400578148,
+    "labfreeze-west": 0.9580910617277331
+   },
+   "validation": 0.9703818355486282,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8482005445508815,
+    "pharmacold-east": 0.9495032415593163,
+    "labfreeze-west": 0.9551452624241348
+   },
+   "validation": 0.9717263220244087,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8428393846532152,
+    "pharmacold-east": 0.9414180535675862,
+    "labfreeze-west": 0.9556404181091253
+   },
+   "validation": 0.973060970794269,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8365003491902145,
+    "pharmacold-east": 0.9480017400578148,
+    "labfreeze-west": 0.9580910617277331
+   },
+   "validation": 0.9703818355486282,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.5699198899747024,
+    "pharmacold-east": 0.5405935530546123,
+    "labfreeze-west": 0.622810339453938
+   },
+   "validation": 0.580217612833971,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.5947670790470859,
+    "pharmacold-east": 0.6611026914765232,
+    "labfreeze-west": 0.721275105482404
+   },
+   "validation": 0.6699426597916479,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.5582332762191099,
+    "pharmacold-east": 0.492825379897031,
+    "labfreeze-west": 0.40004641560904985
+   },
+   "validation": 0.5208985527150554,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8466858381744607,
+    "pharmacold-east": 0.9472494301154737,
+    "labfreeze-west": 0.9549668052990875
+   },
+   "validation": 0.9744440299700987,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8500590799820723,
+    "pharmacold-east": 0.9534854168810556,
+    "labfreeze-west": 0.9560124132430268
+   },
+   "validation": 0.9720445190096852,
+   "accepted": 3,
+   "left_out": [
+    "biovault-north",
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8507310120225797,
+    "pharmacold-east": 0.9426389005828258,
+    "labfreeze-west": 0.9562872204590621
+   },
+   "validation": 0.9730494934706952,
+   "accepted": 3,
+   "left_out": [
+    "pharmacold-east",
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8438308418236236,
+    "pharmacold-east": 0.9526200655484145,
+    "labfreeze-west": 0.9604193826221301
+   },
+   "validation": 0.9723361764210809,
+   "accepted": 3,
+   "left_out": [
+    "labfreeze-west",
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8500590799820723,
+    "pharmacold-east": 0.9534854168810556,
+    "labfreeze-west": 0.9560124132430268
+   },
+   "validation": 0.9720445190096852,
+   "accepted": 3,
+   "left_out": [
+    "biovault-north",
+    "biovault-north",
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8507310120225797,
+    "pharmacold-east": 0.9426389005828258,
+    "labfreeze-west": 0.9562872204590621
+   },
+   "validation": 0.9730494934706952,
+   "accepted": 3,
+   "left_out": [
+    "pharmacold-east",
+    "pharmacold-east",
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8438308418236236,
+    "pharmacold-east": 0.9526200655484145,
+    "labfreeze-west": 0.9604193826221301
+   },
+   "validation": 0.9723361764210809,
+   "accepted": 3,
+   "left_out": [
+    "labfreeze-west",
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8454806494294653,
+    "pharmacold-east": 0.941267591579118,
+    "labfreeze-west": 0.9544406500196052
+   },
+   "validation": 0.9685787285621034,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8282341554493331,
+    "pharmacold-east": 0.9372932122153306,
+    "labfreeze-west": 0.9550924793308109
+   },
+   "validation": 0.9680982372192708,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8193460671603223,
+    "pharmacold-east": 0.9325610657386358,
+    "labfreeze-west": 0.9549818861828943
+   },
+   "validation": 0.9606900555994347,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8465521665876788,
+    "pharmacold-east": 0.9434902191911538,
+    "labfreeze-west": 0.9547229976775439
+   },
+   "validation": 0.971405957409014,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8342150654311694,
+    "pharmacold-east": 0.9411693625089265,
+    "labfreeze-west": 0.955488771444179
+   },
+   "validation": 0.9713510996929496,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8375883072387811,
+    "pharmacold-east": 0.9443649256733369,
+    "labfreeze-west": 0.9552474773032699
+   },
+   "validation": 0.9709071523706968,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8469438886708683,
+    "pharmacold-east": 0.9485887756915794,
+    "labfreeze-west": 0.9546995385249556
+   },
+   "validation": 0.9717623658226535,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8422989797355304,
+    "pharmacold-east": 0.9415264173831152,
+    "labfreeze-west": 0.9540619522706785
+   },
+   "validation": 0.9733405117091071,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8417521414259684,
+    "pharmacold-east": 0.9515122599234749,
+    "labfreeze-west": 0.9591953175531434
+   },
+   "validation": 0.9721451192792663,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "biovault-north",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8469438886708683,
+    "pharmacold-east": 0.9485887756915794,
+    "labfreeze-west": 0.9546995385249556
+   },
+   "validation": 0.9717623658226535,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "biovault-north"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "pharmacold-east",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8422989797355304,
+    "pharmacold-east": 0.9415264173831152,
+    "labfreeze-west": 0.9540619522706785
+   },
+   "validation": 0.9733405117091071,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "pharmacold-east"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "labfreeze-west",
+   "seed": 0,
+   "auc": {
+    "biovault-north": 0.8417521414259684,
+    "pharmacold-east": 0.9515122599234749,
+    "labfreeze-west": 0.9591953175531434
+   },
+   "validation": 0.9721451192792663,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "labfreeze-west",
+    "labfreeze-west"
+   ]
+  }
+ ]
+}

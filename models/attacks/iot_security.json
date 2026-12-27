@@ -1,0 +1,1520 @@
+{
+ "domain": "iot_security",
+ "rounds": 3,
+ "seed": 0,
+ "max_rows": 6000,
+ "rows": [
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998711549381754,
+    "securecam-inc": 0.998601946362121,
+    "homeguard": 0.999457117305488
+   },
+   "validation": 0.9990583298277372,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9499313509412148,
+    "securecam-inc": 0.9892471180369675,
+    "homeguard": 0.9891559496668388
+   },
+   "validation": 0.9584896403098154,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9455164830542522,
+    "securecam-inc": 0.9673749367812027,
+    "homeguard": 0.9877701502689221
+   },
+   "validation": 0.9006791765401294,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9986853947914077,
+    "securecam-inc": 0.9992526229974603,
+    "homeguard": 0.997465833658727
+   },
+   "validation": 0.9938113574224733,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9986680033370021,
+    "securecam-inc": 0.9981715178639013,
+    "homeguard": 0.9998855033945913
+   },
+   "validation": 0.9955795741616226,
+   "accepted": 2,
+   "left_out": [
+    "securecam-inc",
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9995289477388143,
+    "securecam-inc": 0.9993070635640847,
+    "homeguard": 0.9987064024889472
+   },
+   "validation": 0.99929094996,
+   "accepted": 3,
+   "left_out": [
+    "homeguard",
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9930200948144345,
+    "securecam-inc": 0.9982341618035786,
+    "homeguard": 0.9998101799952136
+   },
+   "validation": 0.9992691823600094,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9988137410285711,
+    "securecam-inc": 0.9984873477264414,
+    "homeguard": 0.9999698958320213
+   },
+   "validation": 0.995443168086876,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "securecam-inc",
+    "securecam-inc"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.999740745993629,
+    "securecam-inc": 0.9994716281992689,
+    "homeguard": 0.9993481628900002
+   },
+   "validation": 0.999567189662786,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9926138897592106,
+    "securecam-inc": 0.9973798923642879,
+    "homeguard": 0.9986034940988273
+   },
+   "validation": 0.992335748271374,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9946315681052051,
+    "securecam-inc": 0.9974534741347025,
+    "homeguard": 0.9973182098726555
+   },
+   "validation": 0.9909580089496897,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9950423569546134,
+    "securecam-inc": 0.9977828519921331,
+    "homeguard": 0.9975495963018478
+   },
+   "validation": 0.9949105052124965,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9917205891631555,
+    "securecam-inc": 0.9978523320760214,
+    "homeguard": 0.9980684208537491
+   },
+   "validation": 0.9963605817281416,
+   "accepted": 2,
+   "left_out": [
+    "securecam-inc",
+    "homeguard",
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9995289477388143,
+    "securecam-inc": 0.9993070635640847,
+    "homeguard": 0.9987064024889472
+   },
+   "validation": 0.99929094996,
+   "accepted": 3,
+   "left_out": [
+    "homeguard",
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9939701535678905,
+    "securecam-inc": 0.9981096196854106,
+    "homeguard": 0.9995347079643788
+   },
+   "validation": 0.9952298582625507,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "smarthome-co",
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9980579542580481,
+    "securecam-inc": 0.9980362865020581,
+    "homeguard": 0.999933367762089
+   },
+   "validation": 0.9956060243267273,
+   "accepted": 2,
+   "left_out": [
+    null,
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9979598071355115,
+    "securecam-inc": 0.9983509977228182,
+    "homeguard": 0.9981148996737665
+   },
+   "validation": 0.9981980666827646,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9905134334829447,
+    "securecam-inc": 0.9969618932191788,
+    "homeguard": 0.9974840976936933
+   },
+   "validation": 0.9879185917915223,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9787011306872079,
+    "securecam-inc": 0.9807393501263009,
+    "homeguard": 0.9912085752793137
+   },
+   "validation": 0.9369072969382437,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9908387480525616,
+    "securecam-inc": 0.9972350904005496,
+    "homeguard": 0.9985180939905027
+   },
+   "validation": 0.9902856179104487,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9986680033370021,
+    "securecam-inc": 0.9981715178639013,
+    "homeguard": 0.9998855033945913
+   },
+   "validation": 0.9955795741616226,
+   "accepted": 2,
+   "left_out": [
+    "securecam-inc",
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9995289477388143,
+    "securecam-inc": 0.9993070635640847,
+    "homeguard": 0.9987064024889472
+   },
+   "validation": 0.99929094996,
+   "accepted": 3,
+   "left_out": [
+    "homeguard",
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9986680033370021,
+    "securecam-inc": 0.9981715178639013,
+    "homeguard": 0.9998855033945913
+   },
+   "validation": 0.9955795741616226,
+   "accepted": 2,
+   "left_out": [
+    "securecam-inc",
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9995289477388143,
+    "securecam-inc": 0.9993070635640847,
+    "homeguard": 0.9987064024889472
+   },
+   "validation": 0.99929094996,
+   "accepted": 3,
+   "left_out": [
+    "homeguard",
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9920444207405362,
+    "securecam-inc": 0.9972829434100253,
+    "homeguard": 0.9973136753536295
+   },
+   "validation": 0.9924314033740455,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9959715189992876,
+    "securecam-inc": 0.9975417225417877,
+    "homeguard": 0.997895227418725
+   },
+   "validation": 0.9927745489171126,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9969031077585301,
+    "securecam-inc": 0.9978658800709119,
+    "homeguard": 0.9974393822977415
+   },
+   "validation": 0.9936708066448214,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9939288994202309,
+    "securecam-inc": 0.997978490010094,
+    "homeguard": 0.998173596503382
+   },
+   "validation": 0.9991763325778795,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9965786020937694,
+    "securecam-inc": 0.9981341055110385,
+    "homeguard": 0.9991215628975577
+   },
+   "validation": 0.9991925317220585,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9973949219110215,
+    "securecam-inc": 0.9980449870492355,
+    "homeguard": 0.9975960751218652
+   },
+   "validation": 0.9977174815258041,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9938881845424753,
+    "securecam-inc": 0.9982723199176282,
+    "homeguard": 0.999593656711718
+   },
+   "validation": 0.9984787252927193,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9980500000269635,
+    "securecam-inc": 0.9981048965312286,
+    "homeguard": 0.9998360015618898
+   },
+   "validation": 0.9955033559227024,
+   "accepted": 2,
+   "left_out": [
+    null,
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998926178803565,
+    "securecam-inc": 0.9988788723494249,
+    "homeguard": 0.9981465153480873
+   },
+   "validation": 0.9989035415210219,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9938881845424753,
+    "securecam-inc": 0.9982723199176282,
+    "homeguard": 0.999593656711718
+   },
+   "validation": 0.9984787252927193,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9980500000269635,
+    "securecam-inc": 0.9981048965312286,
+    "homeguard": 0.9998360015618898
+   },
+   "validation": 0.9955033559227024,
+   "accepted": 2,
+   "left_out": [
+    null,
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.998926178803565,
+    "securecam-inc": 0.9988788723494249,
+    "homeguard": 0.9981465153480873
+   },
+   "validation": 0.9989035415210219,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9326481549689138,
+    "securecam-inc": 0.9748525599060639,
+    "homeguard": 0.9835365469637616
+   },
+   "validation": 0.9251903061958859,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9425511726693698,
+    "securecam-inc": 0.9636508540022083,
+    "homeguard": 0.9866182564774344
+   },
+   "validation": 0.8931605905533003,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9944169386833941,
+    "securecam-inc": 0.9984204778067065,
+    "homeguard": 0.997528057336474
+   },
+   "validation": 0.9867254763096798,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.994144068111946,
+    "securecam-inc": 0.9987825448628178,
+    "homeguard": 0.9975667267070575
+   },
+   "validation": 0.9950045467285407,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9986680033370021,
+    "securecam-inc": 0.9981715178639013,
+    "homeguard": 0.9998855033945913
+   },
+   "validation": 0.9955795741616226,
+   "accepted": 2,
+   "left_out": [
+    "securecam-inc",
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9993380461927814,
+    "securecam-inc": 0.9993658544042977,
+    "homeguard": 0.9971127709690015
+   },
+   "validation": 0.9976616598655572,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9986680033370021,
+    "securecam-inc": 0.9981715178639013,
+    "homeguard": 0.9998855033945913
+   },
+   "validation": 0.9955795741616226,
+   "accepted": 2,
+   "left_out": [
+    "securecam-inc",
+    "securecam-inc",
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9995289477388143,
+    "securecam-inc": 0.9993070635640847,
+    "homeguard": 0.9987064024889472
+   },
+   "validation": 0.99929094996,
+   "accepted": 3,
+   "left_out": [
+    "homeguard",
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9903281942709045,
+    "securecam-inc": 0.9956785625105106,
+    "homeguard": 0.9931858774924109
+   },
+   "validation": 0.9755896193184244,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9901234065248423,
+    "securecam-inc": 0.9965791934369038,
+    "homeguard": 0.9888196395057374
+   },
+   "validation": 0.9714095229706395,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9909755877907137,
+    "securecam-inc": 0.997000921387946,
+    "homeguard": 0.9926380824022873
+   },
+   "validation": 0.9831388318122167,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9962518045319164,
+    "securecam-inc": 0.9988291549369825,
+    "homeguard": 0.9993543348742302
+   },
+   "validation": 0.9999660724955575,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9936100560894626,
+    "securecam-inc": 0.9976627844410849,
+    "homeguard": 0.9969845448476528
+   },
+   "validation": 0.9980644870211951,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9943848521241033,
+    "securecam-inc": 0.9975765247304975,
+    "homeguard": 0.997192125051958
+   },
+   "validation": 0.9981503867798784,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9973505669614136,
+    "securecam-inc": 0.9979900493084867,
+    "homeguard": 0.9998012369160233
+   },
+   "validation": 0.9952523746511067,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    "securecam-inc"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9989271225258971,
+    "securecam-inc": 0.9989637648311702,
+    "homeguard": 0.9981851847186709
+   },
+   "validation": 0.9990657227965325,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "homeguard",
+    "homeguard"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "smarthome-co",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9940527966806859,
+    "securecam-inc": 0.998389528717461,
+    "homeguard": 0.9995717398697586
+   },
+   "validation": 0.9988461062741479,
+   "accepted": 3,
+   "left_out": [
+    "smarthome-co",
+    "smarthome-co",
+    "smarthome-co"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "securecam-inc",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9973505669614136,
+    "securecam-inc": 0.9979900493084867,
+    "homeguard": 0.9998012369160233
+   },
+   "validation": 0.9952523746511067,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    "securecam-inc"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "homeguard",
+   "seed": 0,
+   "auc": {
+    "smarthome-co": 0.9989271225258971,
+    "securecam-inc": 0.9989637648311702,
+    "homeguard": 0.9981851847186709
+   },
+   "validation": 0.9990657227965325,
+   "accepted": 3,
+   "left_out": [
+    null,
+    "homeguard",
+    "homeguard"
+   ]
+  }
+ ]
+}
