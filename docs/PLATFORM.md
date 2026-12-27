@@ -76,6 +76,13 @@ Read with care: one seed, and the synthetic sites' real faults resemble the inje
 On real data it helped two companies, hurt one (CityHeart) and kept the default for three. A better local model also does
 not guarantee a better merged one; the validation gate still decides that.
 
+## Defences against bad updates
+
+Each round the host (1) shrinks any update larger than 3 times the round's median size (from three companies on), (2) merges and
+checks the result with the validation gate, and (3) if that fails, retries without one company at a time and publishes the best
+merge that passes. The company left out is named in the round's record and the activity log; this is a reason to look, not proof
+of an attack. All three are domain settings. What they stop, and what they do not: `docs/ATTACKS.md`.
+
 ## Personalised models
 
 A domain can keep part of the model at each company. The host tells companies which layers are private (`personal` in the

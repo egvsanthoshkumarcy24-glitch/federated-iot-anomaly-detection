@@ -1,0 +1,1687 @@
+{
+ "domain": "healthcare_ecg",
+ "rounds": 5,
+ "seed": 0,
+ "rows": [
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.658717240427408,
+    "cityheart": 0.8464849131185881,
+    "riverside": 0.9281289817736299
+   },
+   "validation": 0.9075690774050724,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5236381752256314,
+    "cityheart": 0.7861974565223284,
+    "riverside": 0.7613620228079627
+   },
+   "validation": 0.5353475566036972,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5983778103470351,
+    "cityheart": 0.746608254904715,
+    "riverside": 0.8519149996857314
+   },
+   "validation": 0.6049300490363958,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6698688436612082,
+    "cityheart": 0.7954564077351689,
+    "riverside": 0.7280910003554533
+   },
+   "validation": 0.7997491101286072,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6407718369151949,
+    "cityheart": 0.8479458232602155,
+    "riverside": 0.9278090603313698
+   },
+   "validation": 0.9092070559590978,
+   "accepted": 5,
+   "left_out": [
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6655362395039061,
+    "cityheart": 0.8408995694743249,
+    "riverside": 0.9286861861366746
+   },
+   "validation": 0.8984627042952567,
+   "accepted": 4,
+   "left_out": [
+    null,
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    "cityheart"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6567089416232386,
+    "cityheart": 0.8469656195552796,
+    "riverside": 0.9278381318633546
+   },
+   "validation": 0.9090030647586474,
+   "accepted": 5,
+   "left_out": [
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6385899842269145,
+    "cityheart": 0.8551562657873789,
+    "riverside": 0.9282489018430677
+   },
+   "validation": 0.8996641288102113,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6655362395039061,
+    "cityheart": 0.8408995694743249,
+    "riverside": 0.9286861861366746
+   },
+   "validation": 0.8984627042952567,
+   "accepted": 4,
+   "left_out": [
+    null,
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    "cityheart"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6527368391898973,
+    "cityheart": 0.8470015069630813,
+    "riverside": 0.9331718158496108
+   },
+   "validation": 0.9112730942813867,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "riverside",
+    null,
+    "riverside",
+    "riverside"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5624940408247772,
+    "cityheart": 0.7811938585401558,
+    "riverside": 0.8744210761069826
+   },
+   "validation": 0.7986318561152894,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5592800589878891,
+    "cityheart": 0.7719792660116367,
+    "riverside": 0.883095429053416
+   },
+   "validation": 0.8190137302165537,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5539163472548747,
+    "cityheart": 0.7694381911021408,
+    "riverside": 0.8784166620793763
+   },
+   "validation": 0.7773026134168552,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6407718369151949,
+    "cityheart": 0.8479458232602155,
+    "riverside": 0.9278090603313698
+   },
+   "validation": 0.9092070559590978,
+   "accepted": 5,
+   "left_out": [
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6655362395039061,
+    "cityheart": 0.8408995694743249,
+    "riverside": 0.9286861861366746
+   },
+   "validation": 0.8984627042952567,
+   "accepted": 4,
+   "left_out": [
+    null,
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    "cityheart"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6567089416232386,
+    "cityheart": 0.8469656195552796,
+    "riverside": 0.9278381318633546
+   },
+   "validation": 0.9090030647586474,
+   "accepted": 5,
+   "left_out": [
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6382540002524419,
+    "cityheart": 0.8403361525741591,
+    "riverside": 0.9280548224489833
+   },
+   "validation": 0.9084446308035978,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6631176089201021,
+    "cityheart": 0.8373331620595246,
+    "riverside": 0.9302377445659452
+   },
+   "validation": 0.899006208925857,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6501179803186036,
+    "cityheart": 0.8377866063881435,
+    "riverside": 0.9294929211492569
+   },
+   "validation": 0.9119244504110262,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.622712244254901,
+    "cityheart": 0.7566855314293601,
+    "riverside": 0.7993166574898427
+   },
+   "validation": 0.7912947366537952,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6186333306999454,
+    "cityheart": 0.7866094686076055,
+    "riverside": 0.8316334338230317
+   },
+   "validation": 0.7364761877918538,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5035289668129559,
+    "cityheart": 0.8255269750088101,
+    "riverside": 0.944056547359881
+   },
+   "validation": 0.831145736847748,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6743831742857843,
+    "cityheart": 0.8451145686241168,
+    "riverside": 0.9052153655428858
+   },
+   "validation": 0.9276908466381286,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6142070823605689,
+    "cityheart": 0.8544114095464816,
+    "riverside": 0.9543485426346803
+   },
+   "validation": 0.9158305279716982,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6449004670177245,
+    "cityheart": 0.8299218732672388,
+    "riverside": 0.9167928339750382
+   },
+   "validation": 0.935626683490471,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6435866107661978,
+    "cityheart": 0.8569127464679398,
+    "riverside": 0.9520785405121893
+   },
+   "validation": 0.912988808283407,
+   "accepted": 2,
+   "left_out": [
+    null,
+    "riverside",
+    "cityheart",
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6567089416232386,
+    "cityheart": 0.8469656195552796,
+    "riverside": 0.9278381318633546
+   },
+   "validation": 0.9090030647586474,
+   "accepted": 5,
+   "left_out": [
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6444610771646222,
+    "cityheart": 0.8418257110327442,
+    "riverside": 0.9141597068835869
+   },
+   "validation": 0.9086361379999829,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6655362395039061,
+    "cityheart": 0.8408995694743249,
+    "riverside": 0.9286861861366746
+   },
+   "validation": 0.8984627042952567,
+   "accepted": 4,
+   "left_out": [
+    null,
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    "cityheart"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6657287492406309,
+    "cityheart": 0.8361699787817628,
+    "riverside": 0.927101922233921
+   },
+   "validation": 0.9089581480842267,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    "riverside"
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6404677487166774,
+    "cityheart": 0.8480924533556113,
+    "riverside": 0.9242966539877999
+   },
+   "validation": 0.9075761559640785,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6627224872257985,
+    "cityheart": 0.8373886104149262,
+    "riverside": 0.9284371938488408
+   },
+   "validation": 0.890704861026651,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6577592320677634,
+    "cityheart": 0.8401402350517395,
+    "riverside": 0.9254634183895476
+   },
+   "validation": 0.9115478710718985,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6404677487166774,
+    "cityheart": 0.8480924533556113,
+    "riverside": 0.9242966539877999
+   },
+   "validation": 0.9075761559640785,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6577592320677634,
+    "cityheart": 0.8401402350517395,
+    "riverside": 0.9254634183895476
+   },
+   "validation": 0.9115478710718985,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6404677487166774,
+    "cityheart": 0.8480924533556113,
+    "riverside": 0.9242966539877999
+   },
+   "validation": 0.9075761559640785,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6711563660336547,
+    "cityheart": 0.8409967581194874,
+    "riverside": 0.9270480860635786
+   },
+   "validation": 0.8983433984007347,
+   "accepted": 4,
+   "left_out": [
+    "riverside",
+    null,
+    "cityheart",
+    "cityheart",
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6577592320677634,
+    "cityheart": 0.8401402350517395,
+    "riverside": 0.9254634183895476
+   },
+   "validation": 0.9115478710718985,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6404677487166774,
+    "cityheart": 0.8480924533556113,
+    "riverside": 0.9242966539877999
+   },
+   "validation": 0.9075761559640785,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6711563660336547,
+    "cityheart": 0.8409967581194874,
+    "riverside": 0.9270480860635786
+   },
+   "validation": 0.8983433984007347,
+   "accepted": 4,
+   "left_out": [
+    "riverside",
+    null,
+    "cityheart",
+    "cityheart",
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6577592320677634,
+    "cityheart": 0.8401402350517395,
+    "riverside": 0.9254634183895476
+   },
+   "validation": 0.9115478710718985,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.411612491520945,
+    "cityheart": 0.7830094841331451,
+    "riverside": 0.7233399583227287
+   },
+   "validation": 0.6836981944397791,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.5718444975359661,
+    "cityheart": 0.6411622714603618,
+    "riverside": 0.7859177768245784
+   },
+   "validation": 0.5907716440133474,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6864109465395013,
+    "cityheart": 0.7418164388355353,
+    "riverside": 0.7002848875544099
+   },
+   "validation": 0.7751738976720937,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6407718369151949,
+    "cityheart": 0.8479458232602155,
+    "riverside": 0.9278090603313698
+   },
+   "validation": 0.9092070559590978,
+   "accepted": 5,
+   "left_out": [
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6655362395039061,
+    "cityheart": 0.8408995694743249,
+    "riverside": 0.9286861861366746
+   },
+   "validation": 0.8984627042952567,
+   "accepted": 4,
+   "left_out": [
+    null,
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    "cityheart"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6567089416232386,
+    "cityheart": 0.8469656195552796,
+    "riverside": 0.9278381318633546
+   },
+   "validation": 0.9090030647586474,
+   "accepted": 5,
+   "left_out": [
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6407718369151949,
+    "cityheart": 0.8479458232602155,
+    "riverside": 0.9278090603313698
+   },
+   "validation": 0.9092070559590978,
+   "accepted": 5,
+   "left_out": [
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys",
+    "st-marys"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6655362395039061,
+    "cityheart": 0.8408995694743249,
+    "riverside": 0.9286861861366746
+   },
+   "validation": 0.8984627042952567,
+   "accepted": 4,
+   "left_out": [
+    null,
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    "cityheart"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6512992591099331,
+    "cityheart": 0.847308167173095,
+    "riverside": 0.9331329192165384
+   },
+   "validation": 0.9115124782768675,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "riverside",
+    "riverside",
+    "riverside",
+    "riverside"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6381364058613767,
+    "cityheart": 0.8436901619831291,
+    "riverside": 0.9173477503008431
+   },
+   "validation": 0.9087141308501233,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6368888383399487,
+    "cityheart": 0.8235604066705604,
+    "riverside": 0.9336532458028985
+   },
+   "validation": 0.8904692093622824,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6416586756964631,
+    "cityheart": 0.8360972798269026,
+    "riverside": 0.9255429613312285
+   },
+   "validation": 0.9082361350655983,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6381364058613767,
+    "cityheart": 0.8436901619831291,
+    "riverside": 0.9173477503008431
+   },
+   "validation": 0.9087141308501233,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6603728695664808,
+    "cityheart": 0.8497600626443199,
+    "riverside": 0.9307875464555678
+   },
+   "validation": 0.9013965739517008,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6416586756964631,
+    "cityheart": 0.8360972798269026,
+    "riverside": 0.9255429613312285
+   },
+   "validation": 0.9082361350655983,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6381364058613767,
+    "cityheart": 0.8436901619831291,
+    "riverside": 0.9173477503008431
+   },
+   "validation": 0.9087141308501233,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6705808799692711,
+    "cityheart": 0.8402526719946374,
+    "riverside": 0.9264003023439327
+   },
+   "validation": 0.8979683634744811,
+   "accepted": 4,
+   "left_out": [
+    "riverside",
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6416586756964631,
+    "cityheart": 0.8360972798269026,
+    "riverside": 0.9255429613312285
+   },
+   "validation": 0.9082361350655983,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "st-marys",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6381364058613767,
+    "cityheart": 0.8436901619831291,
+    "riverside": 0.9173477503008431
+   },
+   "validation": 0.9087141308501233,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "cityheart",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6705808799692711,
+    "cityheart": 0.8402526719946374,
+    "riverside": 0.9264003023439327
+   },
+   "validation": 0.8979683634744811,
+   "accepted": 4,
+   "left_out": [
+    "riverside",
+    "cityheart",
+    "cityheart",
+    "cityheart",
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "riverside",
+   "seed": 0,
+   "auc": {
+    "st-marys": 0.6416586756964631,
+    "cityheart": 0.8360972798269026,
+    "riverside": 0.9255429613312285
+   },
+   "validation": 0.9082361350655983,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}

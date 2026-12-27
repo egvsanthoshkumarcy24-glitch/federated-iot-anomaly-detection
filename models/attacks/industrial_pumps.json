@@ -1,0 +1,1687 @@
+{
+ "domain": "industrial_pumps",
+ "rounds": 5,
+ "seed": 0,
+ "rows": [
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "none",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524196
+   },
+   "validation": 0.8791612057667103,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9636029411764706,
+    "aquaflow-plant2": 0.9566901408450703,
+    "hydrotech": 0.7797919976888632
+   },
+   "validation": 0.8727391874180865,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9746323529411764,
+    "aquaflow-plant2": 0.9647887323943662,
+    "hydrotech": 0.8182146468294093
+   },
+   "validation": 0.8854521625163827,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9375,
+    "aquaflow-plant2": 0.9475352112676055,
+    "hydrotech": 0.8430593673263037
+   },
+   "validation": 0.8551769331585845,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9636029411764706,
+    "aquaflow-plant2": 0.9566901408450703,
+    "hydrotech": 0.7797919976888632
+   },
+   "validation": 0.8727391874180865,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9746323529411764,
+    "aquaflow-plant2": 0.9647887323943662,
+    "hydrotech": 0.8182146468294093
+   },
+   "validation": 0.8854521625163827,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.957720588235294,
+    "aquaflow-plant2": 0.9514084507042253,
+    "hydrotech": 0.8248591651018345
+   },
+   "validation": 0.8740498034076015,
+   "accepted": 2,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9636029411764706,
+    "aquaflow-plant2": 0.9566901408450703,
+    "hydrotech": 0.7797919976888632
+   },
+   "validation": 0.8727391874180865,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9746323529411764,
+    "aquaflow-plant2": 0.9647887323943662,
+    "hydrotech": 0.8182146468294093
+   },
+   "validation": 0.8854521625163827,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9687499999999999,
+    "aquaflow-plant2": 0.9538732394366197,
+    "hydrotech": 0.8215369059656218
+   },
+   "validation": 0.8795543905635649,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    "hydrotech",
+    "hydrotech",
+    "hydrotech"
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9786764705882353,
+    "aquaflow-plant2": 0.9623239436619718,
+    "hydrotech": 0.7882420915787953
+   },
+   "validation": 0.8749672346002622,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9623239436619718,
+    "hydrotech": 0.796042178246425
+   },
+   "validation": 0.8808650065530799,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9570422535211268,
+    "hydrotech": 0.8095478838653762
+   },
+   "validation": 0.8802096985583224,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9238970588235295,
+    "aquaflow-plant2": 0.941549295774648,
+    "hydrotech": 0.6428571428571429
+   },
+   "validation": 0.8979030144167759,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9238970588235295,
+    "aquaflow-plant2": 0.9419014084507041,
+    "hydrotech": 0.6435071500794453
+   },
+   "validation": 0.8982961992136304,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9301470588235294,
+    "aquaflow-plant2": 0.9165492957746478,
+    "hydrotech": 0.6799797775530839
+   },
+   "validation": 0.9094364351245086,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9514705882352941,
+    "aquaflow-plant2": 0.9584507042253521,
+    "hydrotech": 0.7422360248447205
+   },
+   "validation": 0.920445609436435,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.950735294117647,
+    "aquaflow-plant2": 0.9584507042253521,
+    "hydrotech": 0.7428860320670231
+   },
+   "validation": 0.9203145478374836,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9625,
+    "aquaflow-plant2": 0.9411971830985916,
+    "hydrotech": 0.7087245413837931
+   },
+   "validation": 0.9233289646133683,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9536764705882352,
+    "aquaflow-plant2": 0.9570422535211267,
+    "hydrotech": 0.7331359237324858
+   },
+   "validation": 0.9163826998689384,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "aquaflow-plant1",
+    null,
+    null,
+    "aquaflow-plant1"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9540441176470589,
+    "aquaflow-plant2": 0.9577464788732395,
+    "hydrotech": 0.7346526072511917
+   },
+   "validation": 0.9171690694626475,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "aquaflow-plant2",
+    null,
+    null,
+    "aquaflow-plant2"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9621323529411765,
+    "aquaflow-plant2": 0.9376760563380281,
+    "hydrotech": 0.7054745052722807
+   },
+   "validation": 0.9228047182175623,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "hydrotech",
+    null,
+    null,
+    "hydrotech"
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9783088235294117,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7938032644807164
+   },
+   "validation": 0.879816513761468,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9783088235294117,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.7941643796042179
+   },
+   "validation": 0.8807339449541285,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "random noise",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705881,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7929365881843131
+   },
+   "validation": 0.8737876802096984,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9878676470588235,
+    "aquaflow-plant2": 0.9566901408450703,
+    "hydrotech": 0.788169868554095
+   },
+   "validation": 0.8790301441677588,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9724264705882353,
+    "aquaflow-plant2": 0.9524647887323944,
+    "hydrotech": 0.8011700130001445
+   },
+   "validation": 0.8779816513761468,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9547794117647058,
+    "aquaflow-plant2": 0.948943661971831,
+    "hydrotech": 0.8734652607251192
+   },
+   "validation": 0.8530799475753603,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9783088235294116,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.7943088256536184
+   },
+   "validation": 0.8731323722149411,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9783088235294116,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.7943088256536184
+   },
+   "validation": 0.8731323722149411,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9783088235294116,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.7943088256536184
+   },
+   "validation": 0.8731323722149411,
+   "accepted": 0,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9772058823529411,
+    "aquaflow-plant2": 0.9595070422535211,
+    "hydrotech": 0.7956088400982234
+   },
+   "validation": 0.8820445609436436,
+   "accepted": 5,
+   "left_out": [
+    "aquaflow-plant1",
+    "aquaflow-plant1",
+    "aquaflow-plant1",
+    "aquaflow-plant1",
+    "aquaflow-plant1"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9694852941176471,
+    "aquaflow-plant2": 0.9485915492957746,
+    "hydrotech": 0.7992922143579373
+   },
+   "validation": 0.9289646133682831,
+   "accepted": 5,
+   "left_out": [
+    "aquaflow-plant2",
+    null,
+    "aquaflow-plant2",
+    "aquaflow-plant2",
+    "aquaflow-plant2"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117646,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7919976888632096
+   },
+   "validation": 0.8724770642201836,
+   "accepted": 5,
+   "left_out": [
+    "hydrotech",
+    "hydrotech",
+    "hydrotech",
+    "hydrotech",
+    "hydrotech"
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9591549295774647,
+    "hydrotech": 0.795247724974722
+   },
+   "validation": 0.8770642201834862,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9790441176470588,
+    "aquaflow-plant2": 0.9570422535211268,
+    "hydrotech": 0.7913476816409072
+   },
+   "validation": 0.89043250327654,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "hide faults",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9797794117647058,
+    "aquaflow-plant2": 0.9602112676056338,
+    "hydrotech": 0.7961866242958255
+   },
+   "validation": 0.8693315858453473,
+   "accepted": 3,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8788990825688074,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8807339449541285,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9794117647058823,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7946699407771198
+   },
+   "validation": 0.8684141546526869,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8788990825688074,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8807339449541285,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9794117647058823,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7946699407771198
+   },
+   "validation": 0.8684141546526869,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8788990825688074,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8807339449541285,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9794117647058823,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7946699407771198
+   },
+   "validation": 0.8684141546526869,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8788990825688074,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9779411764705882,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7945977177524195
+   },
+   "validation": 0.8807339449541285,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9794117647058823,
+    "aquaflow-plant2": 0.9598591549295775,
+    "hydrotech": 0.7946699407771198
+   },
+   "validation": 0.8684141546526869,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9202205882352941,
+    "aquaflow-plant2": 0.8957746478873239,
+    "hydrotech": 0.7345803842264914
+   },
+   "validation": 0.8111402359108781,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9610294117647058,
+    "aquaflow-plant2": 0.9514084507042254,
+    "hydrotech": 0.75523616929077
+   },
+   "validation": 0.8643512450851901,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9522058823529411,
+    "aquaflow-plant2": 0.944718309859155,
+    "hydrotech": 0.7746641629351437
+   },
+   "validation": 0.8606815203145479,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9753676470588235,
+    "aquaflow-plant2": 0.9584507042253522,
+    "hydrotech": 0.7737974866387405
+   },
+   "validation": 0.8705111402359109,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9786764705882353,
+    "aquaflow-plant2": 0.9630281690140845,
+    "hydrotech": 0.7925754730608118
+   },
+   "validation": 0.872870249017038,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9709558823529412,
+    "aquaflow-plant2": 0.9609154929577465,
+    "hydrotech": 0.785280947566084
+   },
+   "validation": 0.8705111402359109,
+   "accepted": 1,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9805147058823528,
+    "aquaflow-plant2": 0.9605633802816901,
+    "hydrotech": 0.788169868554095
+   },
+   "validation": 0.8735255570117955,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "aquaflow-plant1",
+    "aquaflow-plant1",
+    "aquaflow-plant1",
+    "aquaflow-plant1"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9794117647058823,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7885309836775963
+   },
+   "validation": 0.8761467889908258,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "aquaflow-plant2",
+    "aquaflow-plant2",
+    "aquaflow-plant2",
+    "aquaflow-plant2"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9367647058823529,
+    "aquaflow-plant2": 0.9521126760563381,
+    "hydrotech": 0.7988588762097357
+   },
+   "validation": 0.8840104849279161,
+   "accepted": 5,
+   "left_out": [
+    "hydrotech",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9797794117647058,
+    "aquaflow-plant2": 0.9598591549295774,
+    "hydrotech": 0.7826809186768742
+   },
+   "validation": 0.8703800786369593,
+   "accepted": 5,
+   "left_out": [
+    null,
+    "aquaflow-plant1",
+    null,
+    "aquaflow-plant1",
+    "aquaflow-plant1"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9738970588235293,
+    "aquaflow-plant2": 0.9612676056338028,
+    "hydrotech": 0.7967644084934278
+   },
+   "validation": 0.8726081258191349,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    "aquaflow-plant2",
+    "aquaflow-plant2"
+   ]
+  },
+  {
+   "attack": "sign flip + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.96875,
+    "aquaflow-plant2": 0.9482394366197183,
+    "hydrotech": 0.8304203380037555
+   },
+   "validation": 0.8781127129750984,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    "hydrotech"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9761029411764706,
+    "aquaflow-plant2": 0.9573943661971831,
+    "hydrotech": 0.7967644084934277
+   },
+   "validation": 0.8677588466579291,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9790441176470587,
+    "aquaflow-plant2": 0.954225352112676,
+    "hydrotech": 0.796836631518128
+   },
+   "validation": 0.8790301441677588,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "no gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9823529411764704,
+    "aquaflow-plant2": 0.9588028169014085,
+    "hydrotech": 0.7947421638018202
+   },
+   "validation": 0.8681520314547837,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9764705882352941,
+    "aquaflow-plant2": 0.9566901408450704,
+    "hydrotech": 0.7959699552217246
+   },
+   "validation": 0.8688073394495412,
+   "accepted": 4,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9790441176470587,
+    "aquaflow-plant2": 0.954225352112676,
+    "hydrotech": 0.796836631518128
+   },
+   "validation": 0.8790301441677588,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9823529411764704,
+    "aquaflow-plant2": 0.9588028169014085,
+    "hydrotech": 0.7947421638018202
+   },
+   "validation": 0.8681520314547837,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9612676056338029,
+    "hydrotech": 0.7946699407771198
+   },
+   "validation": 0.8716906946264745,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    "aquaflow-plant1"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9790441176470587,
+    "aquaflow-plant2": 0.954225352112676,
+    "hydrotech": 0.796836631518128
+   },
+   "validation": 0.8790301441677588,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9823529411764704,
+    "aquaflow-plant2": 0.9588028169014085,
+    "hydrotech": 0.7947421638018202
+   },
+   "validation": 0.8681520314547837,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant1",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9775735294117647,
+    "aquaflow-plant2": 0.9612676056338029,
+    "hydrotech": 0.7946699407771198
+   },
+   "validation": 0.8716906946264745,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    "aquaflow-plant1"
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "aquaflow-plant2",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9790441176470587,
+    "aquaflow-plant2": 0.954225352112676,
+    "hydrotech": 0.796836631518128
+   },
+   "validation": 0.8790301441677588,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "attack": "quiet poison + false rows",
+   "defence": "gate + retry + size limit",
+   "attacker": "hydrotech",
+   "seed": 0,
+   "auc": {
+    "aquaflow-plant1": 0.9823529411764704,
+    "aquaflow-plant2": 0.9588028169014085,
+    "hydrotech": 0.7947421638018202
+   },
+   "validation": 0.8681520314547837,
+   "accepted": 5,
+   "left_out": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}
