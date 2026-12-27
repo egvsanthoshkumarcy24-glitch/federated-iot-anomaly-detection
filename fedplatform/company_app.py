@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import autotune
 from . import model as M
-from .client import HostClient, HostError, Workspace, privatize, recommended_local
+from .client import HostClient, HostError, Workspace, privatize, recommended_local, update_of
 from .server import SafeJSONResponse, mount_shared_ui
 
 STATIC = Path(__file__).parent / "static"
@@ -67,7 +67,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
     server = server or os.environ.get("FED_HOST_URL") or "http://127.0.0.1:8100"
     ws = Workspace(company_dir)
     S: dict = {"host": None, "server": None, "login": None, "me": None, "global": None, "before": None,
-               "trained": None, "data_summary": None, "log": [], "job": None, "tuned": None,
+               "shared": None, "trained": None, "data_summary": None, "log": [], "job": None, "tuned": None,
                "auto": {"enabled": False, "rounds": None, "done": 0, "stage": "off", "message": "", "error": None}}
     lock = threading.Lock()
     app = FastAPI(title=f"Company portal - {ws.info['name']}", default_response_class=SafeJSONResponse)
@@ -131,7 +131,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             if S["server"] and S["server"] != address:
                 S["log"] = []
             S["auto"].update(enabled=False, stage="off", message="", error=None)
-            S["global"] = S["trained"] = S["before"] = S["tuned"] = None
+            S["global"] = S["trained"] = S["before"] = S["shared"] = S["tuned"] = None
         S.update(host=host, server=address, login=j)
         S["me"] = host_call(host.me)
         tok = secrets.token_urlsafe(24)
@@ -172,11 +172,19 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
         return S["me"]
 
     # ---- the four pieces of a round; used by the buttons and by the autopilot ----
+    def look() -> None:
+        """Evaluate the model this company holds. With private layers, also the shared model alone for comparison."""
+        g = S["global"]
+        S["start"] = ws.with_own_layers(g)
+        own = any(S["start"][k] is not g["weights"][k] for k in g["weights"])
+        S["before"] = ws.evaluate(S["start"], detail=True) if ws.data is not None else None
+        S["shared"] = ws.evaluate(g["weights"]) if own and ws.data is not None else None
+
     def do_download(j) -> dict:
         g = host_call(S["host"].model)
         np.savez_compressed(ws.dir / "models" / f"global_round{g['round']:04d}.npz", **g["weights"])
         S["global"], S["trained"] = g, None
-        S["before"] = ws.evaluate(g["weights"], detail=True) if ws.data is not None else None
+        look()
         S["me"] = host_call(S["host"].me)
         return {"round": g["round"], "init": g["init"]}
 
@@ -187,20 +195,20 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
         if force and S["trained"] and not S["trained"]["uploaded"]:
             S["trained"] = None     # new data batch: the local model was trained on the previous one, retrain first
         if S["global"]:
-            S["before"] = ws.evaluate(S["global"]["weights"], detail=True)
+            look()
         return S["data_summary"]
 
     def do_tune(j) -> dict:
         """Settings for this site, chosen once per data batch and domain model line, then reused every round."""
         g, d = S["global"], g_domain()
-        if S["tuned"] and S["tuned"]["domain"] == d:
+        if S["tuned"] and S["tuned"]["domain"] == d and S["tuned"]["personal"] == g.get("personal"):
             return S["tuned"]
-        rec = recommended_local(g.get("card"))
+        rec = recommended_local(g.get("card"), g.get("personal"))
         rec.update({k: v for k, v in (ws.info.get("train_defaults") or {}).items() if k in ("epochs", "lr", "mu")})
         j["stage"] = "tuning"
-        t = autotune.choose(g["weights"], ws.scaler(ws.data.x_train), rec, seed=0,
+        t = autotune.choose(S["start"], ws.scaler(ws.data.x_train), rec, seed=0,
                             progress=lambda i, n, c: j.update(tuning={"at": i, "of": n, "setting": c}))
-        S["tuned"] = {**t, "domain": d, "round": g["round"]}
+        S["tuned"] = {**t, "domain": d, "round": g["round"], "personal": g.get("personal")}
         return S["tuned"]
 
     def g_domain() -> str:
@@ -208,7 +216,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
 
     def do_train(j, req: TrainReq) -> dict:
         g = S["global"]
-        rec = recommended_local(g.get("card"))
+        rec = recommended_local(g.get("card"), g.get("personal"))
         chosen = None
         if req.auto:
             chosen = do_tune(j)
@@ -217,12 +225,12 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             req = req.model_copy(update={"lr": req.lr or rec["lr"], "mu": rec["mu"] if req.mu is None else req.mu})
         j.update(stage="training", epochs=req.epochs)
         t = time.time()
-        new, losses = ws.train(g["weights"], req.epochs, req.lr, req.mu, seed=len(S["log"]) + g["round"],
+        new, losses = ws.train(S["start"], req.epochs, req.lr, req.mu, seed=len(S["log"]) + g["round"],
                                progress=lambda e, l: j["progress"].append({"epoch": e, "loss": l}),
                                noise=rec["noise"], weight_decay=rec["weight_decay"])
         secs = time.time() - t
         after = ws.evaluate(new, detail=True)
-        delta = privatize(M.delta(new, g["weights"]), req.dp_clip, req.dp_noise, seed=len(S["log"]))
+        delta = privatize(update_of(new, g), req.dp_clip, req.dp_noise, seed=len(S["log"]))
         S["trained"] = {"round": g["round"], "weights": new, "delta": delta, "losses": losses, "after": after,
                         "params": req.model_dump(), "seconds": round(secs, 2), "uploaded": False,
                         "delta_norm": M.norm(delta), "tuning": chosen}
@@ -241,6 +249,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
             metrics_after={k: tr["after"][k] for k in KEEP if k in tr["after"]},
             data_source="synthetic" if ws.info.get("synthetic") else "real"))
         tr["uploaded"] = True
+        ws.keep_own_layers(tr["weights"], S["global"])
         S["log"].append({"round": tr["round"], "time": time.strftime("%H:%M:%S"),
                          "before": {k: before.get(k) for k in KEEP}, "after": {k: tr["after"].get(k) for k in KEEP},
                          "epochs": p["epochs"], "lr": p["lr"], "loss": tr["losses"][-1], "delta_norm": tr["delta_norm"],
@@ -353,7 +362,7 @@ def create_company_app(company_dir: str | Path, http=None, server: str | None = 
         g, tr = S["global"], S["trained"]
         return {"company": ws.info, "server": S["server"], "logged_in": S["host"] is not None, "me": S["me"],
                 "global": {k: v for k, v in g.items() if k != "weights"} if g else None,
-                "before": S["before"], "data": S["data_summary"],
+                "before": S["before"], "shared": S["shared"], "data": S["data_summary"],
                 "trained": {k: v for k, v in tr.items() if k not in ("weights", "delta")} if tr else None,
                 "log": S["log"], "auto": S["auto"], "tuned": S["tuned"], "job": S["job"] and {k: v for k, v in S["job"].items() if k != "result"}}
 

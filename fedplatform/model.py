@@ -82,6 +82,11 @@ def delta(new: Weights, old: Weights) -> Weights:
     return {k: new[k] - old[k] for k in old}
 
 
+def shared_part(w: Weights, private: str | None) -> Weights:
+    """The weights a company may send: everything except the layers whose name starts with `private` (e.g. "dec.")."""
+    return {k: v for k, v in w.items() if not (private and k.startswith(private))}
+
+
 def norm(w: Weights) -> float:
     return float(np.sqrt(sum(float((v.astype(np.float64) ** 2).sum()) for v in w.values())))
 

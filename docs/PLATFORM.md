@@ -76,6 +76,14 @@ Read with care: one seed, and the synthetic sites' real faults resemble the inje
 On real data it helped two companies, hurt one (CityHeart) and kept the default for three. A better local model also does
 not guarantee a better merged one; the validation gate still decides that.
 
+## Personalised models
+
+A domain can keep part of the model at each company. The host tells companies which layers are private (`personal` in the
+domain settings, on for Healthcare only). Those layers are trained locally, saved in the company's own `models/personal.npz`
+after each upload, and left out of the update; the host refuses an update that contains them. The gate then checks the shared
+encoder together with the base model's decoder. The portal shows the company's own model next to the shared model alone.
+Results: `docs/PERSONALISATION.md`.
+
 ## Host dashboard (http://127.0.0.1:8100)
 
 - **Overview**: KPIs (companies, domains, rounds, updates, rows trained at companies, pending updates), a card per

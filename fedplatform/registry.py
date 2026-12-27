@@ -86,6 +86,9 @@ DOMAINS: dict[str, dict] = {
         "anomaly_definition": "beat annotated by cardiologists as an AAMI S, V or F class beat. Normal = AAMI N class "
                               "(N, L, R, e, j). Unclassifiable (Q) beats are dropped; paced records are excluded.",
         "model": {"hidden": 64, "latent": 12},
+        # Hospitals differ in what a normal beat looks like, so the decoder stays at each hospital and only the encoder
+        # is shared. Measured in docs/PERSONALISATION.md; the other domains gain nothing from it.
+        "personal": {"layers": "dec.", "lr": 1e-3},
         # de Chazal et al. (2004) DS1 = platform base data; DS2 = hospitals (inter-patient protocol)
         "base": ["101", "106", "108", "109", "112", "114", "115", "116", "118", "119", "122",
                  "124", "201", "203", "205", "207", "208", "209", "215", "220", "223", "230"],

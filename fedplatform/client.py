@@ -110,6 +110,38 @@ class Workspace:
                                progress=cb, noise=noise, weight_decay=weight_decay)
         return new, losses
 
+    # ---- personalised model: some layers belong to this company and never leave its folder ----
+    @property
+    def _own_file(self) -> Path:
+        return self.dir / "models" / "personal.npz"
+
+    def with_own_layers(self, g: dict) -> M.Weights:
+        """The model this company uses: the downloaded shared layers + its own private layers from earlier rounds.
+        `g` is what HostClient.model() returned. Without private layers (or before the first round) it is g's model."""
+        w, p = dict(g["weights"]), g.get("personal")
+        if not p or not self._own_file.exists():
+            return w
+        with np.load(self._own_file, allow_pickle=False) as z:
+            if str(z["federation"]) != str(g.get("federation")) or str(z["layers"]) != p["layers"]:
+                return w                                     # belongs to another federation or an older setting
+            own = {k: z[k].astype(np.float32) for k in z.files if k.startswith(p["layers"])}
+        if set(own) == {k for k in w if k.startswith(p["layers"])} and all(own[k].shape == w[k].shape for k in own):
+            w.update(own)
+        return w
+
+    def keep_own_layers(self, w: M.Weights, g: dict) -> None:
+        """Remember this company's private layers after its update was sent."""
+        p = g.get("personal")
+        if p:
+            np.savez_compressed(self._own_file, federation=str(g.get("federation")), layers=p["layers"],
+                                **{k: v for k, v in w.items() if k.startswith(p["layers"])})
+
+
+def update_of(new: M.Weights, g: dict) -> M.Weights:
+    """What is sent to the host: the change of the shared layers only."""
+    private = (g.get("personal") or {}).get("layers")
+    return M.delta(M.shared_part(new, private), M.shared_part(g["weights"], private))
+
 
 def privatize(delta: M.Weights, clip: float | None, noise: float, seed: int) -> M.Weights:
     """Optional client-side clipping + Gaussian noise (no formal epsilon accounting)."""
@@ -173,9 +205,10 @@ class HostError(Exception):
         self.status = status
 
 
-def recommended_local(card: dict | None) -> dict:
-    """Local-training settings the platform recommends for this domain (chosen by its model search)."""
-    r = (card or {}).get("recommended_local") or {}
+def recommended_local(card: dict | None, personal: dict | None = None) -> dict:
+    """Local-training settings the platform recommends for this domain (chosen by its model search). Private layers
+    may learn faster than shared ones, so a personalised domain can bring its own learning rate."""
+    r = {**((card or {}).get("recommended_local") or {}), **({"lr": personal["lr"]} if (personal or {}).get("lr") else {})}
     return {"epochs": int(r.get("epochs", 3)), "lr": float(r.get("lr", 1e-3)), "noise": float(r.get("noise", 0.0)),
             "weight_decay": float(r.get("weight_decay", 0.0)), "mu": float(r.get("mu", 0.0))}
 
@@ -184,20 +217,22 @@ def participate(ws: Workspace, host: HostClient, epochs: int | None = None, lr: 
                 mu: float | None = None, seed: int = 0) -> dict:
     """One full federation round for a company (download -> evaluate -> train -> evaluate -> upload)."""
     g = host.model()
-    rec = recommended_local(g.get("card"))
+    rec = recommended_local(g.get("card"), g.get("personal"))
+    start = ws.with_own_layers(g)
     epochs, lr = epochs or rec["epochs"], lr or rec["lr"]
     mu = rec["mu"] if mu is None else mu
-    before = ws.evaluate(g["weights"])
+    before = ws.evaluate(start)
     t = time.time()
-    new, losses = ws.train(g["weights"], epochs, lr, mu, seed=seed + g["round"], noise=rec["noise"],
+    new, losses = ws.train(start, epochs, lr, mu, seed=seed + g["round"], noise=rec["noise"],
                            weight_decay=rec["weight_decay"])
     secs = time.time() - t
     after = ws.evaluate(new)
     keep = ("auc", "pr_auc", "recall", "fpr")
-    res = host.upload(g["round"], int(len(ws.data.x_train)), M.delta(new, g["weights"]), train_loss=losses[-1],
+    res = host.upload(g["round"], int(len(ws.data.x_train)), update_of(new, g), train_loss=losses[-1],
                       epochs=epochs, lr=lr, mu=mu, train_seconds=round(secs, 2),
                       metrics_before={k: before[k] for k in keep if k in before},
                       metrics_after={k: after[k] for k in keep if k in after})
+    ws.keep_own_layers(new, g)
     return {"round": g["round"], "before": before, "after": after, "losses": losses, "server": res}
 
 

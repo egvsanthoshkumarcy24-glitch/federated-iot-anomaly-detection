@@ -267,6 +267,7 @@ function renderDomain(d, tab, D) {
      <div class="field"><label>min companies per round</label><input id="minc" type="number" min="1" value="${D.cfg.min_clients}" style="width:110px"></div>
      <div class="field"><label>validation gate</label><label class="check"><input id="gateOn" type="checkbox" ${D.cfg.gate ? "checked" : ""} ${D.validation_available ? "" : "disabled"}> publish only models that pass</label></div>
      <div class="field"><label>max validation AUC drop</label><input id="gateTol" type="number" step="0.001" min="0" max="0.5" value="${D.cfg.gate_tolerance}" style="width:110px"></div>
+     <div class="field"><label>personalised models</label><label class="check"><input id="persOn" type="checkbox" ${D.cfg.personal ? "checked" : ""}> each company keeps its own decoder</label></div>
      <div class="field"><label>update norm clip</label><input disabled value="${D.cfg.max_update_norm}" style="width:90px"></div>
      <button id="cfgBtn">Save settings</button></div></div>` : ""}
    <div id="domMsg"></div>
@@ -275,7 +276,7 @@ function renderDomain(d, tab, D) {
   $("setBtn").onclick = () => { showSettings = !showSettings; render(true); };
   $("aggBtn").onclick = async () => { try { const r = await api(`/api/admin/domains/${d}/aggregate`, {method: "POST"}); await render(true); $("domMsg").innerHTML = `<div class="msg ok">Aggregated round ${r.round}${r.gate && !r.gate.accepted ? " (rejected by the validation gate; previous model kept)" : ""}</div>`; } catch (e) { $("domMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
   if ($("cfgBtn")) $("cfgBtn").onclick = async () => {
-    try { await api(`/api/admin/domains/${d}/config`, {method: "POST", body: JSON.stringify({min_clients: +$("minc").value, gate: $("gateOn").checked, gate_tolerance: +$("gateTol").value})});
+    try { await api(`/api/admin/domains/${d}/config`, {method: "POST", body: JSON.stringify({min_clients: +$("minc").value, gate: $("gateOn").checked, gate_tolerance: +$("gateTol").value, personal: $("persOn").checked})});
       showSettings = false; await render(true); $("domMsg").innerHTML = `<div class="msg ok">Settings saved</div>`; } catch (e) { $("domMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
   const body = $("tabBody");
   const names = {}; D.members.forEach(m => names[m.company_id] = plain(m.name)); H.forEach(r => r.clients.forEach(c => names[c.company_id] = plain(c.company)));

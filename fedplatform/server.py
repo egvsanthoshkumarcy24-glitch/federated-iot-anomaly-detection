@@ -88,6 +88,16 @@ HANDOFF_SECONDS = 60
 LOCAL_URL = re.compile(r"^http://(127\.0\.0\.1|localhost):\d{2,5}$")   # portals run on the company's own machine
 
 
+def domain_cfg(d: str, cfg: dict) -> dict:
+    """Settings of a domain, with defaults for the ones an older saved federation does not know."""
+    return {**DEFAULT_CFG, "personal": "personal" in DOMAINS[d], **cfg}
+
+
+def personal_of(d: str, cfg: dict) -> dict | None:
+    """Which layers stay at each company (personalised model), or None when the whole model is shared."""
+    return {"layers": "dec.", **DOMAINS[d].get("personal", {})} if domain_cfg(d, cfg)["personal"] else None
+
+
 class LoginReq(BaseModel):
     company_id: str
     password: str
@@ -119,6 +129,7 @@ class CfgReq(BaseModel):
     min_clients: int | None = None
     max_update_norm: float | None = None
     gate: bool | None = None               # validation gate on/off
+    personal: bool | None = None           # keep the decoder at each company, share only the encoder
     gate_tolerance: float | None = None    # allowed drop in platform validation AUC vs the best published model
 
 
@@ -223,7 +234,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 w = M.init_weights(dim, DOMAINS[d]["model"]["hidden"], DOMAINS[d]["model"]["latent"], 1234)
                 init = "random (no base model found - run scripts/train_base_models.py)"
             np.savez_compressed(wpath(d, 0), **w)
-            cfg = {**DEFAULT_CFG, **(cfg_override or {}).get(d, {})}
+            cfg = domain_cfg(d, (cfg_override or {}).get(d, {}))
             state["domains"][d] = {"round": 0, "cfg": cfg, "history": [], "init": init, "created": _now(),
                                    "downloads": 0}
             event("domain", f"domain {d} initialised with {init}", d)
@@ -264,7 +275,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
         wts /= wts.sum()
         agg = {k: sum(float(wt) * ups[i]["delta"][k] for wt, i in zip(wts, ids)) for k in base}
         candidate = {k: base[k] + agg[k] for k in base}
-        cfg = {**DEFAULT_CFG, **dom["cfg"]}
+        cfg = domain_cfg(d, dom["cfg"])
         gi = gate_info(d)
         v = validate(d, candidate)
         v_ok = v if v and "auc" in v else None
@@ -456,6 +467,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             save()
             lg = dom["history"][-1].get("gate") if dom["history"] else None
             return {"domain": d, "round": dom["round"], "init": dom["init"], "card": card(d),
+                    "federation": dom["created"], "personal": personal_of(d, dom["cfg"]),
                     "last_round_gate": {"accepted": lg["accepted"], "reason": lg["reason"]} if lg else None,
                     "weights_b64": M.pack(load_w(d, dom["round"])),
                     "submitted_this_round": c["company_id"] in pending.get(d, {})}
@@ -481,6 +493,12 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             except Exception:
                 raise HTTPException(400, "malformed delta")
             ref = load_w(d, dom["round"])
+            private = (personal_of(d, dom["cfg"]) or {}).get("layers")
+            if private and any(k.startswith(private) for k in delta):
+                raise HTTPException(400, "this domain keeps part of the model at each company: the update must not "
+                                         "contain those layers. Download the model again and retrain.")
+            if private:      # the shared model's own copy of the private layers stays as it is
+                delta = {**delta, **{k: np.zeros_like(v) for k, v in ref.items() if k.startswith(private)}}
             if set(delta) != set(ref) or any(delta[k].shape != ref[k].shape for k in ref):
                 raise HTTPException(400, "delta does not match the domain model's architecture")
             if not all(np.isfinite(v).all() for v in delta.values()):
@@ -586,6 +604,10 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 dom["cfg"]["max_update_norm"] = float(req.max_update_norm)
             if req.gate is not None:
                 dom["cfg"]["gate"] = bool(req.gate)
+            if req.personal is not None and bool(req.personal) != domain_cfg(d, dom["cfg"])["personal"]:
+                if pending.get(d):
+                    raise HTTPException(409, "wait until this round is merged before changing which layers are shared")
+                dom["cfg"]["personal"] = bool(req.personal)
             if req.gate_tolerance is not None:
                 if not (math.isfinite(req.gate_tolerance) and 0 <= req.gate_tolerance <= 0.5):
                     raise HTTPException(400, "gate_tolerance must be between 0 and 0.5")
@@ -618,7 +640,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
                 lg = h[-1].get("gate") if h else None
                 doms[d] = {"title": DOMAINS[d]["title"], "summary": DOMAINS[d]["summary"],
                            "dataset": DOMAINS[d]["dataset"], "round": dom["round"], "init": dom["init"],
-                           "cfg": {**DEFAULT_CFG, **dom["cfg"]},
+                           "cfg": domain_cfg(d, dom["cfg"]),
                            "validation_trend": [gi["by_round"].get(i) for i in range(dom["round"] + 1)],
                            "validation_best": gi["best"],
                            "last_gate": {"accepted": lg["accepted"], "enabled": lg["enabled"],
@@ -668,7 +690,7 @@ def create_app(data_dir: str | Path = "fed_server_data", admin_password: str | N
             base_card = json.loads((base_dir / f"{d}.json").read_text()) if (base_dir / f"{d}.json").exists() else {}
             gi = gate_info(d)
             return {"domain": d, "info": DOMAINS[d], "round": dom["round"], "init": dom["init"],
-                    "cfg": {**DEFAULT_CFG, **dom["cfg"]}, "validation0": dom.get("validation0"),
+                    "cfg": domain_cfg(d, dom["cfg"]), "validation0": dom.get("validation0"),
                     "validation_best": gi["best"], "validation_available": "auc" in (dom.get("validation0") or {}),
                     "history": dom["history"], "members": members,
                     "pending": [{"company_id": i, "company": state["companies"][i]["name"], "n_samples": u["n_samples"],
