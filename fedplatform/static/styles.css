@@ -482,7 +482,7 @@ label{color:var(--muted);font-size:12.5px}
 .flow-diagram .fd-head{min-width:0}
 #flow.flow-diagram{column-gap:clamp(96px,14%,170px)}
 /* tables in half-width cards: scroll sideways instead of squeezing every column */
-.tablewrap table{min-width:620px}
+.tablewrap table{min-width:620px}.tablewrap table.heat{min-width:0}
 td{font-size:13px}td .mono,td.small,td .small{white-space:nowrap}
 .g-wide{grid-template-columns:minmax(0,1fr)}
 @media(max-width:1100px){.g-wide{grid-template-columns:1fr}}
